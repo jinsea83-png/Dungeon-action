@@ -898,6 +898,15 @@ input:focus{border-color:#ffd76a}
 #screen-lobby.stage-view .diff-btn{font-size:16px;padding:8px 22px}
 #screen-lobby.stage-view .card-meta{font-size:12.5px;font-weight:800;text-align:center;padding:5px 2px}
 #stage-detail{font-size:13.5px;line-height:1.65}
+/* 특수 던전 버튼: 상단바가 아니라 월드 선택 제목 바로 옆 */
+#lobby-nav #btn-lobby-special{flex:none;padding:8px 18px;font-size:16px;border-radius:11px;
+  box-shadow:0 4px 14px rgba(0,0,0,.55)}
+/* 캐릭터(직업) 선택 복귀: 월드 화면에서도 보이게 내비게이션 바에 */
+#lobby-nav #btn-back-job{flex:none;padding:8px 16px;border-radius:11px;border:2px solid #8fb7ff;cursor:pointer;
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:700 15px inherit;
+  box-shadow:0 4px 14px rgba(0,0,0,.55);white-space:nowrap}
+#lobby-nav #btn-back-job:hover{filter:brightness(1.25)}
+#lobby-nav-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 </style>
 </head>
@@ -966,7 +975,6 @@ input:focus{border-color:#ffd76a}
         <div id="lobby-profile"><span id="lobby-avatar"></span>
           <span id="lobby-profile-txt"><b id="lobby-myname">용기사</b><small id="lobby-mylv">Lv.1</small>
           <span id="lobby-expbar"><i id="lobby-expfill"></i></span></span></div>
-        <button class="lobby-action special" id="btn-lobby-special">✨ 특수 던전</button>
         <button class="lobby-action" id="btn-settings-lobby">⚙️ 설정</button><button class="lobby-action shop" id="btn-lobby-shop">🛒 상점</button><button class="lobby-action inv" id="btn-lobby-inv">🎒 가방 <small id="lobby-inv-count"></small></button>
         <span id="lobby-dungeon-name"></span>
         <button class="lobby-currency stamina-pill" id="lobby-stamina" title="스태미나 — 눌러서 초기화">⚡ <b id="lobby-stamina-num">100/100</b><span class="stamina-mini"><i id="lobby-stamina-fill"></i></span></button>
@@ -976,6 +984,8 @@ input:focus{border-color:#ffd76a}
       <div id="lobby-nav">
         <button id="btn-lobby-back" class="hidden">← 월드 선택</button>
         <div id="lobby-world">🌍 월드 선택</div>
+        <button class="lobby-action special" id="btn-lobby-special">✨ 특수 던전</button>
+        <button id="btn-back-job">← 직업 변경</button>
         <div id="lobby-nav-sub">들어갈 월드를 골라주세요</div>
       </div>
       <div id="dungeon-tabs"></div>
@@ -1005,7 +1015,6 @@ input:focus{border-color:#ffd76a}
           <button class="gold-btn forge-btn" id="btn-lobby-forge">⚒ 대장간 <small>제작·강화</small></button>
           <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
           <div class="row" id="lobby-sub-actions">
-            <button class="gold-btn ghost" id="btn-back-job">← 직업 변경</button>
             <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금</button>
           </div>
         </div>
@@ -2999,10 +3008,11 @@ function enterWorld(di) {
 function buildDungeonTabs() {
   const wrap = $('dungeon-tabs'); wrap.innerHTML = '';
   applyLobbyView();
+  const anyProgress = STAGES.some((s, i) => clearedDiff(i) >= 0);   // 진행한 적 없으면 현재 위치 표시 안 함
   DUNGEONS.forEach((d, di) => {
     const locked = di * 5 > save.unlocked;
     const clearedN = [0, 1, 2, 3, 4].filter(k => clearedDiff(di * 5 + k) >= 0).length;
-    const here = Math.floor(Math.min(save.unlocked, 39) / 5) === di && clearedN < 5;
+    const here = anyProgress && Math.floor(Math.min(save.unlocked, 39) / 5) === di && clearedN < 5;
     const concept = DUNGEON_CONCEPTS[d.id];
     const b = document.createElement('button');
     b.className = 'world-card' + (di === G.dungeonTab ? ' sel' : '') + (locked ? ' locked' : '') + (here ? ' here' : '');

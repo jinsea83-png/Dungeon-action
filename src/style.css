@@ -885,3 +885,12 @@ input:focus{border-color:#ffd76a}
 #screen-lobby.stage-view .diff-btn{font-size:16px;padding:8px 22px}
 #screen-lobby.stage-view .card-meta{font-size:12.5px;font-weight:800;text-align:center;padding:5px 2px}
 #stage-detail{font-size:13.5px;line-height:1.65}
+/* 특수 던전 버튼: 상단바가 아니라 월드 선택 제목 바로 옆 */
+#lobby-nav #btn-lobby-special{flex:none;padding:8px 18px;font-size:16px;border-radius:11px;
+  box-shadow:0 4px 14px rgba(0,0,0,.55)}
+/* 캐릭터(직업) 선택 복귀: 월드 화면에서도 보이게 내비게이션 바에 */
+#lobby-nav #btn-back-job{flex:none;padding:8px 16px;border-radius:11px;border:2px solid #8fb7ff;cursor:pointer;
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:700 15px inherit;
+  box-shadow:0 4px 14px rgba(0,0,0,.55);white-space:nowrap}
+#lobby-nav #btn-back-job:hover{filter:brightness(1.25)}
+#lobby-nav-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

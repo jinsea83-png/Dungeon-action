@@ -1483,10 +1483,11 @@ function enterWorld(di) {
 function buildDungeonTabs() {
   const wrap = $('dungeon-tabs'); wrap.innerHTML = '';
   applyLobbyView();
+  const anyProgress = STAGES.some((s, i) => clearedDiff(i) >= 0);   // 진행한 적 없으면 현재 위치 표시 안 함
   DUNGEONS.forEach((d, di) => {
     const locked = di * 5 > save.unlocked;
     const clearedN = [0, 1, 2, 3, 4].filter(k => clearedDiff(di * 5 + k) >= 0).length;
-    const here = Math.floor(Math.min(save.unlocked, 39) / 5) === di && clearedN < 5;
+    const here = anyProgress && Math.floor(Math.min(save.unlocked, 39) / 5) === di && clearedN < 5;
     const concept = DUNGEON_CONCEPTS[d.id];
     const b = document.createElement('button');
     b.className = 'world-card' + (di === G.dungeonTab ? ' sel' : '') + (locked ? ' locked' : '') + (here ? ' here' : '');
