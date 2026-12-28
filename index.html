@@ -880,9 +880,9 @@ input:focus{border-color:#ffd76a}
 #screen-lobby.stage-view .card-thumb{height:84px}
 #screen-lobby.stage-view .card-head{font-size:15.5px}
 #screen-lobby.stage-view .card-meta{font-size:10.5px}
-/* 대장간 버튼 글씨 얇게 (두꺼운 기본 버튼 굵기 완화) */
-#btn-lobby-forge,.forge-shortcut{font-weight:600;letter-spacing:.2px}
-#btn-lobby-forge small{font-weight:500}
+/* 대장간 버튼 글씨 얇게 (기본 굵기 + 그림자 제거) */
+#btn-lobby-forge,.forge-shortcut{font-weight:400;letter-spacing:0;text-shadow:none}
+#btn-lobby-forge small{font-weight:400;text-shadow:none}
 
 /* 메뉴 단순화: 텍스트 줄이고 아이콘·숫자 중심 */
 .world-body{gap:5px;padding:9px 12px 11px}
@@ -2443,6 +2443,14 @@ if (save.gachaPity === undefined) save.gachaPity = 0;
    (전 스테이지 헬 클리어 / 0~38 노멀 클리어인데 캐릭터 레벨이 한참 낮음)는
    레벨로 도달 가능한 범위까지만 남기고 1회 복구한다. */
 function sanitizeProgress() {
+  // 사용자 요청(2026-12-28): 스테이지 진행만 처음부터 다시 시작하도록 기존 세이브를 1회 리셋한다.
+  // 캐릭터 레벨·장비·인벤토리·재화는 유지하고, 이후 새 진행은 다시 리셋되지 않는다.
+  if (!save.progressReset20261228) {
+    save.progressReset20261228 = 1;
+    save.cleared = {};
+    save.unlocked = 0;
+    save.diff = 0;
+  }
   if (!save.cleared || typeof save.cleared !== 'object') save.cleared = {};
   // 키·값 정규화 (0~39 스테이지, 0노멀/1하드/2헬)
   const clean = {};

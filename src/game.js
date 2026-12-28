@@ -922,6 +922,14 @@ if (save.gachaPity === undefined) save.gachaPity = 0;
    (전 스테이지 헬 클리어 / 0~38 노멀 클리어인데 캐릭터 레벨이 한참 낮음)는
    레벨로 도달 가능한 범위까지만 남기고 1회 복구한다. */
 function sanitizeProgress() {
+  // 사용자 요청(2026-12-28): 스테이지 진행만 처음부터 다시 시작하도록 기존 세이브를 1회 리셋한다.
+  // 캐릭터 레벨·장비·인벤토리·재화는 유지하고, 이후 새 진행은 다시 리셋되지 않는다.
+  if (!save.progressReset20261228) {
+    save.progressReset20261228 = 1;
+    save.cleared = {};
+    save.unlocked = 0;
+    save.diff = 0;
+  }
   if (!save.cleared || typeof save.cleared !== 'object') save.cleared = {};
   // 키·값 정규화 (0~39 스테이지, 0노멀/1하드/2헬)
   const clean = {};
