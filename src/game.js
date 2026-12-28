@@ -103,7 +103,7 @@ const HQ_SRC = {
   'fx-ice':'assets/hq/fx-ice.webp','fx-meteor':'assets/hq/fx-meteor.webp','fx-fireball':'assets/hq/fx-fireball.webp','fx-spear':'assets/hq/fx-spear.webp',
   'fx-sword':'assets/hq/fx-sword.webp','fx-bomb':'assets/hq/fx-bomb.webp','fx-holy':'assets/hq/fx-holy.webp','fx-orb':'assets/hq/fx-orb.webp',
   'thumb-forest':'assets/hq/thumb-forest.jpg','thumb-cave':'assets/hq/thumb-cave.jpg','thumb-volcano':'assets/hq/thumb-volcano.jpg',
-  'thumb-snow':'assets/hq/thumb-snow.jpg','mockup-stage-bg':'assets/hq/mockup-stage-bg.jpg','mockup-job-bg':'assets/hq/mockup-job-bg.jpg',
+  'thumb-snow':'assets/hq/thumb-snow.jpg','stage-map-bg':'assets/hq/stage-map-bg.jpg','mockup-stage-bg':'assets/hq/mockup-stage-bg.jpg','mockup-job-bg':'assets/hq/mockup-job-bg.jpg',
 };
 const HQ_IMG = {};
 Object.entries(HQ_SRC).forEach(([k,src])=>{ const im=new Image(); im.src=src; HQ_IMG[k]=im; });
@@ -1290,20 +1290,21 @@ function drawBackground(d, cam) {
   if (bg) {
     // 원경(느리게, 확대) → 중경(시안 배경 그대로) 2겹 패럴랙스
     const offFar = -((cam*0.16)%1152);
-    ctx.save(); ctx.globalAlpha = 0.85; ctx.filter = 'brightness(.72) saturate(.85)';
+    ctx.save(); ctx.globalAlpha = 0.92; ctx.filter = 'brightness(.92) saturate(1.18) contrast(1.05)';
     ctx.drawImage(bg, offFar, -70, 1152, 648); ctx.drawImage(bg, offFar+1152, -70, 1152, 648);
     ctx.restore();
     const off = -((cam*0.42)%960);
-    ctx.drawImage(bg, off, 0, 960, 540); ctx.drawImage(bg, off+960, 0, 960, 540);
+    ctx.save(); ctx.filter = 'saturate(1.16) contrast(1.05)';
+    ctx.drawImage(bg, off, 0, 960, 540); ctx.drawImage(bg, off+960, 0, 960, 540); ctx.restore();
     // 중경 실루엣 + 뒷줄 프롭 (스테이지 구성)
-    ctx.save(); ctx.globalAlpha = 0.5; drawSilhouette(d, cam * 0.62, 'rgba(6,4,18,.9)', 352, 0.62); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.30; drawSilhouette(d, cam * 0.62, 'rgba(6,4,18,.9)', 352, 0.62); ctx.restore();
     drawStageProps(d, cam, 0);
     // 바닥 가독성 + 비네트
     let gr = ctx.createLinearGradient(0,330,0,540);
-    gr.addColorStop(0,'rgba(5,3,15,0)'); gr.addColorStop(1,'rgba(5,3,15,.52)');
+    gr.addColorStop(0,'rgba(5,3,15,0)'); gr.addColorStop(1,'rgba(5,3,15,.30)');
     ctx.fillStyle=gr; ctx.fillRect(0,330,960,210);
     gr = ctx.createRadialGradient(480,270,320,480,270,720);
-    gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.38)');
+    gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.18)');
     ctx.fillStyle=gr; ctx.fillRect(0,0,960,540);
     // 반딧불/먼지 파티클
     for (let i=0;i<34;i++){
@@ -1460,7 +1461,7 @@ function drawStageProps(d, cam, layer) {
     const x = i * step - (off % step) + seeded(idx * 17 + G.dungeonTab * 31 + layer * 7) * 90;
     const h = (86 + seeded(idx * 23 + layer) * 74) * sc, w = h * 0.62;
     ctx.save(); ctx.translate(x, baseY);
-    if (layer) { ctx.globalAlpha = 0.82; ctx.filter = 'brightness(.42) saturate(.7)'; }
+    if (layer) { ctx.globalAlpha = 0.82; ctx.filter = 'brightness(.58) saturate(1.05)'; }
     else ctx.globalAlpha = 0.92;
     const rock = layer ? '#17122c' : shade2(d.mid, -8), acc = d.accent;
     switch (d.theme) {
@@ -2399,7 +2400,7 @@ function drawEffect(ef, cam) {
     gr.addColorStop(0, pal.core); gr.addColorStop(0.30, pal.light);
     gr.addColorStop(0.60, pal.main); gr.addColorStop(0.86, pal.deep); gr.addColorStop(1, pal.deep + '00');
     ctx.globalAlpha = alpha; ctx.fillStyle = gr;
-    ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.72, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
     ctx.globalAlpha = alpha * 0.85; ctx.strokeStyle = pal.accent; ctx.lineWidth = Math.max(2, R * 0.045);
     ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.94, R * 0.68, 0, Math.PI * 0.72, Math.PI * 1.5); ctx.stroke();
   };
@@ -2483,9 +2484,16 @@ function drawEffect(ef, cam) {
     } else if (ef.fx === 'bomb') { // 융단 폭격: 실제 폭탄 에셋
       trail(hx + 80, hy - 120, 10 * dep);
       if (!drawFxImg('fx-bomb', hx, hy, 92 * dep, 100 * dep, fall * 2.4, 0.98)) orbBlast(hx, hy, 44 * dep, 0.9);
-    } else { // 메테오: 실제 운석 에셋 (암석 머리+화염 꼬리, 낙하 방향으로 회전)
-      trail(hx + 140, hy - 200, 30 * dep);
-      if (!drawFxImg('fx-meteor', hx, hy, 168 * dep, 175 * dep, Math.PI + 0.55, 0.98)) orbBlast(hx, hy, 58 * dep, 0.95);
+    } else { // 메테오: 둥근 구형 운석 (머리=좌하단, 꼬리=우상단이라 낙하 방향 그대로, 뒤집지 않음)
+      trail(hx + 120, hy - 170, 24 * dep);
+      const ms = 196 * dep;
+      ctx.save(); ctx.globalCompositeOperation = 'source-over';
+      ctx.filter = 'brightness(0)';                       // 그림자 복제본 (입체감)
+      drawFxImg('fx-meteor', hx + 7 * dep, hy + 10 * dep, ms, ms * 0.96, -0.08, 0.38);
+      ctx.filter = 'saturate(1.18) contrast(1.07)';      // 색 진하게, 투명도 없이
+      const okM = drawFxImg('fx-meteor', hx, hy, ms, ms * 0.96, -0.08, 1);
+      ctx.filter = 'none'; ctx.restore();
+      if (!okM) orbBlast(hx, hy, 58 * dep, 0.95);
     }
   } else if (ef.kind === 'chargeTele') {
     ctx.globalCompositeOperation = 'source-over';
