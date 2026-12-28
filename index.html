@@ -351,7 +351,6 @@ input:focus{border-color:#ffd76a}
 #screen-lobby .row.center{margin-top:7px}
 #screen-lobby .gold-btn.big{font-size:17px;padding:9px 22px}
 #screen-lobby .hint{margin-top:5px;font-size:11px}
-#btn-unlock-all{margin-top:4px}
 #screen-lobby .screen-title{font-size:28px}
 .node-thumb{width:38px;height:38px}
 .card-thumb{height:48px}
@@ -1014,9 +1013,6 @@ input:focus{border-color:#ffd76a}
           <button class="gold-btn big" id="btn-start-solo">⚔ 게임 시작</button>
           <button class="gold-btn forge-btn" id="btn-lobby-forge">⚒ 대장간 <small>제작·강화</small></button>
           <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
-          <div class="row" id="lobby-sub-actions">
-            <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금</button>
-          </div>
         </div>
       </div>
       <p class="hint">이동: WASD/방향키 · ←/→ 두 번 = 대시 · 공격: J · 스킬: K / L / ; (또는 1·2·3) · 대시: Space · 인벤토리: I · 포션: Q</p>
@@ -2119,7 +2115,7 @@ const I18N_DICT = {
 '방 코드':['Room code','部屋コード','房间代码'],'입장':['Join','入場','进入'],
 '서버 없이도 혼자 플레이할 수 있어요.':['You can play solo without a server.','サーバーなしでソロプレイできます。','无需服务器也可单人游玩。'],
 '⚔ 게임 시작':['⚔ Start Game','⚔ ゲーム開始','⚔ 开始游戏'],'▶ 파티로 시작':['▶ Start as Party','▶ パーティで開始','▶ 组队开始'],
-'← 직업 변경':['← Change Class','← クラス変更','← 更换职业'],'🔓 전체 해금':['🔓 Unlock All','🔓 全解放','🔓 全部解锁'],
+'← 직업 변경':['← Change Class','← クラス変更','← 更换职业'],
 '이동: WASD/방향키 · ←/→ 두 번 = 대시 · 공격: J · 스킬: K / L / ; (또는 1·2·3) · 대시: Space · 인벤토리: I · 포션: Q':['Move: WASD/Arrows · ←/→ twice = Dash · Attack: J · Skills: K / L / ; (or 1·2·3) · Dash: Space · Inventory: I · Potion: Q','移動: WASD/矢印 · ←/→2回=ダッシュ · 攻撃: J · スキル: K / L / ;（1·2·3）· ダッシュ: Space · インベントリ: I · ポーション: Q','移动：WASD/方向键 · ←/→两次=冲刺 · 攻击：J · 技能：K / L / ;（或1·2·3）· 冲刺：Space · 背包：I · 药水：Q'],
 '🎒 인벤토리':['🎒 Inventory','🎒 インベントリ','🎒 背包'],'🛒 상점·뽑기':['🛒 Shop · Gacha','🛒 ショップ・ガチャ','🛒 商店·抽卡'],
 '⚡ 자동장착':['⚡ Auto-equip','⚡ 自動装備','⚡ 自动装备'],'일괄 판매':['Bulk Sell','一括売却','批量出售'],
@@ -2441,10 +2437,41 @@ if (JOBS.some(j => j.name === save.name)) { save.name = ''; }
 if (save.gems === undefined) save.gems = 300;            // 과금 재화(보석) — 기존 세이브에도 시작 보석 지급
 if (!save.invCap) save.invCap = 40;
 if (save.gachaPity === undefined) save.gachaPity = 0;
-/* 난이도 해금 마이그레이션: 기존 세이브에서 이미 지나온 스테이지(unlocked 미만)는 노멀 클리어로 인정해 하드가 열리게 한다 */
-if (!save.cleared || typeof save.cleared !== 'object') save.cleared = {};
-for (let i = 0; i < Math.min(save.unlocked || 0, 40); i++)
-  if (save.cleared[i] === undefined) save.cleared[i] = 0;
+/* 해금 진행도 정합성 복구:
+   해금(unlocked)은 저장값을 그대로 믿지 않고 클리어 기록(cleared)에서만 도출한다.
+   예전 '전체 해금' 테스트 버튼이나 마이그레이션이 만든 오염 세이브
+   (전 스테이지 헬 클리어 / 0~38 노멀 클리어인데 캐릭터 레벨이 한참 낮음)는
+   레벨로 도달 가능한 범위까지만 남기고 1회 복구한다. */
+function sanitizeProgress() {
+  if (!save.cleared || typeof save.cleared !== 'object') save.cleared = {};
+  // 키·값 정규화 (0~39 스테이지, 0노멀/1하드/2헬)
+  const clean = {};
+  Object.keys(save.cleared).forEach(k => {
+    const i = Number(k), v = save.cleared[k];
+    if (Number.isInteger(i) && i >= 0 && i < 40 && Number.isInteger(v) && v >= 0 && v <= 2) clean[i] = v;
+  });
+  save.cleared = clean;
+  // 난이도 도입 전 세이브: 클리어 기록이 없고 unlocked만 있으면 지나온 스테이지를 노멀 클리어로 인정
+  if (!Object.keys(save.cleared).length && save.unlocked > 0)
+    for (let i = 0; i < Math.min(save.unlocked, 40); i++) save.cleared[i] = 0;
+  if (!save.progressFixV2) {
+    save.progressFixV2 = 1;
+    const maxLv = Math.max(1, ...Object.values(save.chars || {}).map(c => (c && c.level) || 1));
+    const allHell = Array.from({ length: 40 }, (_, i) => save.cleared[i] === 2).every(Boolean);
+    const migrationArtifact = save.cleared[39] === undefined &&
+      Array.from({ length: 39 }, (_, i) => save.cleared[i] === 0).every(Boolean);
+    if ((allHell || migrationArtifact) && maxLv < 30) {
+      // 실제 클리어로 볼 수 없는 기록: 권장 레벨이 캐릭터 레벨보다 낮은 스테이지까지만 유지
+      Object.keys(save.cleared).forEach(k => { if (BALANCE.recLevel(Number(k)) >= maxLv) delete save.cleared[k]; });
+    }
+  }
+  // 스테이지는 순서대로만 열리므로, 첫 미클리어 뒤의 기록은 버린다 (건너뛴 클리어 무효)
+  let prefix = 0;
+  while (prefix < 40 && save.cleared[prefix] !== undefined) prefix++;
+  Object.keys(save.cleared).forEach(k => { if (Number(k) >= prefix) delete save.cleared[k]; });
+  save.unlocked = Math.min(39, prefix);   // 다음 도전 스테이지 (전부 클리어면 39)
+}
+sanitizeProgress();
 if (save.diff === undefined) save.diff = 0;
 if (!save.materials || typeof save.materials !== 'object') save.materials = { ore: 0, crystal: 0, core: 0 };
 MATERIALS.forEach(m => { if (typeof save.materials[m.id] !== 'number') save.materials[m.id] = 0; });
@@ -3124,6 +3151,7 @@ function buildStageCards() {
 }
 /* ================= 게임 시작 ================= */
 function startGame(stageIdx, diff) {
+  if (!STAGES[stageIdx] || stageIdx > save.unlocked) { toast('🔒 이전 스테이지를 먼저 클리어하세요'); return; }   // 잠긴 스테이지 시작 차단 (파티 초대 포함)
   if (!spendStamina()) return;   // 던전 입장마다 스태미나 소비 (부족하면 초기화 팝업)
   closeStamina();
   if (diff !== undefined) G.diff = clamp(diff, 0, 2);
@@ -3595,7 +3623,7 @@ function stageClear() {
   if (gemReward) save.gems += gemReward;
   if (firstDiffClear) save.cleared[st.index] = G.diff;
   const nextDiffOpened = firstDiffClear && G.diff < 2;
-  if (!st.special && st.index >= save.unlocked && st.index < 39) save.unlocked = st.index + 1;
+  if (!st.special && st.index === save.unlocked && st.index < 39) save.unlocked = st.index + 1;   // 최전선 스테이지를 깼을 때만 다음 해금 (점프 금지)
   gainExp(st.clearExp); persist();
   $('result-title').textContent = st.special ? `${SPECIAL_DUNGEONS.find(x => x.id === st.special).icon} ${st.name} 클리어!` : (st.bossStage ? '👹 보스 처치! 던전 클리어!' : '🎉 스테이지 클리어!') + ` (${curDiff().name})`;
   $('result-body').innerHTML =
@@ -7076,7 +7104,6 @@ $('btn-lobby-back').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); G.
 $('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
 $('btn-create-room').onclick = () => { AudioSys.init(); createRoom(); };
 $('btn-join-room').onclick = () => { AudioSys.init(); joinRoom(); };
-$('btn-unlock-all').onclick = () => { save.unlocked = 39; for (let i = 0; i < 40; i++) save.cleared[i] = 2; persist(); buildDungeonTabs(); buildStageCards(); toast('🔓 전체 스테이지·난이도 해금 (테스트용)'); };
 function beginSoloOrParty(party) {
   AudioSys.init();
   syncNameFromInput();
