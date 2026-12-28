@@ -125,16 +125,72 @@ function getEnemySprite(type, color) {
   if (!spriteCache[k]) spriteCache[k] = enemySprite(type, color);
   return spriteCache[k];
 }
-/* 아이템 아이콘 (픽셀) */
-const ITEM_ICONS = {
-  weapon: ['..........WW','.........WW.','........WW..','..G....WW...','...G..WW....','....GGW.....','...B.G......','..B.........','.B..........'],
-  armor: ['.CC......CC.','.CCCCCCCCCC.','CCCCCCCCCCCC','CCCCDDDDCCCC','CCCCDDDDCCCC','.CCCCCCCCCC.','.CCCCCCCCCC.','..CCCCCCCC..'],
-  acc: ['....GGGG....','...G....G...','...G.GG.G...','....GGGG....','.....GG.....','....G..G....','...G....G...','....GGGG....'],
-  potion: ['.....BB.....','.....BB.....','....CCCC....','...CCCCCC...','..CLCCCCCC..','..CCCCCCCC..','...CCCCCC...','....CCCC....'],
-};
-function itemIcon(slot, rarity) {
-  const cols = ['#cfcfcf', '#7ae07a', '#5cb8ff', '#c77aff', '#ffb84d'];
-  return makeSprite(ITEM_ICONS[slot], { W: cols[rarity], G: '#ffd76a', B: '#8a5a2b', C: cols[rarity], D: shade(cols[rarity] === '#cfcfcf' ? '#9a9a9a' : cols[rarity], -50), L: '#ffffff' });
+/* 아이템 썸네일: 종류(검/창/지팡이/…)마다 다른 모습, 등급마다 색·보석·글로우 다르게 */
+const RARITY_COLS = ['#cfcfcf', '#7ae07a', '#5cb8ff', '#c77aff', '#ffb84d'];
+function itemKind(it) {
+  if (!it) return '검';
+  if (it.slot === 'potion') return '포션';
+  const names = [...(ITEM_SLOTS[it.slot]?.names || [])].sort((a, b) => b.length - a.length);
+  return names.find(n => (it.name || '').endsWith(n)) || names[0] || '검';
+}
+const thumbCache = {};
+function itemThumb(it) {
+  const kind = itemKind(it), rarity = it ? it.rarity : 0, key = kind + '|' + rarity;
+  if (thumbCache[key]) return thumbCache[key];
+  const S = 56, c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d'), col = RARITY_COLS[rarity];
+  const dark = shade(col === '#cfcfcf' ? '#9a9a9a' : col, -55), lite = shade(col === '#cfcfcf' ? '#e8e8e8' : col, 45);
+  // 배경: 등급색 방사 글로우
+  const bg = g.createRadialGradient(28, 24, 4, 28, 28, 30);
+  bg.addColorStop(0, col + '55'); bg.addColorStop(1, 'rgba(8,6,24,0)');
+  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  if (rarity >= 3) { g.shadowColor = col; g.shadowBlur = rarity === 4 ? 9 : 6; }
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const poly = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+  const blade = (x1, y1, x2, y2, w) => { // 검날: 밝은 면 + 어두운 면
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * w, ny = dx / L * w;
+    poly([[x1 + nx, y1 + ny], [x2, y2], [x1 - nx, y1 - ny]]); g.fillStyle = '#e9eef7'; g.fill();
+    poly([[x1, y1], [x2, y2], [x1 - nx, y1 - ny]]); g.fillStyle = '#aeb9cc'; g.fill();
+    g.strokeStyle = 'rgba(20,24,40,.55)'; g.lineWidth = 1; g.stroke();
+  };
+  const grip = (x1, y1, x2, y2) => { g.strokeStyle = '#6b4423'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  const gem = (x, y, r) => { poly([[x, y - r], [x + r * .8, y], [x, y + r], [x - r * .8, y]]); g.fillStyle = col; g.fill(); g.strokeStyle = '#fff8'; g.lineWidth = .8; g.stroke(); };
+  switch (kind) {
+    case '검': blade(20, 36, 45, 9, 4.6); grip(20, 36, 11, 45); g.strokeStyle = '#ffd76a'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(15, 30); g.lineTo(26, 41); g.stroke(); gem(10, 46, 3.4); break;
+    case '단검': blade(24, 34, 43, 15, 3.6); grip(24, 34, 15, 43); g.strokeStyle = '#ffd76a'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 29); g.lineTo(29, 38); g.stroke(); break;
+    case '창': g.strokeStyle = '#7a5230'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(12, 46); g.lineTo(38, 18); g.stroke(); blade(38, 18, 49, 6, 3.4); g.fillStyle = col; poly([[34, 24], [27, 30], [36, 31]]); g.fill(); break;
+    case '지팡이': g.strokeStyle = '#6b4423'; g.lineWidth = 4; g.beginPath(); g.moveTo(18, 48); g.lineTo(36, 16); g.stroke(); gem(39, 12, 8); g.strokeStyle = '#ffd76a'; g.lineWidth = 2; g.beginPath(); g.arc(39, 12, 10.5, 0, 7); g.stroke(); break;
+    case '둔기': grip(14, 44, 30, 27); g.fillStyle = dark; g.beginPath(); g.arc(37, 19, 10, 0, 7); g.fill(); g.fillStyle = lite; g.beginPath(); g.arc(33.5, 15.5, 4, 0, 7); g.fill(); gem(37, 19, 3.6); break;
+    case '총': g.fillStyle = '#3a4152'; poly([[10, 24], [42, 20], [46, 25], [30, 29], [32, 37], [24, 38], [20, 30], [10, 30]]); g.fill(); g.fillStyle = col; g.fillRect(38, 21.5, 7, 3); g.fillStyle = '#ffd76a'; g.fillRect(14, 25, 5, 4); break;
+    case '도끼': grip(16, 47, 34, 15); g.fillStyle = '#dfe6f2'; poly([[30, 8], [48, 12], [46, 28], [33, 26]]); g.fill(); g.fillStyle = '#aeb9cc'; poly([[33, 26], [46, 28], [40, 30], [32, 29]]); g.fill(); gem(35, 18, 3.2); break;
+    case '활': g.strokeStyle = '#7a5230'; g.lineWidth = 3.6; g.beginPath(); g.arc(22, 28, 19, -1.15, 1.15); g.stroke(); g.strokeStyle = '#e8e4da'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(29.5, 11.5); g.lineTo(29.5, 44.5); g.stroke(); g.strokeStyle = '#c9a86a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(16, 28); g.lineTo(44, 28); g.stroke(); poly([[44, 28], [37, 24.5], [37, 31.5]]); g.fillStyle = col; g.fill(); break;
+    case '갑옷': case '판금갑옷': {
+      poly([[19, 12], [37, 12], [44, 20], [40, 24], [40, 44], [16, 44], [16, 24], [12, 20]]);
+      g.fillStyle = kind === '판금갑옷' ? '#9fb2cc' : dark; g.fill(); g.strokeStyle = '#ffd76a'; g.lineWidth = 1.6; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.4; [22, 30, 38].forEach(y => { g.beginPath(); g.moveTo(18, y); g.lineTo(38, y); g.stroke(); });
+      gem(28, 26, 4); break; }
+    case '로브': poly([[28, 8], [40, 16], [44, 46], [12, 46], [16, 16]]); g.fillStyle = dark; g.fill(); g.strokeStyle = col; g.lineWidth = 2; g.stroke(); g.strokeStyle = '#ffd76a'; g.beginPath(); g.moveTo(20, 30); g.lineTo(36, 30); g.stroke(); gem(28, 20, 3.6); break;
+    case '가죽옷': poly([[19, 12], [37, 12], [43, 21], [39, 25], [39, 44], [17, 44], [17, 25], [13, 21]]); g.fillStyle = '#8a5a2b'; g.fill(); g.strokeStyle = '#5e3c1a'; g.lineWidth = 1.6; g.stroke(); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(17, 34); g.lineTo(39, 34); g.stroke(); break;
+    case '망토': poly([[20, 10], [36, 10], [46, 46], [34, 40], [28, 47], [22, 40], [10, 46]]); g.fillStyle = dark; g.fill(); g.strokeStyle = col; g.lineWidth = 2; g.stroke(); gem(28, 14, 3.6); break;
+    case '투구': g.fillStyle = '#9fb2cc'; g.beginPath(); g.arc(28, 30, 15, Math.PI, 0); g.fill(); g.fillRect(13, 30, 30, 12); g.fillStyle = '#14102c'; g.fillRect(19, 32, 18, 4); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(28, 8); g.lineTo(28, 16); g.stroke(); gem(28, 22, 3.4); break;
+    case '반지': g.strokeStyle = '#ffd76a'; g.lineWidth = 4.5; g.beginPath(); g.arc(28, 34, 12, 0, 7); g.stroke(); gem(28, 16, 8); break;
+    case '목걸이': g.strokeStyle = '#ffd76a'; g.lineWidth = 2.4; g.beginPath(); g.arc(28, 18, 15, .25, Math.PI - .25); g.stroke(); gem(28, 38, 8.5); break;
+    case '귀걸이': g.strokeStyle = '#ffd76a'; g.lineWidth = 2.4; g.beginPath(); g.arc(28, 16, 6, 0, 7); g.stroke(); g.beginPath(); g.moveTo(28, 22); g.lineTo(28, 30); g.stroke(); gem(28, 39, 8); break;
+    case '팔찌': g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.arc(28, 28, 14, 0, 7); g.stroke(); g.strokeStyle = '#ffd76a'; g.lineWidth = 2; g.beginPath(); g.arc(28, 28, 14, -.6, .6); g.stroke(); gem(42, 28, 4); break;
+    case '부적': poly([[20, 10], [36, 10], [38, 44], [28, 38], [18, 44]]); g.fillStyle = '#f3ead8'; g.fill(); g.strokeStyle = '#c0392b'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#c0392b'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('福', 28, 30); break;
+    default: { // 포션
+      g.fillStyle = '#8a5a2b'; g.fillRect(24, 8, 8, 6);
+      g.fillStyle = 'rgba(200,225,255,.85)'; poly([[24, 14], [32, 14], [38, 28], [38, 42], [18, 42], [18, 28]]); g.fill();
+      g.fillStyle = '#e83a4d'; poly([[19.5, 31], [36.5, 31], [36.5, 41], [19.5, 41]]); g.fill();
+      g.fillStyle = '#ffffffaa'; g.beginPath(); g.arc(24, 36, 2.4, 0, 7); g.fill(); break; }
+  }
+  g.shadowBlur = 0;
+  // 등급 보석: 등급 수만큼 하단에 점
+  for (let i = 0; i < rarity; i++) { g.fillStyle = col; g.beginPath(); g.arc(28 + (i - (rarity - 1) / 2) * 7, 51, 2.2, 0, 7); g.fill(); }
+  thumbCache[key] = c; return c;
+}
+function itemIcon(slot, rarity) { // 드롭 표시용 (종류 미상 시 슬롯 대표 썸네일)
+  return itemThumb({ slot, rarity, name: '' });
 }
 
 /* ================= 오디오 (WebAudio 합성) ================= */
@@ -1251,7 +1307,7 @@ function render() {
       ctx.strokeStyle = cols[dr.item.rarity] + 'aa'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(dx, dr.y + 4, 15 + pulse * 5, (15 + pulse * 5) * 0.36, 0, 0, 7); ctx.stroke();
       ctx.save(); ctx.shadowColor = cols[dr.item.rarity]; ctx.shadowBlur = 10 + pulse * 8;
-      ctx.drawImage(itemIcon(dr.item.slot, dr.item.rarity), dx - 15, dr.y - 30 + bob, 30, 27); ctx.restore();
+      ctx.drawImage(itemThumb(dr.item), dx - 17, dr.y - 36 + bob, 34, 34); ctx.restore();
       if (dr.item.rarity >= 2) { ctx.fillStyle = cols[dr.item.rarity]; ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center'; ctx.fillText(RARITIES[dr.item.rarity], dr.x - cam, dr.y - 36 + bob); }
     });
@@ -2508,7 +2564,12 @@ function drawEffect(ef, cam) {
       ctx.closePath();
     };
     ctx.globalAlpha = 1;
-    bladePath(R, thick, thick * 0.14, thick * 0.30); ctx.fillStyle = pal.deep; ctx.fill();   // 압출 그림자면
+    // 3D 압출: 깊이(z) 방향으로 층층이 쌓아 옆면 두께가 보이게 (렌더링된 입체 검기)
+    for (let zi = 5; zi >= 1; zi--) {
+      bladePath(R, thick, -thick * 0.11 * zi, thick * 0.075 * zi);
+      ctx.fillStyle = zi % 2 ? pal.deep : shade(pal.deep.startsWith('#') ? pal.deep : '#223', 18); ctx.fill();
+    }
+    bladePath(R, thick, thick * 0.10, thick * 0.22); ctx.fillStyle = pal.deep; ctx.fill();   // 그림자면
     const gr = ctx.createLinearGradient(0, -R, 0, R);
     gr.addColorStop(0, pal.core); gr.addColorStop(0.28, pal.light);
     gr.addColorStop(0.58, pal.main); gr.addColorStop(1, pal.deep);
@@ -2537,6 +2598,12 @@ function drawEffect(ef, cam) {
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
     ctx.globalAlpha = 1; ctx.strokeStyle = pal.accent; ctx.lineWidth = Math.max(2, R * 0.045);
     ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.94, R * 0.68, 0, Math.PI * 0.72, Math.PI * 1.5); ctx.stroke();
+    // 3D 림라이트 + 하이라이트 점 + 적도 링
+    ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(2, R * 0.06);
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
+    ctx.fillStyle = pal.core; ctx.beginPath(); ctx.arc(cx - R * 0.40, cy - R * 0.44, R * 0.13, 0, 7); ctx.fill();
+    ctx.strokeStyle = pal.light; ctx.lineWidth = Math.max(1.6, R * 0.035);
+    ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.18, R * 0.92, R * 0.30, 0, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
   };
   /* 지면 토러스 링: 뒷호(어둡게, 먼저) + 앞호(밝게) + 두께 */
   const groundRing = (cx, cy, R, alpha, thick) => {
@@ -2559,23 +2626,35 @@ function drawEffect(ef, cam) {
   };
 
   if (ef.kind === 'slash') {
-    const R = ef.r * dep * (0.5 + p * 0.62), thick = (ef.big ? 58 : 30) * dep;
+    const R = ef.r * dep * (0.5 + p * 0.62), thick = (ef.big ? 86 : 42) * dep;
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); if (ef.rot) ctx.rotate(ef.rot);
-    groundGlow(R * 0.35, 48 * dep, R * 0.72, (1 - p) * 0.42);
-    // 잔상 궤적: 뒤쪽 각도에 어두운 면 초승달 2겹 (투명도 없이 색 단계로)
-    ctx.save(); ctx.translate(-R * 0.10, 6 * dep);
-    crescent(R * 0.82, thick * 0.72, -1.52 + p * 0.85, 0.73 + p * 0.85, 1); ctx.restore();
-    ctx.save(); ctx.translate(-R * 0.05, 3 * dep);
-    crescent(R * 0.85, thick * 0.86, -1.41 + p * 0.85, 0.84 + p * 0.85, 1); ctx.restore();
-    crescent(R * 0.88, thick, -1.3 + p * 0.85, 0.95 + p * 0.85, 1);
-    crescent(R * 0.60, thick * 0.52, -1.18 + p * 0.85, 0.82 + p * 0.85, 1);   // 안쪽 보조 검기 면
-    // 비산 파편: 방사 방향 삼각 샤드 (선 아님, 채운 면)
-    for (let i = 0; i < 9; i++) { const a = -1.25 + i * 0.30 + p * 0.85, rr = R * (1.02 + (i % 3) * 0.10);
-      const px = Math.cos(a) * rr, py = Math.sin(a) * rr, sz = (ef.big ? 17 : 10) * dep * (1 - Math.abs(i - 4) * 0.09);
+    ctx.transform(1, 0, -0.10, 0.94, 0, 0);   // 원근 기울기 (3D 느낌)
+    groundGlow(R * 0.35, 52 * dep, R * 0.78, (1 - p) * 0.42);
+    // 잔상 면 4겹: 이전 각도 위치에 어두운 솔리드 초승달을 겹겹이 (선 아님)
+    for (let i = 4; i >= 1; i--) {
+      ctx.save(); ctx.translate(-R * 0.045 * i, 4.5 * dep * i);
+      crescent(R * (0.86 - i * 0.012), thick * (0.94 - i * 0.07),
+        -1.30 + p * 0.85 - i * 0.16, 0.95 + p * 0.85 - i * 0.16, 1);
+      ctx.restore();
+    }
+    crescent(R * 0.90, thick, -1.3 + p * 0.85, 0.95 + p * 0.85, 1);          // 메인 검기 면
+    crescent(R * 0.62, thick * 0.55, -1.18 + p * 0.85, 0.82 + p * 0.85, 1);  // 안쪽 보조 검기
+    crescent(R * 1.04, thick * 0.30, -1.22 + p * 0.85, 0.88 + p * 0.85, 1);  // 바깥 얇은 검기
+    // 소용돌이 아크: 검기 안쪽을 감는 빛 띠
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = 1; ctx.strokeStyle = i % 2 ? pal.accent : pal.core;
+      ctx.lineWidth = (7 - i * 1.6) * dep;
+      ctx.beginPath(); ctx.arc(0, 0, R * (0.52 + i * 0.13), -1.05 + p * 0.85 + i * 0.22, 0.55 + p * 0.85 + i * 0.22); ctx.stroke();
+    }
+    // 비산 파편 샤드 16개 (채운 면, 크기 변화)
+    for (let i = 0; i < 16; i++) { const a = -1.35 + i * 0.17 + p * 0.85, rr = R * (1.00 + (i % 4) * 0.09);
+      const px = Math.cos(a) * rr, py = Math.sin(a) * rr, sz = (ef.big ? 19 : 11) * dep * (1 - Math.abs(i - 7.5) * 0.055);
       ctx.globalAlpha = 1; ctx.fillStyle = i % 3 === 1 ? pal.accent : i % 3 === 2 ? pal.light : pal.core;
-      ctx.save(); ctx.translate(px, py); ctx.rotate(a);
-      ctx.beginPath(); ctx.moveTo(sz * 1.5, 0); ctx.lineTo(-sz * 0.7, -sz * 0.42);
-      ctx.lineTo(-sz * 0.25, 0); ctx.lineTo(-sz * 0.7, sz * 0.42); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a + 0.5);
+      ctx.beginPath(); ctx.moveTo(sz * 1.7, 0); ctx.lineTo(-sz * 0.7, -sz * 0.45);
+      ctx.lineTo(-sz * 0.2, 0); ctx.lineTo(-sz * 0.7, sz * 0.45); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    // 중심 섬광 코어 (입체 구)
+    orbBlast(R * 0.30, -6 * dep, (ef.big ? 30 : 18) * dep * Math.sin(Math.min(1, p * 1.4) * Math.PI), 0.9);
   } else if (ef.kind === 'wave') {
     const R = ef.r * dep;
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
@@ -2720,9 +2799,10 @@ function drawEffect(ef, cam) {
   } else if (ef.kind === 'moon') { // 월광검 초승달 (입체 검기)
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); ctx.rotate(-0.5 + p * 0.9);
     // 뒤로 끌리는 잔상 초승달 (어두운 솔리드 면)
-    ctx.save(); ctx.translate(-52 * dep, 10 * dep); crescent(ef.r * dep * 0.80, 34 * dep, -1.25, 1.15, 1); ctx.restore();
+    ctx.save(); ctx.translate(-84 * dep, 16 * dep); crescent(ef.r * dep * 0.74, 40 * dep, -1.25, 1.15, 1); ctx.restore();
+    ctx.save(); ctx.translate(-52 * dep, 10 * dep); crescent(ef.r * dep * 0.80, 52 * dep, -1.25, 1.15, 1); ctx.restore();
     ctx.save(); ctx.translate(-26 * dep, 5 * dep); crescent(ef.r * dep * 0.86, 42 * dep, -1.25, 1.15, 1); ctx.restore();
-    crescent(ef.r * dep * 0.92, 54 * dep, -1.25, 1.15, 1);
+    crescent(ef.r * dep * 0.92, 76 * dep, -1.25, 1.15, 1);
     crescent(ef.r * dep * 0.60, 30 * dep, -1.15, 1.05, 1);
     for (let i = 0; i < 10; i++) { const a = -1.15 + i * 0.26;
       const rr = ef.r * dep * (1.12 + (i % 3) * 0.09), sz = (9 - Math.abs(i - 4.5)) * dep + 4 * dep;
@@ -2926,6 +3006,8 @@ function renderInventory() {
     div.className = 'equip-slot' + (it ? ' filled' : '');
     div.innerHTML = `<span class="slot-name">${ITEM_SLOTS[slot].name}</span>` +
       (it ? `<span class="r${it.rarity}"><b>${it.name}</b></span>` : '<span style="color:#6e639a">비어 있음</span>');
+    if (it) { const tc = document.createElement('canvas'); tc.width = 34; tc.height = 34; tc.className = 'equip-thumb';
+      tc.getContext('2d').drawImage(itemThumb(it), 0, 0, 34, 34); div.insertBefore(tc, div.children[1]); }
     div.title = it ? '클릭하면 해제' : '';
     div.onclick = () => { if (it) { ch.equip[slot] = null; addToInventory(it); AudioSys.sfx('equip'); persist(); renderInventory(); } };
     eq.appendChild(div);
@@ -2936,9 +3018,8 @@ function renderInventory() {
     cell.className = 'inv-cell' + (i === invSel ? ' sel' : '');
     if (it) {
       cell.style.borderColor = ['#3c3462', '#3c7a3c', '#2b6ea8', '#7a3ca8', '#c98a2b'][it.rarity];
-      const c2 = document.createElement('canvas'); c2.width = 36; c2.height = 33;
-      const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = false;
-      g2.drawImage(itemIcon(it.slot, it.rarity), 0, 0, 12, 9, 2, 3, 32, 27);
+      const c2 = document.createElement('canvas'); c2.width = 48; c2.height = 48; c2.className = 'inv-thumb';
+      c2.getContext('2d').drawImage(itemThumb(it), 0, 0, 48, 48);
       cell.appendChild(c2);
       if (it.count > 1) cell.insertAdjacentHTML('beforeend', `<span class="cnt">x${it.count}</span>`);
       cell.title = `${RARITIES[it.rarity]} ${it.name}`;
@@ -2947,6 +3028,7 @@ function renderInventory() {
     }
     grid.appendChild(cell);
   }
+  renderInvTools(ch);
   const detail = $('item-detail'), it = ch.inventory[invSel];
   if (!it) { detail.innerHTML = '아이템을 선택하세요. 더블클릭하면 바로 장착/사용합니다.'; return; }
   const cur = it.slot !== 'potion' ? ch.equip[it.slot] : null;
@@ -2958,14 +3040,59 @@ function renderInventory() {
       return d ? `<span style="color:${d > 0 ? '#8fe38f' : '#ff8a7a'}">${{ atk: '공격', hp: 'HP', def: '방어', crit: '치명' }[k]} ${d > 0 ? '+' : ''}${d}</span>` : '';
     }).filter(Boolean).join(' · ');
   }
-  detail.innerHTML = `<b class="r${it.rarity}">[${RARITIES[it.rarity]}] ${it.name}</b> <small>(${ITEM_SLOTS[it.slot].name})</small><br>${itemStatText(it)}${diff}` +
+  detail.innerHTML = `<canvas id="detail-thumb" width="52" height="52"></canvas><b class="r${it.rarity}">[${RARITIES[it.rarity]}] ${it.name}</b> <small>(${ITEM_SLOTS[it.slot].name})</small><br>${itemStatText(it)}${diff}` +
     `<div class="row"><button class="gold-btn" id="btn-equip">${it.slot === 'potion' ? '사용' : '장착'}</button>` +
     `<button class="gold-btn ghost" id="btn-sell">판매 (🪙${sellPrice(it)})</button>` +
     `<button class="gold-btn ghost" id="btn-discard">버리기</button></div>`;
+  $('detail-thumb').getContext('2d').drawImage(itemThumb(it), 0, 0, 52, 52);
   $('btn-equip').onclick = equipSelected;
   $('btn-sell').onclick = () => { ch.gold += sellPrice(it); ch.inventory.splice(invSel, 1); invSel = -1;
     AudioSys.sfx('pickup'); persist(); renderInventory(); };
   $('btn-discard').onclick = () => { ch.inventory.splice(invSel, 1); invSel = -1; persist(); renderInventory(); };
+}
+
+/* 자동장착(스탯 좋은 거 우선) + 등급 이하 일괄 판매 */
+let bulkRarity = 1, bulkArm = false, invMsg = '';
+function itemScore(it) { const s = it.stats || {}; return (s.atk || 0) * 12 + (s.hp || 0) + (s.def || 0) * 18 + (s.crit || 0) * 10; }
+function bulkSellTargets(ch) { return ch.inventory.filter(it => it.slot !== 'potion' && it.rarity <= bulkRarity); }
+function renderInvTools(ch) {
+  const sel = $('bulk-rarity'); if (!sel) return;
+  if (!sel.options.length) RARITIES.forEach((r, i) => sel.add(new Option(r + ' 이하', i)));
+  sel.value = bulkRarity;
+  const targets = bulkSellTargets(ch), gold = targets.reduce((a, it) => a + sellPrice(it), 0);
+  $('btn-bulk-sell').textContent = bulkArm && targets.length
+    ? `정말 판매? ${targets.length}개 🪙${fmt(gold)}` : `일괄 판매 (${targets.length}개 🪙${fmt(gold)})`;
+  $('btn-bulk-sell').disabled = !targets.length;
+  $('inv-msg').textContent = invMsg;
+  sel.onchange = () => { bulkRarity = +sel.value; bulkArm = false; invMsg = ''; renderInventory(); };
+  $('btn-auto-equip').onclick = autoEquip;
+  $('btn-bulk-sell').onclick = () => {
+    if (!targets.length) return;
+    if (!bulkArm) { bulkArm = true; invMsg = `${RARITIES[bulkRarity]} 이하 ${targets.length}개를 팔까요? 한 번 더 누르면 판매돼요.`; renderInventory(); return; }
+    ch.inventory = ch.inventory.filter(it => !(it.slot !== 'potion' && it.rarity <= bulkRarity));
+    ch.gold += gold; bulkArm = false; invSel = -1;
+    invMsg = `${targets.length}개 판매 완료! 🪙 +${fmt(gold)}`;
+    AudioSys.sfx('pickup'); persist(); renderInventory(); updateHud();
+  };
+}
+function autoEquip() {
+  const ch = G.player.ch; let changed = 0;
+  ['weapon', 'armor', 'acc'].forEach(slot => {
+    const cands = ch.inventory.filter(it => it.slot === slot);
+    if (!cands.length) return;
+    const best = cands.reduce((a, b) => itemScore(b) > itemScore(a) ? b : a);
+    const cur = ch.equip[slot];
+    if (cur && itemScore(cur) >= itemScore(best)) return;
+    ch.inventory.splice(ch.inventory.indexOf(best), 1);
+    ch.equip[slot] = best; if (cur) ch.inventory.push(cur);
+    changed++;
+  });
+  bulkArm = false; invSel = -1;
+  invMsg = changed ? `⚡ ${changed}개 부위 자동장착 완료!` : '이미 가장 좋은 장비예요.';
+  AudioSys.sfx('equip'); persist();
+  const st = calcStats(G.job, ch);
+  G.player.hp = Math.min(G.player.hp, st.maxHp); G.player.mp = Math.min(G.player.mp, st.maxMp);
+  renderInventory(); updateHud();
 }
 function sellPrice(it) { return Math.round((12 + it.tier * 7) * BALANCE.rarityMult[it.rarity] * (it.count || 1)); }
 function equipSelected() {
