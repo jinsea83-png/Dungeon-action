@@ -5129,11 +5129,15 @@ function renderInventory() {
     const dw = pim.naturalWidth * sc, dh = pim.naturalHeight * sc;
     g.drawImage(pim, (144 - dw) / 2, 176 - dh, dw, dh);
   } else drawRig3D(g, 'hero-' + G.job.id, 72, 176, 168, idlePose3D(1), { colors: charColors(G.job.id) });
+  // 스탯 2열 그리드: 소재/세트 줄이 늘어나도 장비 슬롯 3개가 패널 밖으로 밀리지 않게
   $('inv-stats').innerHTML =
-    `${displayName()} · ${G.job.name} Lv.${ch.level}<br>` +
-    `최대 HP <b>${fmt(st.maxHp)}</b><br>최대 MP <b>${fmt(st.maxMp)}</b><br>` +
-    `공격력 <b>${st.atk}</b><br>방어력 <b>${st.def}</b><br>치명타 <b>${st.crit}%</b><br>골드 <b>🪙 ${fmt(ch.gold)}</b><br>보석 <b>💎 ${fmt(save.gems)}</b><br>소재 <b>🪨 ${fmt(save.materials.ore)} · 🔮 ${fmt(save.materials.crystal)} · 🌟 ${fmt(save.materials.core)}</b>` +
-    (st.activeSets && st.activeSets.length ? `<br><span style="color:#ffd76a">🧩 ${st.activeSets.map(a => `${a.set.name} ${a.count}세트 발동`).join(' · ')}</span>` : '');
+    `<span class="wide">${displayName()} · ${G.job.name} Lv.${ch.level}</span>` +
+    `<span>최대 HP <b>${fmt(st.maxHp)}</b></span><span>최대 MP <b>${fmt(st.maxMp)}</b></span>` +
+    `<span>공격력 <b>${st.atk}</b></span><span>방어력 <b>${st.def}</b></span>` +
+    `<span>치명타 <b>${st.crit}%</b></span><span>골드 <b>🪙 ${fmt(ch.gold)}</b></span>` +
+    `<span>보석 <b>💎 ${fmt(save.gems)}</b></span><span>포션 <b>🧪 ${ch.inventory.filter(i => i.slot === 'potion').reduce((a, i) => a + (i.count || 1), 0)}</b></span>` +
+    `<span class="wide">소재 <b>🪨 ${fmt(save.materials.ore)} · 🔮 ${fmt(save.materials.crystal)} · 🌟 ${fmt(save.materials.core)}</b></span>` +
+    (st.activeSets && st.activeSets.length ? `<span class="wide" style="color:#ffd76a">🧩 ${st.activeSets.map(a => `${a.set.name} ${a.count}세트 발동`).join(' · ')}</span>` : '');
   const eq = $('equip-slots'); eq.innerHTML = '';
   ['weapon', 'armor', 'acc'].forEach(slot => {
     const it = ch.equip[slot];
