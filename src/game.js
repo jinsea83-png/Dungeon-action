@@ -1,4 +1,4 @@
-/* 던전 액션 — 게임 엔진 (config.js 의 데이터를 사용) */
+/* 팔문 브레이커즈 — 게임 엔진 (config.js 의 데이터를 사용) */
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
