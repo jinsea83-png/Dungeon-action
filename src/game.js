@@ -440,13 +440,18 @@ const AudioSys = {
 
 /* ================= 상태 / 저장 ================= */
 const SAVE_KEY = 'dungeon-action-save-v1';
-let save = { chars: {}, unlocked: 0, name: '', sound: true };
+let save = { chars: {}, unlocked: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* 버그 수정: 예전 버전이 이름 칸이 비면 직업명(예: 검사)을 캐릭터 이름으로 저장해,
    다른 직업(창술사)을 골라도 로비·파티 슬롯에 옛 직업명이 이름처럼 남았다.
    저장된 이름이 직업명과 같으면 자동 저장된 것으로 보고 비운다(표시는 현재 직업명). */
-if (JOBS.some(j => j.name === save.name)) { save.name = ''; persist(); }
+if (JOBS.some(j => j.name === save.name)) { save.name = ''; }
+if (save.gems === undefined) save.gems = 300;            // 과금 재화(보석) — 기존 세이브에도 시작 보석 지급
+if (!save.invCap) save.invCap = 40;
+if (save.gachaPity === undefined) save.gachaPity = 0;
+persist();
+function invCap() { return save.invCap || 40; }
 function displayName() { return save.name || (G.job ? G.job.name : ''); }
 function syncNameFromInput() { save.name = $('input-name').value.trim(); persist(); }
 function charSave(jobId) {
@@ -551,7 +556,7 @@ function gainExp(amount) {
 
 /* ================= 화면 전환 / 레이아웃 ================= */
 function show(id) {
-  ['screen-title', 'screen-job', 'screen-lobby', 'screen-inv', 'screen-result', 'screen-dead']
+  ['screen-title', 'screen-job', 'screen-lobby', 'screen-inv', 'screen-shop', 'screen-result', 'screen-dead']
     .forEach(s => $(s).classList.toggle('hidden', s !== id));
   $('hud').classList.toggle('hidden', !(G.screen === 'game'));
 }
@@ -699,6 +704,8 @@ function updateLobbyTop() {
   $('lobby-mylv').textContent = `${G.job.name} Lv.${ch.level}`;
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
   $('lobby-gold').textContent = `🪙 ${fmt(ch.gold)}`;
+  $('lobby-gems').textContent = `💎 ${fmt(save.gems)}`;
+  $('lobby-inv-count').textContent = `${ch.inventory.length}/${invCap()}`;
   $('lobby-progress').textContent = `⭐ ${Math.min(save.unlocked, 39) + 1}/40`;
 }
 function buildPartySlots() {
@@ -1181,22 +1188,26 @@ function stageClear() {
   if (st.bossStage || Math.random() < 0.4) loot.push(makeItem(st.index, { bonus: 0.4 }));
   loot.forEach(it => addToInventory(it));
   ch.gold += st.clearGold;
+  const firstClear = st.index >= save.unlocked;
+  const gemReward = (firstClear ? 5 : 0) + (st.bossStage ? 10 : 0);
+  if (gemReward) save.gems += gemReward;
   if (st.index >= save.unlocked && st.index < 39) save.unlocked = st.index + 1;
   gainExp(st.clearExp); persist();
   $('result-title').textContent = st.bossStage ? '👹 보스 처치! 던전 클리어!' : '🎉 스테이지 클리어!';
   $('result-body').innerHTML =
     `<b>${st.name}</b><br>경험치 <b style="color:#7ae0ff">+${fmt(st.clearExp)}</b> · 골드 <b style="color:#ffd76a">+${fmt(st.clearGold)}</b><br>` +
+    (gemReward ? `<br>보석 <b style="color:#7ae0ff">💎 +${gemReward}</b>` : '') +
     loot.map(it => `<span class="loot r${it.rarity}">${RARITIES[it.rarity]} ${it.name}<br><small>${itemStatText(it)}</small></span>`).join('') +
-    `<br><small>인벤토리(I)에서 장착할 수 있어요.</small>`;
+    `<br><small>🎒 가방 버튼 또는 로비에서 장착할 수 있어요.</small>`;
   $('btn-result-next').style.display = st.index < 39 ? '' : 'none';
   $('btn-result-next').textContent = st.index < 39 ? `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} ▶` : '';
   setTimeout(() => { G.screen = 'result'; show('screen-result'); }, 700);
 }
-function addToInventory(item) {
-  const inv = G.player.ch.inventory;
+function addToInventory(item, ch) {
+  const inv = (ch || G.player.ch).inventory;
   if (item.slot === 'potion') { const ex = inv.find(i => i.slot === 'potion');
-    if (ex) { ex.count = (ex.count || 1) + 1; return true; } }
-  if (inv.length >= 40) { toast('인벤토리가 가득 찼습니다!'); return false; }
+    if (ex) { ex.count = (ex.count || 1) + (item.count || 1); return true; } }
+  if (inv.length >= invCap()) { toast('인벤토리가 가득 찼습니다! 상점에서 확장할 수 있어요.'); return false; }
   inv.push(item); return true;
 }
 
@@ -1470,7 +1481,10 @@ function updateHud() {
   const need = BALANCE.expNeed(ch.level), pct = ch.level >= BALANCE.maxLevel ? 100 : ch.exp / need * 100;
   $('exp-fill').style.width = pct + '%';
   $('exp-pct').textContent = pct.toFixed(1) + '%';
-  $('gold-label').textContent = '🪙 ' + fmt(ch.gold);
+  $('gold-label').textContent = '🪙 ' + fmt(ch.gold) + ' · 💎 ' + fmt(save.gems);
+  const better = ch.inventory.some(it => it.slot !== 'potion' &&
+    (!ch.equip[it.slot] || itemScore(it) > itemScore(ch.equip[it.slot])));
+  $('inv-badge').classList.toggle('hidden', !better);
   updateWaveHud(); updatePartyFrames(); updateSkillCdUi();
 }
 
@@ -3334,19 +3348,25 @@ function drawMinimap(d) {
 }
 
 /* ================= 인벤토리 ================= */
-let invSel = -1;
-function openInventory() {
-  if (!G.player) return;
-  G.paused = true; invSel = -1;
-  show('screen-inv'); $('hud').classList.remove('hidden');
+let invSel = -1, invFrom = 'game';   // 'game' | 'lobby' — 로비에서도 가방 열어 착용 가능
+function curChar() { return (G.player && G.screen === 'game') || invFrom === 'game' && G.player ? G.player.ch : charSave(G.job.id); }
+function openInventory(from) {
+  if (!G.job) return;
+  invFrom = from || (G.screen === 'lobby' ? 'lobby' : 'game');
+  if (invFrom === 'game' && !G.player) return;
+  G.paused = true; invSel = -1; bulkArm = false; invMsg = '';
+  show('screen-inv');
+  if (invFrom === 'game') $('hud').classList.remove('hidden');
   renderInventory();
 }
 function closeInventory() {
-  G.paused = false; show(null); $('hud').classList.remove('hidden');
-  updateHud();
+  G.paused = false;
+  if (invFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
+  else { show(null); $('hud').classList.remove('hidden'); updateHud(); }
 }
 function renderInventory() {
-  const ch = G.player.ch, st = calcStats(G.job, ch);
+  const ch = curChar(), st = calcStats(G.job, ch);
+  $('inv-cap').textContent = `(${ch.inventory.length}/${invCap()})`;
   const cv = $('inv-portrait'), g = cv.getContext('2d');
   g.clearRect(0, 0, 144, 180);
   const pim = hqImg('hero-' + G.job.id);
@@ -3356,9 +3376,9 @@ function renderInventory() {
     g.drawImage(pim, (144 - dw) / 2, 176 - dh, dw, dh);
   } else drawRig3D(g, 'hero-' + G.job.id, 72, 176, 168, idlePose3D(1), { colors: charColors(G.job.id) });
   $('inv-stats').innerHTML =
-    `${G.player.name} · ${G.job.name} Lv.${ch.level}<br>` +
+    `${displayName()} · ${G.job.name} Lv.${ch.level}<br>` +
     `최대 HP <b>${fmt(st.maxHp)}</b><br>최대 MP <b>${fmt(st.maxMp)}</b><br>` +
-    `공격력 <b>${st.atk}</b><br>방어력 <b>${st.def}</b><br>치명타 <b>${st.crit}%</b><br>골드 <b>🪙 ${fmt(ch.gold)}</b>`;
+    `공격력 <b>${st.atk}</b><br>방어력 <b>${st.def}</b><br>치명타 <b>${st.crit}%</b><br>골드 <b>🪙 ${fmt(ch.gold)}</b><br>보석 <b>💎 ${fmt(save.gems)}</b>`;
   const eq = $('equip-slots'); eq.innerHTML = '';
   ['weapon', 'armor', 'acc'].forEach(slot => {
     const it = ch.equip[slot];
@@ -3369,11 +3389,13 @@ function renderInventory() {
     if (it) { const tc = document.createElement('canvas'); tc.width = 34; tc.height = 34; tc.className = 'equip-thumb';
       tc.getContext('2d').drawImage(itemThumb(it), 0, 0, 34, 34); div.insertBefore(tc, div.children[1]); }
     div.title = it ? '클릭하면 해제' : '';
-    div.onclick = () => { if (it) { ch.equip[slot] = null; addToInventory(it); AudioSys.sfx('equip'); persist(); renderInventory(); } };
+    div.onclick = () => { if (!it) return;
+      if (ch.inventory.length >= invCap()) { invMsg = '가방이 가득 차서 해제할 수 없어요. 상점에서 확장하세요.'; renderInventory(); return; }
+      ch.equip[slot] = null; ch.inventory.push(it); AudioSys.sfx('equip'); persist(); renderInventory(); };
     eq.appendChild(div);
   });
   const grid = $('inv-grid'); grid.innerHTML = '';
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < invCap(); i++) {
     const it = ch.inventory[i], cell = document.createElement('div');
     cell.className = 'inv-cell' + (i === invSel ? ' sel' : '');
     if (it) {
@@ -3432,11 +3454,11 @@ function renderInvTools(ch) {
     ch.inventory = ch.inventory.filter(it => !(it.slot !== 'potion' && it.rarity <= bulkRarity));
     ch.gold += gold; bulkArm = false; invSel = -1;
     invMsg = `${targets.length}개 판매 완료! 🪙 +${fmt(gold)}`;
-    AudioSys.sfx('pickup'); persist(); renderInventory(); updateHud();
+    AudioSys.sfx('pickup'); persist(); renderInventory(); if (G.player) updateHud();
   };
 }
 function autoEquip() {
-  const ch = G.player.ch; let changed = 0;
+  const ch = curChar(); let changed = 0;
   ['weapon', 'armor', 'acc'].forEach(slot => {
     const cands = ch.inventory.filter(it => it.slot === slot);
     if (!cands.length) return;
@@ -3450,22 +3472,170 @@ function autoEquip() {
   bulkArm = false; invSel = -1;
   invMsg = changed ? `⚡ ${changed}개 부위 자동장착 완료!` : '이미 가장 좋은 장비예요.';
   AudioSys.sfx('equip'); persist();
-  const st = calcStats(G.job, ch);
-  G.player.hp = Math.min(G.player.hp, st.maxHp); G.player.mp = Math.min(G.player.mp, st.maxMp);
-  renderInventory(); updateHud();
+  if (G.player && G.player.ch === ch) { const st = calcStats(G.job, ch);
+    G.player.hp = Math.min(G.player.hp, st.maxHp); G.player.mp = Math.min(G.player.mp, st.maxMp); updateHud(); }
+  renderInventory();
 }
 function sellPrice(it) { return Math.round((12 + it.tier * 7) * BALANCE.rarityMult[it.rarity] * (it.count || 1)); }
-function equipSelected() {
-  const ch = G.player.ch, it = ch.inventory[invSel]; if (!it) return;
-  if (it.slot === 'potion') { closeInventory(); usePotion(); return; }
-  ch.inventory.splice(invSel, 1);
+function equipItem(ch, it) {   // 인벤토리/뽑기 결과 공용 장착
+  const idx = ch.inventory.indexOf(it); if (idx < 0 || it.slot === 'potion') return false;
+  ch.inventory.splice(idx, 1);
   const old = ch.equip[it.slot];
   ch.equip[it.slot] = it;
   if (old) ch.inventory.push(old);
-  invSel = -1; AudioSys.sfx('equip'); persist();
-  const st = calcStats(G.job, ch);
-  G.player.hp = Math.min(G.player.hp, st.maxHp); G.player.mp = Math.min(G.player.mp, st.maxMp);
-  renderInventory(); updateHud();
+  AudioSys.sfx('equip'); persist();
+  if (G.player && G.player.ch === ch) { const st = calcStats(G.job, ch);
+    G.player.hp = Math.min(G.player.hp, st.maxHp); G.player.mp = Math.min(G.player.mp, st.maxMp); updateHud(); }
+  return true;
+}
+function equipSelected() {
+  const ch = curChar(), it = ch.inventory[invSel]; if (!it) return;
+  if (it.slot === 'potion') {
+    if (invFrom === 'lobby') { invMsg = '포션은 전투 중에 사용할 수 있어요.'; renderInventory(); return; }
+    closeInventory(); usePotion(); return;
+  }
+  equipItem(ch, it); invSel = -1;
+  invMsg = `✔ ${it.name} 장착 완료!`;
+  renderInventory();
+}
+
+
+/* ================= 상점 / 뽑기 (과금 요소) =================
+   UX 원칙: 가격·확률·잔액을 누르기 전에 그대로 보여주고(오해 방지),
+   부족하면 왜 안 되는지 알려주며, 뽑은 장비는 그 자리에서 바로 장착해
+   스탯 변화를 숫자로 보여준다(과금 효과 체감). 실결제는 미연동(테스트 결제). */
+const GACHA_COST = { 1: 30, 10: 270 };
+const GACHA_WEIGHTS = [20, 35, 28, 13, 4];   // 일반/고급/희귀/영웅/전설 %
+const GEM_PACKS = [
+  { gems: 100, price: '₩1,100', tag: '' },
+  { gems: 550, price: '₩5,500', tag: '+10% 보너스' },
+  { gems: 1200, price: '₩11,000', tag: '인기' },
+  { gems: 3000, price: '₩27,000', tag: '최대 혜택' },
+];
+let shopFrom = 'lobby', shopMsg = '', lastGacha = [];
+function shopChar() { return G.job ? charSave(G.job.id) : null; }
+function openShop(from) {
+  if (!G.job) return;
+  shopFrom = from || (G.screen === 'lobby' ? 'lobby' : 'game');
+  if (shopFrom === 'game') G.paused = true;
+  show('screen-shop');
+  if (shopFrom === 'game') $('hud').classList.remove('hidden');
+  renderShop();
+}
+function closeShop() {
+  if (shopFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
+  else if (shopFrom === 'inv') { show('screen-inv'); if (invFrom === 'game') $('hud').classList.remove('hidden'); renderInventory(); }
+  else { G.paused = false; show(null); $('hud').classList.remove('hidden'); updateHud(); }
+}
+function gachaTier() { return clamp(save.unlocked, 0, 39); }  // 해금 진행도에 맞는 장비 티어
+function rollGachaRarity() {
+  let r = Math.random() * 100;
+  for (let i = 0; i < 5; i++) { r -= GACHA_WEIGHTS[i]; if (r < 0) return i; }
+  return 0;
+}
+function doGacha(n) {
+  const ch = shopChar(), cost = GACHA_COST[n];
+  if (save.gems < cost) { shopMsg = `💎 보석이 ${cost - save.gems}개 부족해요. 아래에서 충전하거나 스테이지 첫 클리어·보스 처치로 모을 수 있어요.`; renderShop(); return; }
+  if (ch.inventory.length + n > invCap()) { shopMsg = `🎒 가방 공간이 부족해요 (${ch.inventory.length}/${invCap()}). 비우거나 아래에서 가방을 확장하세요.`; renderShop(); return; }
+  save.gems -= cost;
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    save.gachaPity++;
+    let rarity = rollGachaRarity();
+    if (save.gachaPity >= 30) rarity = 4;                 // 천장: 30회째 전설 보장
+    if (rarity === 4) save.gachaPity = 0;
+    const it = makeItem(gachaTier(), { rarity });
+    it.gacha = true;
+    ch.inventory.push(it); items.push(it);
+  }
+  if (n === 10 && !items.some(it => it.rarity >= 3)) {    // 10회: 영웅 이상 1개 보장
+    const low = items.reduce((a, b) => b.rarity < a.rarity ? b : a);
+    const idx = ch.inventory.indexOf(low);
+    const up = makeItem(gachaTier(), { rarity: 3 }); up.gacha = true;
+    ch.inventory[idx] = up; items[items.indexOf(low)] = up;
+  }
+  lastGacha = items;
+  const best = Math.max(...items.map(it => it.rarity));
+  shopMsg = `🎰 ${n}회 뽑기 완료! 최고 등급 [${RARITIES[best]}] — 아래에서 바로 장착할 수 있어요.`;
+  AudioSys.sfx(best >= 3 ? 'levelup' : 'pickup');
+  persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud();
+}
+function renderShop() {
+  const ch = shopChar(); if (!ch) return;
+  $('shop-gems').textContent = `💎 ${fmt(save.gems)}`;
+  $('shop-gold').textContent = `🪙 ${fmt(ch.gold)}`;
+  $('shop-msg').textContent = shopMsg;
+  $('gacha-rates').textContent =
+    `확률 ${RARITIES.map((r, i) => `${r} ${GACHA_WEIGHTS[i]}%`).join(' · ')} · 30회 천장 전설 보장 (현재 ${save.gachaPity}/30) · 가방 ${ch.inventory.length}/${invCap()}`;
+  $('btn-gacha-1').disabled = save.gems < GACHA_COST[1];
+  $('btn-gacha-10').disabled = save.gems < GACHA_COST[10];
+  // 뽑기 결과: 썸네일 + 스탯 + 현재 장착 대비 + 바로 장착
+  const res = $('gacha-result');
+  if (lastGacha.length) {
+    res.classList.remove('hidden'); res.innerHTML = '';
+    lastGacha.forEach(it => {
+      const equipped = ch.equip[it.slot] === it;
+      const inBag = ch.inventory.includes(it);
+      const cur = ch.equip[it.slot];
+      const diff = equipped ? '장착 중' : cur ? `현재 대비 점수 ${itemScore(it) - itemScore(cur) >= 0 ? '+' : ''}${itemScore(it) - itemScore(cur)}` : '빈 슬롯';
+      const card = document.createElement('div');
+      card.className = 'gacha-card r-bg' + it.rarity;
+      card.innerHTML = `<canvas width="52" height="52"></canvas><b class="r${it.rarity}">[${RARITIES[it.rarity]}] ${it.name}</b>` +
+        `<small>${ITEM_SLOTS[it.slot].name} · ${itemStatText(it)}</small><small class="gacha-diff">${diff}</small>`;
+      card.querySelector('canvas').getContext('2d').drawImage(itemThumb(it), 0, 0, 52, 52);
+      const b = document.createElement('button');
+      b.className = 'gold-btn gacha-equip';
+      b.textContent = equipped ? '✔ 장착 중' : '바로 장착';
+      b.disabled = equipped || !inBag;
+      b.onclick = () => { if (equipItem(ch, it)) { shopMsg = `✔ ${it.name} 장착 완료! 스탯이 올랐는지 가방에서 확인하세요.`; renderShop(); updateLobbyTop(); } };
+      card.appendChild(b); res.appendChild(card);
+    });
+  } else res.classList.add('hidden');
+  // 보석 충전 (테스트 결제)
+  const gp = $('gem-packs'); gp.innerHTML = '';
+  GEM_PACKS.forEach(pack => {
+    const b = document.createElement('button'); b.className = 'shop-card';
+    b.innerHTML = `<span class="shop-ico">💎</span><b>보석 ${fmt(pack.gems)}개</b>` +
+      (pack.tag ? `<small class="shop-tag">${pack.tag}</small>` : '<small>&nbsp;</small>') +
+      `<span class="shop-price">${pack.price}</span>`;
+    b.onclick = () => { save.gems += pack.gems; shopMsg = `💎 보석 ${fmt(pack.gems)}개 충전 완료 (테스트 결제 · 실결제 아님). 잔액 💎 ${fmt(save.gems)}`;
+      AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud(); };
+    gp.appendChild(b);
+  });
+  // 패키지 · 편의
+  const items = [
+    { ico: '🎁', name: '초보자 패키지', desc: '💎300 + 포션 5개 + 영웅 장비 1개', price: '₩3,300', once: save.starterPack,
+      buy() { save.starterPack = true; save.gems += 300;
+        for (let i = 0; i < 5; i++) addToInventory(makePotion(), ch);
+        const it = makeItem(gachaTier(), { rarity: 3 }); it.gacha = true;
+        if (!addToInventory(it, ch)) { save.gems += 30; return '가방이 가득 차 영웅 장비 대신 보석 30개로 바꿔 드렸어요.'; }
+        lastGacha = [it]; return `초보자 패키지 지급 완료! 영웅 장비 [${it.name}]는 위에서 바로 장착하세요.`; } },
+    { ico: '🎒', name: '가방 확장 +20칸', desc: `현재 ${invCap()}칸 → ${Math.min(100, invCap() + 20)}칸 (최대 100칸)`, price: '💎 100', disabled: invCap() >= 100 || save.gems < 100,
+      buy() { save.gems -= 100; save.invCap = Math.min(100, invCap() + 20); return `🎒 가방이 ${invCap()}칸으로 확장됐어요!`; } },
+    { ico: '🪙', name: '골드 주머니', desc: '골드 +5,000 (판매·강화 자금)', price: '💎 50', disabled: save.gems < 50,
+      buy() { save.gems -= 50; ch.gold += 5000; return '🪙 골드 5,000개를 받았어요!'; } },
+    { ico: '🧪', name: '포션 5개', desc: '전투 중 HP 40% 회복', price: '🪙 300', disabled: ch.gold < 300,
+      buy() { ch.gold -= 300; for (let i = 0; i < 5; i++) addToInventory(makePotion(), ch); return '🧪 포션 5개를 가방에 넣었어요!'; } },
+  ];
+  const si = $('shop-items'); si.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button'); b.className = 'shop-card wide';
+    b.disabled = !!it.disabled || !!it.once;
+    b.innerHTML = `<span class="shop-ico">${it.ico}</span><b>${it.name}</b><small>${it.desc}</small>` +
+      `<span class="shop-price">${it.once ? '구매 완료' : it.price}</span>`;
+    b.onclick = () => { shopMsg = it.buy(); AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud(); };
+    si.appendChild(b);
+  });
+}
+function reviveWithGems() {
+  const p = G.player; if (!p || !p.dead) return;
+  if (save.gems < 30) { toast(`💎 보석이 ${30 - save.gems}개 부족해요`); return; }
+  save.gems -= 30; persist();
+  const st = calcStats(G.job, p.ch);
+  p.dead = false; p.deathT = 0; p.hp = st.maxHp; p.mp = st.maxMp; p.hurtT = 1.2;
+  G.screen = 'game'; show(null); $('hud').classList.remove('hidden');
+  AudioSys.sfx('levelup'); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
+  toast('💎 부활했습니다! (보석 30개 사용)'); updateHud();
 }
 
 /* ================= 파티 네트워크 (SSE + POST) ================= */
@@ -3574,7 +3744,10 @@ addEventListener('keydown', e => {
   else if (e.code === 'Space') { e.preventDefault(); doDash(); }
   else if (e.code === 'KeyQ') usePotion();
   else if (e.code === 'KeyI' || e.code === 'Escape') {
-    if (G.screen === 'game') { G.paused ? closeInventory() : openInventory(); } }
+    if (!$('screen-shop').classList.contains('hidden')) closeShop();
+    else if (!$('screen-inv').classList.contains('hidden')) closeInventory();
+    else if (G.screen === 'game') openInventory('game');
+    else if (G.screen === 'lobby') openInventory('lobby'); }
   else if ((e.code === 'Enter' || e.code === 'Space') && G.screen === 'title') enterFromTitle();
 });
 addEventListener('keyup', e => {
@@ -3685,7 +3858,15 @@ function beginSoloOrParty(party) {
 }
 $('btn-start-solo').onclick = () => beginSoloOrParty(false);
 $('btn-start-party').onclick = () => beginSoloOrParty(true);
-$('btn-inv').onclick = () => G.paused ? closeInventory() : openInventory();
+$('btn-inv').onclick = () => $('screen-inv').classList.contains('hidden') ? openInventory('game') : closeInventory();
+$('btn-lobby-inv').onclick = () => { AudioSys.init(); openInventory('lobby'); };
+$('btn-lobby-shop').onclick = () => { AudioSys.init(); openShop('lobby'); };
+$('btn-inv-shop').onclick = () => openShop('inv');
+$('btn-shop-inv').onclick = () => openInventory(shopFrom === 'inv' ? invFrom : shopFrom);
+$('btn-shop-close').onclick = closeShop;
+$('btn-gacha-1').onclick = () => doGacha(1);
+$('btn-gacha-10').onclick = () => doGacha(10);
+$('btn-revive').onclick = reviveWithGems;
 $('btn-inv-close').onclick = closeInventory;
 $('btn-sound').onclick = () => {
   AudioSys.init(); AudioSys.muted = !AudioSys.muted; save.sound = !AudioSys.muted; persist();

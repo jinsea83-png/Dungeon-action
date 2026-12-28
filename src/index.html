@@ -26,7 +26,7 @@
         <div id="boss-bar" class="hidden"><div id="boss-name">보스</div><div id="boss-track"><div id="boss-fill"></div></div></div>
       </div>
       <div id="top-right">
-        <button class="icon-btn" id="btn-inv" title="인벤토리 (I)">🎒</button>
+        <button class="icon-btn inv-btn" id="btn-inv" title="인벤토리 (I) — 장비 착용">🎒<span>가방</span><i id="inv-badge" class="hidden">!</i></button>
         <button class="icon-btn" id="btn-sound" title="사운드">🔊</button>
         <button class="icon-btn" id="btn-full" title="전체화면">⛶</button>
         <button class="icon-btn" id="btn-exit" title="나가기">✕</button>
@@ -75,9 +75,9 @@
           <span id="lobby-profile-txt"><b id="lobby-myname">용기사</b><small id="lobby-mylv">Lv.1</small>
           <span id="lobby-expbar"><i id="lobby-expfill"></i></span></span></div>
         <span class="lobby-tab on">📍 스테이지 선택</span>
-        <span class="lobby-tab">👥 파티 로비</span>
+        <button class="lobby-action shop" id="btn-lobby-shop">🛒 상점</button><button class="lobby-action inv" id="btn-lobby-inv">🎒 가방 <small id="lobby-inv-count"></small></button>
         <span id="lobby-dungeon-name"></span>
-        <span class="lobby-currency" id="lobby-gold">🪙 0</span>
+        <span class="lobby-currency" id="lobby-gems">💎 0</span><span class="lobby-currency" id="lobby-gold">🪙 0</span>
         <span class="lobby-currency" id="lobby-progress">⭐ 0/40</span>
       </div>
       <div id="lobby-world">🌍 월드</div>
@@ -117,7 +117,7 @@
     <!-- ===== Inventory ===== -->
     <div id="screen-inv" class="screen overlay hidden">
       <div class="panel">
-        <div class="panel-head"><h2>🎒 인벤토리</h2><button class="icon-btn" id="btn-inv-close">✕</button></div>
+        <div class="panel-head"><h2>🎒 인벤토리 <small id="inv-cap"></small></h2><span class="row"><button class="gold-btn shop-shortcut" id="btn-inv-shop">🛒 상점·뽑기</button><button class="icon-btn" id="btn-inv-close">✕</button></span></div>
         <div id="inv-body">
           <div id="inv-left">
             <canvas id="inv-portrait" width="144" height="180"></canvas>
@@ -134,6 +134,33 @@
           <div id="inv-grid"></div>
             <div id="item-detail">아이템을 선택하세요.</div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Shop / Gacha (과금 요소) ===== -->
+    <div id="screen-shop" class="screen overlay hidden">
+      <div class="panel shop-panel">
+        <div class="panel-head"><h2>🛒 상점</h2>
+          <span class="row"><span class="lobby-currency" id="shop-gems">💎 0</span><span class="lobby-currency" id="shop-gold">🪙 0</span>
+          <button class="gold-btn inv-shortcut" id="btn-shop-inv">🎒 가방</button>
+          <button class="icon-btn" id="btn-shop-close">✕</button></span></div>
+        <div id="shop-msg"></div>
+        <div id="shop-body">
+          <section class="shop-sec gacha-sec">
+            <div class="gacha-banner"><div><h3>🎰 장비 뽑기</h3>
+              <p>착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.<br>
+              <small id="gacha-rates"></small></p></div>
+              <div class="gacha-btns">
+                <button class="gold-btn big" id="btn-gacha-1">1회 뽑기<br><small>💎 30</small></button>
+                <button class="gold-btn big gacha10" id="btn-gacha-10">10회 뽑기<br><small>💎 270 · 영웅 이상 1개 보장</small></button>
+              </div></div>
+            <div id="gacha-result" class="hidden"></div>
+          </section>
+          <section class="shop-sec"><h3>💎 보석 충전 <small class="test-pay">테스트 결제 (실결제 미연동)</small></h3>
+            <div id="gem-packs" class="shop-grid"></div></section>
+          <section class="shop-sec"><h3>🎁 패키지 · 편의</h3>
+            <div id="shop-items" class="shop-grid"></div></section>
         </div>
       </div>
     </div>
@@ -156,6 +183,7 @@
         <h2>💀 쓰러졌습니다…</h2>
         <p id="dead-body">마을에서 정신을 차렸습니다.</p>
         <div class="row center">
+          <button class="gold-btn big revive-btn" id="btn-revive">💎 30 부활하기</button>
           <button class="gold-btn" id="btn-dead-lobby">로비로</button>
           <button class="gold-btn big" id="btn-dead-retry">다시 도전</button>
         </div>

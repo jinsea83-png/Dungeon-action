@@ -565,3 +565,66 @@ input:focus{border-color:#ffd76a}
 #inv-tools{margin-bottom:6px}
 #inv-grid{gap:4px}
 #item-detail{flex:1;min-height:64px;margin-top:8px;padding:8px 12px;font-size:13px;line-height:1.55}
+
+/* ===== 과금 요소: 상점/뽑기 + 눈에 띄는 가방 버튼 ===== */
+/* 전투 HUD 가방 버튼: 아이콘만이 아니라 라벨+뱃지로 한눈에 */
+#btn-inv.inv-btn{width:auto;height:44px;padding:0 14px;display:flex;align-items:center;gap:5px;
+  font-size:19px;font-weight:900;color:#2c1c05;border:2.5px solid #fff2b8;border-radius:12px;
+  background:linear-gradient(180deg,#ffb84d,#e07a1f);
+  box-shadow:0 0 16px rgba(255,160,60,.75),0 3px 0 #7a4a12;position:relative}
+#btn-inv.inv-btn span{font-size:15px}
+#inv-badge{position:absolute;top:-7px;right:-7px;width:19px;height:19px;border-radius:50%;
+  background:#d92b1f;color:#fff;font-size:13px;font-style:normal;font-weight:900;line-height:19px;
+  border:2px solid #fff;animation:inv-pulse 1s infinite}
+@keyframes inv-pulse{50%{transform:scale(1.25)}}
+/* 로비 상단: 상점/가방 버튼 (과금·착용 진입점, 탭보다 눈에 띄게) */
+.lobby-action{border-radius:10px;padding:6px 14px;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap}
+.lobby-action.shop{color:#2c1c05;border:2.5px solid #fff2b8;background:linear-gradient(180deg,#ffd76a,#c98a2b);
+  box-shadow:0 0 14px rgba(255,215,106,.8)}
+.lobby-action.inv{color:#fff;border:2.5px solid #ffb84d;background:linear-gradient(180deg,#e07a1f,#b85c10);
+  box-shadow:0 0 12px rgba(255,160,60,.65)}
+.lobby-action small{font-size:11.5px;opacity:.9}
+.lobby-action:active{transform:translateY(2px)}
+#lobby-topbar{gap:7px}
+#lobby-topbar .lobby-tab{padding:6px 12px}
+.shop-shortcut,.inv-shortcut{padding:6px 13px;font-size:13.5px}
+#inv-cap{font-size:14px;color:#9ae6ff}
+/* 상점 패널: 960x540 안에 고정, 본문만 스크롤 (버튼 잘림 방지) */
+#screen-shop .panel.shop-panel{width:94%;height:94%;max-height:94%;padding:12px 18px;display:flex;flex-direction:column}
+#screen-shop .panel h2{font-size:25px}
+#shop-msg{min-height:21px;color:#8fe38f;font-weight:bold;font-size:13.5px;margin:4px 2px 2px}
+#shop-body{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+.shop-sec{margin:10px 0}
+.shop-sec h3{color:#ffd76a;font-size:17px;margin-bottom:7px}
+.shop-sec h3 .test-pay{color:#9d92c4;font-size:11.5px;font-weight:normal}
+.gacha-banner{display:flex;gap:16px;align-items:center;border:2.5px solid #ffd76a;border-radius:14px;padding:12px 16px;
+  background:linear-gradient(120deg,#3a1c5e,#14102c 60%,#0d2c4d);box-shadow:0 0 20px rgba(199,122,255,.4)}
+.gacha-banner h3{font-size:23px;margin:0 0 4px}
+.gacha-banner p{font-size:13px;line-height:1.55;color:#e8ddff}
+.gacha-banner p small{color:#b7a8e8}
+.gacha-btns{margin-left:auto;display:flex;gap:10px;flex:none}
+.gacha-btns .gold-btn{font-size:17px;line-height:1.3;padding:10px 18px}
+.gacha-btns .gold-btn small{font-size:12px;color:#fff2b8}
+.gacha-btns .gacha10{background:linear-gradient(180deg,#c77aff,#7a2bd9);border-color:#e8c9ff}
+#gacha-result{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.gacha-card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;
+  border:2px solid #554a7a;border-radius:11px;padding:8px 5px;background:#0d0a24;font-size:12px}
+.gacha-card canvas{width:52px;height:52px}
+.gacha-card small{color:#cfc3ff;line-height:1.35}
+.gacha-card .gacha-diff{color:#8fe38f;font-weight:bold}
+.gacha-card.r-bg3{border-color:#c77aff;box-shadow:0 0 14px rgba(199,122,255,.55)}
+.gacha-card.r-bg4{border-color:#ffb84d;box-shadow:0 0 18px rgba(255,184,77,.75)}
+.gacha-equip{padding:5px 12px;font-size:13px;margin-top:4px}
+.shop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.shop-card{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;cursor:pointer;
+  border:2px solid #8a6a2e;border-radius:12px;padding:10px 8px;background:linear-gradient(180deg,#16224a,#0a0d26);
+  color:#f3e9d2;font-family:inherit}
+.shop-card:hover{filter:brightness(1.18);border-color:#ffd76a}
+.shop-card:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+.shop-card .shop-ico{font-size:27px;line-height:1.1}
+.shop-card b{font-size:14.5px;color:#fff}
+.shop-card small{color:#b7a8e8;font-size:11.5px;line-height:1.4;min-height:15px}
+.shop-card .shop-tag{color:#ffd76a;font-weight:900}
+.shop-price{margin-top:4px;background:linear-gradient(180deg,#ffb84d,#e07a1f);color:#2c1c05;font-weight:900;
+  border-radius:8px;padding:4px 14px;font-size:14px}
+.revive-btn{background:linear-gradient(180deg,#7ae0ff,#1f6fd9);border-color:#d9f4ff;color:#06283d}
