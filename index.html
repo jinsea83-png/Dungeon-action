@@ -385,6 +385,38 @@ input:focus{border-color:#ffd76a}
   border-color:#ffe9b8;font-size:22px;padding:12px 10px}
 #screen-lobby .hint{margin-top:6px}
 
+/* ===== UI 겹침 전수조사 수정 (960x540 고정 스테이지 기준) ===== */
+/* 직업선택: 카드 폭(약 121px)보다 큰 캐릭터 캔버스(158px)가 옆 카드/상세 패널로 넘치던 문제 */
+#job-main{gap:10px}
+#job-detail{width:260px}
+.job-card{min-width:0}
+.job-3d{width:min(118px,100%);height:auto;aspect-ratio:158/171}
+#job-head .game-title{font-size:36px}
+#job-sub{font-size:12.5px;padding:5px 10px;white-space:nowrap}
+.job-plate .role,.job-short{overflow:hidden}
+/* 로비: 세로 합이 540을 넘어 하단 버튼/힌트가 밀리던 문제 + 선택 깃발이 던전 탭과 겹침 */
+#screen-lobby{padding:0.8% 1.6%}
+#dungeon-tabs{margin-top:4px}
+.node-thumb{width:38px;height:38px}
+#stage-cards{margin-top:24px}
+.card-thumb{height:88px}
+.card-meta{font-size:10px;line-height:1.35}
+#lobby-bottom{margin-top:8px;min-height:0}
+#party-panel{min-height:0;overflow:hidden}
+#member-list{overflow:hidden}
+#stage-detail{min-height:0;overflow:hidden}
+#lobby-actions{flex-wrap:wrap}
+#lobby-actions .gold-btn{flex:none}
+#btn-start-solo{flex:1 1 140px}
+#screen-lobby .hint{margin-top:4px}
+/* 인벤토리: 8열x5행+상세가 패널 최대 높이를 넘던 문제 */
+#inv-grid{grid-template-columns:repeat(10,1fr);gap:5px}
+#item-detail{min-height:72px}
+.panel{overflow:hidden}
+/* HUD: 토스트가 보스바와, 회전 힌트가 EXP바와 겹침 */
+#toast{top:122px}
+#rotate-hint{bottom:34px}
+
 </style>
 </head>
 <body>
@@ -1863,6 +1895,13 @@ function render() {
     G.enemies.forEach(e => ents.push({ y: e.y, draw: () => drawEnemy(e, cam) }));
     G.remote.forEach(r => ents.push({ y: r.y, draw: () => drawHero(r.x - cam, r.y, r.job, r.dir, r.walkT, 0, r.name, r.hp / r.maxHp, r) }));
     if (G.player) ents.push({ y: G.player.y, draw: () => drawPlayer(cam) });
+    // 이펙트 3D 깊이 정렬: 지면 이펙트(링/충격파/예고)는 바닥에 먼저 깔고,
+    // 공중 이펙트(검기/폭발/낙하 등)는 레인 깊이 기준으로 캐릭터와 섞어 그려
+    // 앞 레인 이펙트는 캐릭터를 가리고 뒤 레인 이펙트는 캐릭터 뒤로 들어간다
+    const GROUND_FX = ['ring', 'shockwave', 'telegraph', 'chargeTele'];
+    G.effects.filter(ef => GROUND_FX.includes(ef.kind)).forEach(ef => drawEffect(ef, cam));
+    G.effects.filter(ef => !GROUND_FX.includes(ef.kind))
+      .forEach(ef => ents.push({ y: efLaneY(ef), draw: () => drawEffect(ef, cam) }));
     ents.sort((a, b) => a.y - b.y).forEach(e => e.draw());
     drawForeground(d, cam);
     // 투사체
@@ -1882,12 +1921,10 @@ function render() {
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, pr.y, rr * 0.5, 0, 7); ctx.fill();
       ctx.restore();
     });
-    // 이펙트
-    G.effects.forEach(ef => drawEffect(ef, cam));
     // 파티클
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     G.particles.forEach(pt => { ctx.globalAlpha = (1 - pt.t / pt.life) * 0.55; ctx.fillStyle = pt.color;
-      ctx.beginPath(); ctx.arc(pt.x - cam, pt.y, pt.size * 0.62, 0, 7); ctx.fill(); });
+      ctx.beginPath(); ctx.arc(pt.x - cam, pt.y, pt.size * 0.62 * depthAt(clamp(pt.y + 46, LANE_TOP, LANE_BOT)), 0, 7); ctx.fill(); });
     ctx.restore();
     ctx.globalAlpha = 1;
     // 데미지 텍스트
@@ -2181,9 +2218,9 @@ const RIGS = {
   ]},
   'hero-gunner': { face: 1, parts: [
     ['legB', [[.16,.66],[.42,.64],[.40,1],[.12,1]], [.30,.70], 1],
-    ['armB', [[.40,.42],[.62,.40],[.94,.44],[.94,.56],[.56,.58],[.40,.54]], [.46,.46], 2],
+    ['armB', [[.38,.44],[.54,.42],[.56,.60],[.40,.58]], [.44,.48], 2],
     ['legF', [[.42,.64],[.66,.68],[.68,1],[.42,1]], [.52,.68], 3],
-    ['armF', [[.42,.24],[.60,.22],[.98,.24],[.98,.36],[.58,.38],[.42,.34]], [.48,.30], 4],
+    ['armF', [[.40,.22],[.62,.20],[.99,.23],[.99,.57],[.58,.59],[.44,.52],[.40,.36]], [.48,.34], 4],
     ['head', [[.24,.02],[.62,.02],[.64,.30],[.36,.34],[.22,.18]], [.44,.28], 5],
   ]},
   'mob-goblin': { face: -1, parts: [
@@ -2268,7 +2305,7 @@ function buildRig(key) {
       g.save();
       g.translate(-box[0] * W, -box[1] * H);
       g.globalCompositeOperation = 'destination-out';
-      rig.parts.filter(([n]) => n.startsWith('armF')).forEach(([, wp]) => { polyPath(g, wp, W, H, 1.08); g.fill(); });
+      rig.parts.filter(([n]) => n.startsWith('armF')).forEach(([, wp]) => { polyPath(g, wp, W, H, 1.0); g.fill(); });
       g.restore();
       if (name.startsWith('leg')) {  // 무기에 가려 잘린 다리 중간을 갑옷 그림자로 메움
         g.save();
@@ -2606,7 +2643,7 @@ function partJoint(name, pose, k) {
       j.ry = (pose.turnAmt || 0) * 0.35;                    // 뒤도는 중 고개가 먼저 돌아감
       break;
     case 'armF': case 'armF2': {
-      const a = (pose.armF || 0) * (name === 'armF2' ? 0.8 : 1);
+      const a = pose.armF || 0;   // 무기 부위도 팔과 같은 각도로 — 손에서 분리돼 보이지 않게
       j.rz = a;
       j.ry = clamp(a, -1.6, 1.6) * 0.22;                    // 베기 때 팔뚝 회전(프로네이션)
       j.rx = -0.10 - Math.max(0, -a) * 0.10;                // 들어올릴 때 몸에서 살짝 벌어짐
@@ -2704,7 +2741,7 @@ function drawRig3D(g, key, x, y, h, pose, opts = {}) {
       return project(p);
     };
     const thick = meta.thick * h;
-    const layers = turnAmt < 0.05 ? 1 : 5;                  // 정면/후면을 지날 때만 두께 압출
+    const layers = turnAmt < 0.05 ? 1 : (name.startsWith('armF') ? 2 : 5);   // 무기는 압출 잔상이 쪼개져 보여 2겹만
     const vars = toonVariants(canvas);
     // 셀 셰이딩 단계: 가까운 부위 밝게, 먼 부위 어둡게, 뒤도는 중 살짝 어둡게
     const depthShade = clamp(2 + meta.z * 9 - turnAmt * 0.55, 0, 3);
@@ -2724,7 +2761,7 @@ function drawRig3D(g, key, x, y, h, pose, opts = {}) {
         // 외곽선 (본체보다 살짝 뒤 깊이로 정렬해 이웃 부위에 자연스럽게 겹침)
         items.push({ depth: depth - 1.5, img: vars.outline, tl, tr, bl, pad: vars.pad, alpha: 1 });
         // 림라이트: 빛 방향(좌상단)으로 밝은 실루엣을 살짝 비껴 그림
-        if (h > 72) items.push({ depth: depth - 1, img: vars.shades[3],
+        if (h > 72 && !name.startsWith('armF')) items.push({ depth: depth - 1, img: vars.shades[3],   // 무기 림라이트 이중상 제외
           tl: [tl[0] - 2, tl[1] - 2.5], tr: [tr[0] - 2, tr[1] - 2.5], bl: [bl[0] - 2, bl[1] - 2.5],
           pad: 0, alpha: 0.28 });
       }
@@ -2850,6 +2887,10 @@ function drawEnemy(e, cam) {
     if (e.slowT > 0) { ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❄', x + bw / 2 + 10, by + 7); }
   }
 }
+/* 이펙트가 속한 레인 깊이(y): 무기 높이 기준 이펙트는 발밑으로 환산 */
+function efLaneY(ef) {
+  return ['slash', 'moon', 'thrust', 'muzzle'].includes(ef.kind) ? ef.y + 72 : ef.y;
+}
 function drawEffect(ef, cam) {
   if (ef.t < 0) return;
   const x = ef.x - cam, p = clamp(ef.t / ef.life, 0, 1);
@@ -2863,6 +2904,12 @@ function drawEffect(ef, cam) {
     ctx.beginPath(); ctx.ellipse(R * 0.35, 48 * dep, R * 0.72, R * 0.16, 0, 0, 7); ctx.fill();
     // 채워진 초승달 검기 3겹
     const layers = [[0.92, ef.color, 0.45], [0.70, '#ffffff', 0.65]];
+    // 입체 두께: 아래로 어두운 겹, 위로 밝은 겹을 어긋나게 겹쳐 검기에 두께를 준다
+    [[7 * dep, 'rgba(10,6,30,.55)'], [-4 * dep, 'rgba(255,255,255,.35)']].forEach(([dy, col]) => {
+      ctx.globalAlpha = (1 - p) * 0.8; ctx.strokeStyle = col; ctx.lineCap = 'round';
+      ctx.lineWidth = (ef.big ? 30 : 16) * dep * 0.92;
+      ctx.beginPath(); ctx.arc(0, dy, R * 0.92, -1.3 + p * 0.85, 0.95 + p * 0.85); ctx.stroke();
+    });
     layers.forEach(([k, col, a]) => {
       ctx.globalAlpha = (1 - p) * a; ctx.strokeStyle = col; ctx.lineCap = 'round';
       ctx.lineWidth = (ef.big ? 30 : 16) * dep * k;
@@ -2888,6 +2935,11 @@ function drawEffect(ef, cam) {
     gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, ef.color); gr.addColorStop(1, ef.color + '00');
     ctx.globalAlpha = (1 - p) * 0.6; ctx.fillStyle = gr;
     ctx.beginPath(); ctx.ellipse(x, ef.y - 26 * dep, R, R * 0.62, 0, 0, 7); ctx.fill();
+    // 구 음영: 아래쪽 어둡게 + 좌상단 하이라이트로 입체감
+    ctx.globalAlpha = (1 - p) * 0.35; ctx.fillStyle = 'rgba(20,8,40,.8)';
+    ctx.beginPath(); ctx.ellipse(x + R * 0.18, ef.y - 26 * dep + R * 0.30, R * 0.78, R * 0.38, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = (1 - p) * 0.9; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(x - R * 0.34, ef.y - 26 * dep - R * 0.30, R * 0.20, R * 0.12, -0.5, 0, 7); ctx.fill();
     ctx.globalAlpha = (1 - p) * 0.7; ctx.strokeStyle = ef.color; ctx.lineWidth = 6;
     for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + p * 1.4;
       ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * R * 0.55, ef.y - 26 * dep + Math.sin(a) * R * 0.34);
@@ -2908,6 +2960,8 @@ function drawEffect(ef, cam) {
     ctx.globalAlpha = 0.65; ctx.fillStyle = ef.color;
     ctx.beginPath(); ctx.ellipse(x, ef.y + 4, R * fall, R * fall * 0.32, 0, 0, 7); ctx.fill();
     const hx = x + 150 * (1 - fall), hy = ef.y - 340 * (1 - fall) - 20;
+    ctx.globalAlpha = 0.18 + fall * 0.4; ctx.fillStyle = '#000';   // 낙하 그림자 (높이감)
+    ctx.beginPath(); ctx.ellipse(x, ef.y + 6, (18 + fall * 44) * dep, (6 + fall * 14) * dep, 0, 0, 7); ctx.fill();
     const tg = ctx.createLinearGradient(hx + 130, hy - 190, hx, hy);
     tg.addColorStop(0, ef.color + '00'); tg.addColorStop(1, ef.color);
     ctx.globalAlpha = 0.95; ctx.strokeStyle = tg; ctx.lineCap = 'round';
@@ -2948,11 +3002,20 @@ function drawEffect(ef, cam) {
     ctx.beginPath(); ctx.ellipse(x, ef.y - 190, ef.r * dep * (0.6 + p * 0.55), 195, 0, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.4)';
     ctx.beginPath(); ctx.ellipse(x, ef.y - 170, ef.r * dep * 0.32, 175, 0, 0, 7); ctx.fill();
+    // 원통 음영: 양옆 면을 어둡게, 바닥 타원 림으로 기둥 입체감
+    const pw = ef.r * dep * (0.6 + p * 0.55);
+    ctx.fillStyle = 'rgba(16,8,44,.45)';
+    ctx.beginPath(); ctx.ellipse(x - pw * 0.82, ef.y - 185, pw * 0.20, 180, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + pw * 0.82, ef.y - 185, pw * 0.20, 180, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = Math.sin(p * Math.PI) * 0.8; ctx.strokeStyle = ef.color; ctx.lineWidth = 4 * dep;
+    ctx.beginPath(); ctx.ellipse(x, ef.y + 4, pw, pw * 0.26, 0, 0, 7); ctx.stroke();
     ctx.fillStyle = ef.color;   // 상승 입자
     for (let i = 0; i < 12; i++) { const a = i * 2.4 + G.time * 3, rr = ef.r * dep * (0.5 + seeded(i * 7) * 0.6);
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, ef.y - ((G.time * 190 + i * 53) % 300), 3.5, 0, 7); ctx.fill(); }
   } else if (ef.kind === 'moon') { // 월광검 초승달
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); ctx.rotate(-0.5 + p * 0.9);
+    ctx.globalAlpha=(1-p*.55)*.55; ctx.strokeStyle='rgba(10,6,30,.6)'; ctx.lineCap='round'; ctx.lineWidth=30*dep;
+    ctx.beginPath(); ctx.arc(0,8*dep,ef.r*dep,-1.25,1.15); ctx.stroke();   // 두께 그림자 겹
     [[1, ef.color, .5],[.82,'#ffffff',.95],[.6,ef.color,.8]].forEach(([k,col,a])=>{
       ctx.globalAlpha=(1-p*.55)*a; ctx.strokeStyle=col; ctx.lineCap='round'; ctx.lineWidth=30*dep*k;
       ctx.beginPath(); ctx.arc(0,0,ef.r*dep*k,-1.25,1.15); ctx.stroke(); });
@@ -2968,6 +3031,8 @@ function drawEffect(ef, cam) {
   } else if (ef.kind === 'swordfall') { // 천검: 검 형상 낙하
     const fall=clamp(ef.t/(ef.life-0.08),0,1), sc=(ef.big?2.1:1)*dep;
     const sx=x+70*(1-fall), sy=ef.y-330*(1-fall);
+    ctx.save(); ctx.globalAlpha=0.15+fall*0.4; ctx.fillStyle='#000';   // 검 낙하 그림자
+    ctx.beginPath(); ctx.ellipse(x,ef.y+6,(14+fall*40)*sc,(5+fall*12)*sc,0,0,7); ctx.fill(); ctx.restore();
     ctx.translate(sx,sy); ctx.rotate(0.42);
     ctx.globalAlpha=.35+fall*.65;
     ctx.fillStyle='#eaf6ff'; ctx.beginPath();

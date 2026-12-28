@@ -371,3 +371,35 @@ input:focus{border-color:#ffd76a}
 #btn-start-solo{flex:1;background:linear-gradient(180deg,#ffb84d,#e07a1f);color:#2c1c05;
   border-color:#ffe9b8;font-size:22px;padding:12px 10px}
 #screen-lobby .hint{margin-top:6px}
+
+/* ===== UI 겹침 전수조사 수정 (960x540 고정 스테이지 기준) ===== */
+/* 직업선택: 카드 폭(약 121px)보다 큰 캐릭터 캔버스(158px)가 옆 카드/상세 패널로 넘치던 문제 */
+#job-main{gap:10px}
+#job-detail{width:260px}
+.job-card{min-width:0}
+.job-3d{width:min(118px,100%);height:auto;aspect-ratio:158/171}
+#job-head .game-title{font-size:36px}
+#job-sub{font-size:12.5px;padding:5px 10px;white-space:nowrap}
+.job-plate .role,.job-short{overflow:hidden}
+/* 로비: 세로 합이 540을 넘어 하단 버튼/힌트가 밀리던 문제 + 선택 깃발이 던전 탭과 겹침 */
+#screen-lobby{padding:0.8% 1.6%}
+#dungeon-tabs{margin-top:4px}
+.node-thumb{width:38px;height:38px}
+#stage-cards{margin-top:24px}
+.card-thumb{height:88px}
+.card-meta{font-size:10px;line-height:1.35}
+#lobby-bottom{margin-top:8px;min-height:0}
+#party-panel{min-height:0;overflow:hidden}
+#member-list{overflow:hidden}
+#stage-detail{min-height:0;overflow:hidden}
+#lobby-actions{flex-wrap:wrap}
+#lobby-actions .gold-btn{flex:none}
+#btn-start-solo{flex:1 1 140px}
+#screen-lobby .hint{margin-top:4px}
+/* 인벤토리: 8열x5행+상세가 패널 최대 높이를 넘던 문제 */
+#inv-grid{grid-template-columns:repeat(10,1fr);gap:5px}
+#item-detail{min-height:72px}
+.panel{overflow:hidden}
+/* HUD: 토스트가 보스바와, 회전 힌트가 EXP바와 겹침 */
+#toast{top:122px}
+#rotate-hint{bottom:34px}
