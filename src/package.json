@@ -1,8 +1,10 @@
 {
-  "name": "dungeon-action-game",
+  "name": "endward",
   "version": "1.0.0",
-  "description": "횡스크롤 파티 액션 RPG — 8던전 40스테이지, 직업 5종, 4인 파티",
+  "description": "ENDWARD — 횡스크롤 파티 액션 RPG, 직업 5종, 4인 파티",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js"
+  },
   "license": "MIT"
 }

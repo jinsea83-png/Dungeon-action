@@ -1,4 +1,4 @@
-/* 팔문 브레이커즈 — 게임 엔진 (config.js 의 데이터를 사용) */
+/* ENDWARD (엔드워드) — 게임 엔진 (config.js 의 데이터를 사용) */
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -733,7 +733,7 @@ try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...s
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* ================= 언어 설정 (한국어/영어/일본어/중국어, 기본=단말기 언어 자동) ================= */
 const I18N_DICT = {
-'팔문 브레이커즈 — 여덟 던전을 부수는 4인 파티 액션':['Eight Gates Breakers — 4-player party action','八門ブレイカーズ — 8つのダンジョンを砕く4人パーティアクション','八门破坏者 — 击破八座地牢的4人组队动作'],
+'ENDWARD — 끝을 향한 4인 파티 액션':['ENDWARD — 4-player party action toward the end','ENDWARD — 終わりへ向かう4人パーティアクション','ENDWARD — 向终点进发的4人组队动作'],
 '설정':['Settings','設定','设置'],'언어':['Language','言語','语言'],
 '기본값은 단말기 언어를 자동으로 따릅니다.':['By default, the device language is used automatically.','初期設定では端末の言語を自動で使用します。','默认自动使用设备语言。'],
 '자동 (단말기 언어)':['Auto (device language)','自動（端末の言語）','自动（设备语言）'],
@@ -1048,7 +1048,7 @@ function translateSubtree(root) {
         const next = trText(rec[attr]); if (cur !== next) el.setAttribute(attr, next);
       });
     });
-    document.title = trText('팔문 브레이커즈 — 여덟 던전을 부수는 4인 파티 액션');
+    document.title = trText('ENDWARD — 끝을 향한 4인 파티 액션');
     document.documentElement.lang = curLang() === 'zh' ? 'zh-CN' : curLang();
   } finally { _i18nApplying = false; }
 }
