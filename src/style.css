@@ -402,3 +402,98 @@ input:focus{border-color:#ffd76a}
 
 
 #toast{top:122px}
+
+/* 컬러 커스터마이징 (장비색/피부색/머리색) + 상세 패널 압축 */
+#job-detail{gap:6px;padding:12px 14px}
+#job-detail h3{font-size:26px}
+.job-desc2{font-size:12.5px;line-height:1.42}
+.skill-card{padding:5px 2px}
+.skill-card img{width:34px;height:34px}
+.job-start{padding:10px 8px;font-size:17px}
+.color-custom{display:flex;flex-direction:column;gap:4px}
+.color-row{display:flex;align-items:center;gap:7px}
+.color-row>span{width:52px;flex:none;font-size:12px;font-weight:bold;color:#cfc3ff}
+.swatches{display:flex;gap:4px;flex-wrap:nowrap}
+.swatch{width:19px;height:19px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.28);
+  padding:0;cursor:pointer;font-size:8px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000;line-height:1}
+.swatch:hover{transform:scale(1.18)}
+.swatch.sel{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.55),0 0 8px rgba(255,215,106,.7)}
+
+/* ===== 스테이지 선택: 사용자 시안(월드맵) 레이아웃 ===== */
+#screen-lobby{padding:0;background:url(assets/hq/stage-map-bg.jpg) center/cover no-repeat}
+#lobby-topbar{position:absolute;top:0;left:0;right:0;height:46px;z-index:6;display:flex;align-items:center;gap:8px;
+  padding:0 10px;background:linear-gradient(180deg,rgba(7,13,38,.97),rgba(7,13,38,.92));
+  border-bottom:2px solid #8a6a2e;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+#lobby-profile{display:flex;align-items:center;gap:7px;background:rgba(10,16,44,.9);
+  border:1.5px solid #8a6a2e;border-radius:10px;padding:3px 10px 3px 4px}
+#lobby-avatar{width:36px;height:36px;border-radius:8px;border:2px solid #ffd76a;background-size:cover;background-position:center 18%}
+#lobby-profile-txt{display:flex;flex-direction:column;line-height:1.15}
+#lobby-myname{color:#fff;font-size:14px}
+#lobby-mylv{color:#9ae6ff;font-size:10.5px;font-weight:bold}
+#lobby-expbar{display:block;width:86px;height:6px;border-radius:3px;background:#1c2447;overflow:hidden;margin-top:2px}
+#lobby-expfill{display:block;height:100%;background:linear-gradient(90deg,#3fd95e,#9ae6ff)}
+#lobby-topbar .lobby-tab{font-size:15px;padding:6px 16px;border-radius:9px}
+#lobby-dungeon-name{margin-left:auto;font-size:14.5px}
+.lobby-currency{background:rgba(10,16,44,.9);border:1.5px solid #8a6a2e;border-radius:16px;
+  padding:4px 12px;color:#ffeec2;font-weight:900;font-size:13.5px;white-space:nowrap}
+#lobby-world{position:absolute;left:8px;top:54px;z-index:5;background:rgba(7,13,38,.92);color:#fff;
+  border:1.5px solid #8a6a2e;border-radius:9px;padding:5px 0;width:92px;text-align:center;font-weight:900;font-size:13.5px}
+/* 왼쪽 던전 레일 */
+#dungeon-tabs{position:absolute;left:8px;top:90px;width:92px;z-index:5;display:flex;flex-direction:column;gap:2px;margin:0;padding:0}
+#dungeon-tabs::before{display:none}
+.dungeon-tab{flex:none;flex-direction:row;align-items:center;gap:6px;text-align:left;
+  background:rgba(7,13,38,.88);border:1.5px solid rgba(138,106,46,.85);border-radius:9px;padding:3px 6px 3px 4px}
+.dungeon-tab .node-thumb{width:27px;height:27px;flex:none;border-width:2px;font-size:13px}
+.dungeon-tab.sel{background:rgba(64,44,14,.95);border-color:#ffd76a}
+.dungeon-tab.sel .node-thumb{transform:none}
+.dungeon-tab .node-name{background:none;border:none;padding:0;font-size:11px;line-height:1.2;white-space:normal}
+.dungeon-tab small{display:block;font-size:9.5px;color:#9ae6ff}
+/* 월드맵 위 지그재그 스테이지 카드 + 점선 길 */
+#stage-cards{position:absolute;left:108px;right:8px;top:50px;height:340px;margin:0;z-index:4}
+#stage-cards::before{content:"";position:absolute;left:2%;right:2%;top:52%;z-index:0;
+  border-top:5px dotted rgba(255,242,184,.9);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));
+  transform:rotate(-2.5deg)}
+.stage-card{position:absolute;width:154px;z-index:1;flex:none}
+.stage-card:nth-child(1){left:0;top:26px}
+.stage-card:nth-child(2){left:170px;top:118px}
+.stage-card:nth-child(3){left:340px;top:34px}
+.stage-card:nth-child(4){left:510px;top:118px}
+.stage-card:nth-child(5){left:680px;top:26px}
+.stage-card:hover{transform:translateY(-4px)}
+.stage-card.sel{transform:translateY(-5px)}
+.card-head{font-size:14px;padding:5px 2px}
+.card-thumb{height:86px;background-size:cover;background-position:center}
+.card-foot{padding:5px 7px}
+.card-meta{margin-top:4px;font-size:10px;background:rgba(7,13,38,.9)}
+.card-flag{top:-23px}
+/* 하단: 파티원 카드 + 파티 로비 + 스테이지 정보 + 게임 시작 */
+#lobby-bottom{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:6;display:flex;gap:8px;
+  margin:0;padding:8px 10px;background:linear-gradient(180deg,rgba(7,13,38,.88),rgba(5,8,28,.97));
+  border-top:2px solid #8a6a2e}
+#party-slots-wrap{flex:none;display:flex;flex-direction:column;gap:4px}
+#party-slots-head{color:#ffeec2;font-weight:900;font-size:12.5px}
+#party-slots{display:flex;gap:6px;flex:1}
+.party-slot{width:86px;border:2px solid #3f9e4d;border-radius:10px;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,rgba(16,34,54,.95),rgba(8,14,34,.97));display:flex;flex-direction:column}
+.party-slot.empty{border-color:#3a4468;border-style:dashed;align-items:center;justify-content:center;color:#7d8ab5;font-size:24px}
+.party-slot .ps-ready{background:#2e8b3a;color:#fff;font-size:10px;font-weight:900;padding:2px 6px}
+.party-slot .ps-img{flex:1;background-size:cover;background-position:center 12%;min-height:52px}
+.party-slot .ps-txt{padding:3px 6px 5px;line-height:1.25}
+.party-slot .ps-txt b{display:block;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}
+.party-slot .ps-txt small{color:#9ae6ff;font-size:10px}
+#party-panel{width:182px;flex:none;padding:8px 10px;gap:6px}
+#party-panel h3{font-size:13px}
+#party-panel .row{gap:5px;flex-wrap:nowrap}
+#party-panel input{min-width:0;flex:1;padding:6px 8px;font-size:12px}
+#party-panel .gold-btn{padding:6px 9px;font-size:12px;white-space:nowrap}
+#room-info{font-size:11px;line-height:1.4;color:#cfc3ff}
+#member-list{font-size:11px;line-height:1.5}
+#lobby-detail-wrap{flex:1;min-width:0;display:flex}
+#stage-detail{flex:1;margin:0;padding:8px 11px;font-size:11.5px;line-height:1.5;overflow:hidden}
+#lobby-actions{width:148px;flex:none;display:flex;flex-direction:column;gap:6px;margin:0}
+#btn-start-solo{flex:1;font-size:23px;padding:8px 6px;border-radius:13px;
+  box-shadow:0 0 20px rgba(255,160,60,.55),inset 0 2px 0 rgba(255,255,255,.5)}
+#btn-start-party{font-size:15px;padding:9px 6px}
+#lobby-sub-actions{gap:5px;flex-wrap:nowrap}
+#lobby-sub-actions .gold-btn,#lobby-sub-actions .mini-btn{flex:1;padding:6px 2px;font-size:11.5px;white-space:nowrap}
+#screen-lobby .hint{display:none}

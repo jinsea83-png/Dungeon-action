@@ -71,15 +71,25 @@
     <!-- ===== Stage / party lobby (시안 레이아웃) ===== -->
     <div id="screen-lobby" class="screen hidden">
       <div id="lobby-topbar">
+        <div id="lobby-profile"><span id="lobby-avatar"></span>
+          <span id="lobby-profile-txt"><b id="lobby-myname">용기사</b><small id="lobby-mylv">Lv.1</small>
+          <span id="lobby-expbar"><i id="lobby-expfill"></i></span></span></div>
         <span class="lobby-tab on">📍 스테이지 선택</span>
         <span class="lobby-tab">👥 파티 로비</span>
         <span id="lobby-dungeon-name"></span>
+        <span class="lobby-currency" id="lobby-gold">🪙 0</span>
+        <span class="lobby-currency" id="lobby-progress">⭐ 0/40</span>
       </div>
+      <div id="lobby-world">🌍 월드</div>
       <div id="dungeon-tabs"></div>
       <div id="stage-cards"></div>
       <div id="lobby-bottom">
+        <div id="party-slots-wrap">
+          <div id="party-slots-head">👥 파티원 <span id="party-count">(1/4)</span></div>
+          <div id="party-slots"></div>
+        </div>
         <div id="party-panel">
-          <h3>👥 파티 (최대 4인)</h3>
+          <h3>💬 파티 로비</h3>
           <div class="row"><input id="input-name" maxlength="10" placeholder="캐릭터 이름">
             <button class="gold-btn" id="btn-create-room">방 만들기</button></div>
           <div class="row">
@@ -91,11 +101,13 @@
         </div>
         <div id="lobby-detail-wrap">
           <div id="stage-detail"></div>
-          <div class="row center" id="lobby-actions">
+        </div>
+        <div id="lobby-actions">
+          <button class="gold-btn big" id="btn-start-solo">⚔ 게임 시작</button>
+          <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
+          <div class="row" id="lobby-sub-actions">
             <button class="gold-btn ghost" id="btn-back-job">← 직업 변경</button>
-            <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금 (테스트용)</button>
-            <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
-            <button class="gold-btn big" id="btn-start-solo">⚔ 입장하기 ≫</button>
+            <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금</button>
           </div>
         </div>
       </div>
