@@ -323,13 +323,11 @@ function fitStage() {
     const scale = Math.min(h / 960, w / 540); STAGE_SCALE=scale;
     el.style.width = '960px'; el.style.height = '540px';
     el.style.transform += ` scale(${scale})`;
-    $('rotate-hint').classList.remove('hidden');
   } else {
     el.style.transform = ''; STAGE_ROT=0;
     const scale = Math.min(w / 960, h / 540); STAGE_SCALE=scale;
     el.style.width = '960px'; el.style.height = '540px';
     el.style.transform = `scale(${scale})`;
-    $('rotate-hint').classList.add('hidden');
   }
 }
 addEventListener('resize', fitStage);

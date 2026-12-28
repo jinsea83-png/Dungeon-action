@@ -118,7 +118,6 @@ input:focus{border-color:#ffd76a}
 #exp-fill{height:100%;width:0;background:linear-gradient(90deg,#2b8fd9,#7ae0ff);transition:width .25s}
 #gold-label{color:#ffd76a}
 #toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);font-size:21px;font-weight:bold;color:#ffeec2;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .25s;text-align:center;pointer-events:none;white-space:nowrap}
-#rotate-hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;background:rgba(10,7,26,.85);border:1px solid #ffd76a;border-radius:8px;padding:5px 12px;font-size:13px}
 
 /* touch */
 #joystick{position:absolute;left:34px;bottom:44px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle,rgba(255,255,255,.05) 40%,rgba(255,255,255,.13));pointer-events:auto;touch-action:none}
@@ -413,9 +412,9 @@ input:focus{border-color:#ffd76a}
 #inv-grid{grid-template-columns:repeat(10,1fr);gap:5px}
 #item-detail{min-height:72px}
 .panel{overflow:hidden}
-/* HUD: 토스트가 보스바와, 회전 힌트가 EXP바와 겹침 */
+
+
 #toast{top:122px}
-#rotate-hint{bottom:34px}
 
 </style>
 </head>
@@ -551,8 +550,6 @@ input:focus{border-color:#ffd76a}
         </div>
       </div>
     </div>
-
-    <div id="rotate-hint" class="hidden">📱 화면을 가로로 돌리면 더 크게 볼 수 있어요</div>
   </div>
 </div>
 <script>
@@ -1089,13 +1086,11 @@ function fitStage() {
     const scale = Math.min(h / 960, w / 540); STAGE_SCALE=scale;
     el.style.width = '960px'; el.style.height = '540px';
     el.style.transform += ` scale(${scale})`;
-    $('rotate-hint').classList.remove('hidden');
   } else {
     el.style.transform = ''; STAGE_ROT=0;
     const scale = Math.min(w / 960, h / 540); STAGE_SCALE=scale;
     el.style.width = '960px'; el.style.height = '540px';
     el.style.transform = `scale(${scale})`;
-    $('rotate-hint').classList.add('hidden');
   }
 }
 addEventListener('resize', fitStage);
