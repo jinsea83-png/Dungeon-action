@@ -228,8 +228,84 @@ const ITEM_SLOTS = {
   armor:  { name:'방어구', names:['갑옷','로브','가죽옷','판금갑옷','망토','투구'] },
   acc:    { name:'장신구', names:['반지','목걸이','귀걸이','팔찌','부적'] },
   potion: { name:'포션', names:['HP 포션'] },
+  material: { name:'소재', names:['소재'] },
+  coin: { name:'코인', names:['황금 코인'] },
+  exp: { name:'경험치', names:['경험치 구슬'] },
+};
+
+/* ---------- 특수 던전 (소재 / 코인 / 경험치) ----------
+   일반 40스테이지와 별개. 하루 각 3회 입장(입장 시 차감, 자정 초기화),
+   난이도는 로비에서 고른 노멀/하드/헬이 그대로 적용되고 보상도 함께 오른다.
+   baseDungeon: 배경·BGM을 빌려 쓰는 일반 던전 인덱스 (몬스터 이름·색은 전용) */
+const SPECIAL_DAILY_LIMIT = 3;
+const SPECIAL_REFILL_GEMS = 10;   // 횟수 소진 시 보석으로 +1회 충전
+const MATERIALS = [
+  { id:'ore',     name:'단단한 광석', icon:'🪨', color:'#9ad4f2', rarity:1 },
+  { id:'crystal', name:'마력 결정',   icon:'🔮', color:'#c77aff', rarity:2 },
+  { id:'core',    name:'전설의 핵',   icon:'🌟', color:'#ffb84d', rarity:4 },
+];
+/* 장비 제작: 가방에서 소재+골드로 원하는 부위를 만든다.
+   rare=희귀 이상 보장, legend=전설 확정. 티어는 현재 해금 스테이지 기준 */
+const CRAFT = {
+  rare:   { label:'희귀+ 제작', ore:10, crystal:4, core:0, gold: idx => 300 + idx * 40 },
+  legend: { label:'전설 제작',  ore:16, crystal:8, core:1, gold: idx => 1000 + idx * 80 },
+};
+const SPECIAL_DUNGEONS = [
+  { id:'material', name:'소재 광산', icon:'⛏️', baseDungeon:1, color:'#7ae0ff',
+    desc:'장비 제작 소재를 모으는 광산. 몬스터가 광석과 마력 결정을 떨어뜨리고, 보스는 전설의 핵을 품고 있다.',
+    reward:'🪨 광석 · 🔮 마력 결정 · 🌟 전설의 핵 (보스)',
+    monsters:[['slime','광석 슬라임','#5cb8d9'],['skeleton','광부 해골','#d9d9c9'],['bat','수정 박쥐','#7a5cd9'],['brute','광산 거인','#4a7a8c']],
+    boss:{ name:'광산의 주인 몰드', color:'#7ae0ff' } },
+  { id:'coin', name:'황금 금고', icon:'🪙', baseDungeon:4, color:'#ffd76a',
+    desc:'황금 고블린들이 코인을 짊어지고 도망치는 금고. 처치할 때마다 황금 코인이 쏟아진다.',
+    reward:'🪙 황금 코인 대량 · 클리어 골드 보너스',
+    monsters:[['goblin','황금 고블린','#d9a83c'],['bat','금화 박쥐','#c98a3c'],['cultist','금고 술사','#e8a83c'],['brute','금고 수호자','#a87a2b']],
+    boss:{ name:'금고지기 골드락', color:'#ffd76a' } },
+  { id:'exp', name:'수련의 탑', icon:'📚', baseDungeon:6, color:'#8fe38f',
+    desc:'경험치 구슬을 품은 수련 몬스터들의 탑. 한 번 돌면 약 반 레벨 분량의 경험치를 얻는다.',
+    reward:'✨ 경험치 구슬 · 클리어 경험치 보너스',
+    monsters:[['slime','경험치 슬라임','#5cc95c'],['bat','서적 박쥐','#7ab84f'],['cultist','수련 술사','#4dc9a8'],['brute','수련 교관','#3c8a5c']],
+    boss:{ name:'수련 교관 아스트라', color:'#8fe38f' } },
+];
+/* 특수 던전 보상 계산 (idx=스케일링 스테이지 0..39, diff=0/1/2)
+   경험치 던전은 권장 레벨 필요 경험치의 약 50%를 한 번에 주는 설계 */
+function specialRewards(id, idx, diff) {
+  const df = DIFFS[diff] || DIFFS[0];
+  const recLv = BALANCE.recLevel(idx);
+  const base = { clearExp: Math.round(BALANCE.clearExp(idx) * 0.5 * df.expMult),
+                 clearGold: Math.round(BALANCE.clearGold(idx) * 0.5 * df.goldMult),
+                 enemyExp: Math.round(BALANCE.enemyExp(idx) * df.expMult),
+                 goldMult: 0.4, materials: null };
+  if (id === 'material') {
+    base.materials = { ore: 4 + diff * 2, crystal: 1 + diff, coreChance: 0.35 + diff * 0.15 };
+  } else if (id === 'coin') {
+    base.clearGold = Math.round((300 + idx * 90) * df.goldMult);
+    base.goldMult = 2;
+  } else if (id === 'exp') {
+    const need = BALANCE.expNeed(recLv);
+    base.clearExp = Math.round(need * 0.25 * df.expMult);
+    base.enemyExp = Math.max(1, Math.round(need * 0.25 / 18 * df.expMult));
+    base.clearGold = Math.round(BALANCE.clearGold(idx) * 0.3 * df.goldMult);
+  }
+  return base;
+}
+
+/* ---------- 대장간 강화 ----------
+   +0~+10, 단계마다 장비 스탯 +8% (누적 배율 1+plus*0.08).
+   실패해도 강화 단계는 떨어지지 않고 재료만 소모된다 (확률·비용은 화면에 명시) */
+const ENHANCE = {
+  max: 10,
+  statPerPlus: 0.08,
+  rate: plus => [100, 100, 100, 90, 80, 70, 60, 50, 40, 30][Math.min(plus, 9)],
+  cost: (plus, item) => ({
+    gold: Math.round((80 + plus * 90) * (1 + (item.tier || 0) * 0.06) * (1 + (item.rarity || 0) * 0.5)),
+    ore: 2 + plus,
+    crystal: plus >= 4 ? plus - 3 : 0,
+    core: plus >= 8 ? 1 : 0,
+  }),
 };
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, DIFFS, RARITIES, ITEM_SETS, ITEM_SLOTS };
+  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, DIFFS, RARITIES, ITEM_SETS, ITEM_SLOTS,
+    SPECIAL_DUNGEONS, SPECIAL_DAILY_LIMIT, SPECIAL_REFILL_GEMS, MATERIALS, CRAFT, specialRewards, ENHANCE };
 }

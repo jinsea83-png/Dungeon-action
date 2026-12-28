@@ -281,6 +281,9 @@ const RARITY_COLS = ['#cfcfcf', '#7ae07a', '#5cb8ff', '#c77aff', '#ffb84d'];
 function itemKind(it) {
   if (!it) return '검';
   if (it.slot === 'potion') return '포션';
+  if (it.slot === 'material') return '소재-' + (it.matId || 'ore');
+  if (it.slot === 'coin') return '코인';
+  if (it.slot === 'exp') return '경험치구슬';
   const names = [...(ITEM_SLOTS[it.slot]?.names || [])].sort((a, b) => b.length - a.length);
   return names.find(n => (it.name || '').endsWith(n)) || names[0] || '검';
 }
@@ -391,6 +394,26 @@ function itemThumb(it) {
     case '귀걸이': g.strokeStyle = '#ffd76a'; g.lineWidth = 2; g.beginPath(); g.arc(28, 15, 6, 0, 7); g.stroke(); g.beginPath(); g.moveTo(28, 21); g.lineTo(28, 29); g.stroke(); gem(28, 39, 8.5, setCol); gem(28,27,2.6); break;
     case '팔찌': g.strokeStyle = metalFill(13,12,43,44,col); g.lineWidth = 6.5; g.beginPath(); g.arc(28, 28, 14, 0, 7); g.stroke(); g.strokeStyle = '#ffd76a'; g.lineWidth = 1.4; g.beginPath(); g.arc(28, 28, 14, -.7, .7); g.stroke(); gem(42, 28, 4.4, setCol); gem(14,28,3); break;
     case '부적': { const gr=g.createLinearGradient(18,9,38,45); gr.addColorStop(0,'#fff8e8'); gr.addColorStop(1,'#e8d5ae'); poly([[20, 9], [36, 9], [38, 45], [28, 39], [18, 45]]); g.fillStyle = gr; g.fill(); g.strokeStyle = '#c0392b'; g.lineWidth = 1.6; g.stroke(); g.fillStyle = '#c0392b'; g.font = '700 15px serif'; g.textAlign = 'center'; g.fillText('福', 28, 30); gem(28,13,2.5,setCol); break; }
+    case '소재-ore': case '소재-crystal': case '소재-core': {
+      const mc = { '소재-ore':'#9ad4f2', '소재-crystal':'#c77aff', '소재-core':'#ffb84d' }[kind];
+      // 바위 덩어리 위에 박힌 결정 (소재마다 색 다름)
+      poly([[10,44],[16,30],[28,24],[42,30],[47,44]]); g.fillStyle = metalFill(10,24,47,45,'#6e7a92'); g.fill();
+      g.strokeStyle='rgba(15,20,36,.65)'; g.lineWidth=.9; g.stroke();
+      gem(28, 22, kind === '소재-core' ? 13 : 11, mc); gem(17, 33, 5.5, mc); gem(40, 34, 4.6, mc); break; }
+    case '코인': {
+      const cg=g.createRadialGradient(21,20,3,28,28,19);
+      cg.addColorStop(0,'#fff3b0'); cg.addColorStop(.45,'#ffd76a'); cg.addColorStop(.8,'#c98a2b'); cg.addColorStop(1,'#8a5a12');
+      g.fillStyle=cg; g.beginPath(); g.arc(28,28,17,0,7); g.fill();
+      g.strokeStyle='#8a5a12'; g.lineWidth=2; g.stroke();
+      g.strokeStyle='rgba(138,90,18,.75)'; g.lineWidth=1.2; g.beginPath(); g.arc(28,28,12.5,0,7); g.stroke();
+      g.fillStyle='#8a5a12'; g.font='900 15px sans-serif'; g.textAlign='center'; g.fillText('G',28,33.5); break; }
+    case '경험치구슬': {
+      const eg=g.createRadialGradient(21,19,2,28,28,19);
+      eg.addColorStop(0,'#ffffff'); eg.addColorStop(.3,'#b8f2ff'); eg.addColorStop(.68,'#38b6ff'); eg.addColorStop(1,'#1f4dd9');
+      g.fillStyle=eg; g.beginPath(); g.arc(28,28,16,0,7); g.fill();
+      g.strokeStyle='rgba(220,245,255,.9)'; g.lineWidth=1.2; g.stroke();
+      g.fillStyle='rgba(255,255,255,.95)'; g.beginPath(); g.arc(21,20,4.2,0,7); g.fill();
+      g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=1.4; g.beginPath(); g.arc(28,28,20,-.6,1.5); g.stroke(); break; }
     default: {
       g.fillStyle = '#6b4423'; g.fillRect(23.5, 7, 9, 7);
       const glass=g.createLinearGradient(17,13,39,44); glass.addColorStop(0,'rgba(235,248,255,.95)'); glass.addColorStop(.45,'rgba(160,210,245,.72)'); glass.addColorStop(1,'rgba(90,140,205,.88)');
@@ -527,7 +550,8 @@ const AudioSys = {
 
 /* ================= 상태 / 저장 ================= */
 const SAVE_KEY = 'dungeon-action-save-v1';
-let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto' };
+let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto',
+  materials: { ore: 0, crystal: 0, core: 0 }, special: { date: '', used: {} } };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* ================= 언어 설정 (한국어/영어/일본어/중국어, 기본=단말기 언어 자동) ================= */
@@ -550,6 +574,19 @@ const I18N_DICT = {
 '📍 스테이지 선택':['📍 Stage Select','📍 ステージ選択','📍 选择关卡'],
 '노멀':['Normal','ノーマル','普通'],'하드':['Hard','ハード','困难'],'헬':['Hell','ヘル','地狱'],
 '이전 난이도를 클리어해야 열립니다':['Clear the previous difficulty to unlock','前の難易度をクリアすると解放','通关前一难度后解锁'],'🛒 상점':['🛒 Shop','🛒 ショップ','🛒 商店'],
+'✨ 특수 던전':['✨ Special Dungeons','✨ 特殊ダンジョン','✨ 特殊地牢'],
+'⚒ 대장간':['⚒ Forge','⚒ 鍛冶屋','⚒ 铁匠铺'],'제작·강화':['Craft · Enhance','製作・強化','制作·强化'],
+'소재 광산':['Material Mine','素材鉱山','材料矿洞'],'황금 금고':['Golden Vault','黄金金庫','黄金宝库'],
+'수련의 탑':['Tower of Training','修練の塔','修炼之塔'],
+'단단한 광석':['Hard Ore','硬い鉱石','坚硬矿石'],'마력 결정':['Mana Crystal','魔力結晶','魔力结晶'],
+'전설의 핵':['Legendary Core','伝説の核','传说之核'],
+'장비 제작':['Craft Equipment','装備製作','制作装备'],'장비 강화':['Enhance Equipment','装備強化','强化装备'],
+'희귀+ 제작':['Rare+ Craft','希少+製作','稀有+制作'],'전설 제작':['Legendary Craft','伝説製作','传说制作'],
+'무기 제작':['Craft Weapon','武器製作','制作武器'],'방어구 제작':['Craft Armor','防具製作','制作防具'],
+'장신구 제작':['Craft Accessory','アクセサリー製作','制作饰品'],
+'입장하기':['Enter','入場する','进入'],'오늘 남은 입장':['Entries left today','今日の残り入場','今日剩余次数'],
+'황금 코인':['Golden Coin','黄金コイン','黄金币'],'경험치 구슬':['EXP Orb','経験値オーブ','经验珠'],
+'강화하기':['Enhance','強化する','强化'],'바로 장착':['Equip Now','今すぐ装備','立即装备'],
 '🎒 가방':['🎒 Bag','🎒 バッグ','🎒 背包'],'🌍 월드':['🌍 World','🌍 ワールド','🌍 世界'],
 '👥 파티원':['👥 Party','👥 パーティ','👥 队员'],'💬 파티 로비':['💬 Party Lobby','💬 パーティロビー','💬 组队大厅'],
 '캐릭터 이름':['Character name','キャラクター名','角色名'],'방 만들기':['Create Room','部屋を作る','创建房间'],
@@ -562,7 +599,7 @@ const I18N_DICT = {
 '⚡ 자동장착':['⚡ Auto-equip','⚡ 自動装備','⚡ 自动装备'],'일괄 판매':['Bulk Sell','一括売却','批量出售'],
 '아이템을 선택하세요.':['Select an item.','アイテムを選んでください。','请选择物品。'],
 '아이템을 선택하세요. 더블클릭하면 바로 장착/사용합니다.':['Select an item. Double-click to equip/use.','アイテムを選択。ダブルクリックで装備/使用。','请选择物品。双击可装备/使用。'],
-'🎰 장비 뽑기':['🎰 Equipment Gacha','🎰 装備ガチャ','🎰 装备抽卡'],
+'✨ 장비 뽑기':['✨ Equipment Gacha','✨ 装備ガチャ','✨ 装备抽卡'],
 '착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.':['Weapons, armor and accessories go straight to your bag.','武器・防具・アクセサリーが直接バッグに入ります。','武器、防具和饰品将直接进入背包。'],
 '1회 뽑기':['Pull ×1','1回引く','抽1次'],'10회 뽑기':['Pull ×10','10回引く','抽10次'],
 '💎 270 · 영웅 이상 1개 보장':['💎 270 · 1 Hero+ guaranteed','💎 270 · 英雄以上1個保証','💎 270 · 保底1件英雄以上'],
@@ -821,6 +858,10 @@ if (!save.cleared || typeof save.cleared !== 'object') save.cleared = {};
 for (let i = 0; i < Math.min(save.unlocked || 0, 40); i++)
   if (save.cleared[i] === undefined) save.cleared[i] = 0;
 if (save.diff === undefined) save.diff = 0;
+if (!save.materials || typeof save.materials !== 'object') save.materials = { ore: 0, crystal: 0, core: 0 };
+MATERIALS.forEach(m => { if (typeof save.materials[m.id] !== 'number') save.materials[m.id] = 0; });
+if (!save.special || typeof save.special !== 'object') save.special = { date: '', used: {} };
+if (!save.special.used || typeof save.special.used !== 'object') save.special.used = {};
 persist();
 /* 스테이지별 난이도: cleared[stageIdx]=클리어한 최고 난이도(0노멀/1하드/2헬), 없으면 -1.
    노멀은 스테이지 해금으로, 하드는 그 스테이지 노멀 클리어, 헬은 하드 클리어로 열린다. */
@@ -935,13 +976,20 @@ function makeItem(stageIdx, opts = {}) {
   return item;
 }
 function makePotion() { return { uid: ++itemSeq, slot: 'potion', rarity: 0, tier: 0, name: 'HP 포션', stats: {}, count: 1 }; }
+/* 강화 반영 실효 스탯: +1마다 장비 스탯 +8% */
+function effStat(item, k) { return Math.round(((item.stats || {})[k] || 0) * (1 + (item.plus || 0) * ENHANCE.statPerPlus)); }
+function plusLabel(item) { return item && item.plus ? ` +${item.plus}` : ''; }
 function itemStatText(item) {
-  const s = item.stats, parts = [];
-  if (s.atk) parts.push(`공격력 +${s.atk}`);
-  if (s.hp) parts.push(`최대 HP +${s.hp}`);
-  if (s.def) parts.push(`방어력 +${s.def}`);
-  if (s.crit) parts.push(`치명타 +${s.crit}%`);
+  const parts = [];
+  if (item.stats.atk) parts.push(`공격력 +${effStat(item, 'atk')}`);
+  if (item.stats.hp) parts.push(`최대 HP +${effStat(item, 'hp')}`);
+  if (item.stats.def) parts.push(`방어력 +${effStat(item, 'def')}`);
+  if (item.stats.crit) parts.push(`치명타 +${effStat(item, 'crit')}%`);
+  if (item.plus) parts.push(`⚒ +${item.plus} 강화`);
   if (item.slot === 'potion') parts.push('HP 40% 회복');
+  if (item.slot === 'material') parts.push('대장간 제작·강화 소재');
+  if (item.slot === 'coin') parts.push(`골드 +${fmt(item.gold || 0)}`);
+  if (item.slot === 'exp') parts.push(`경험치 +${fmt(item.exp || 0)}`);
   return parts.join(' · ');
 }
 
@@ -951,7 +999,7 @@ function calcStats(job, ch) {
   // 융단 폭격처럼 한 프레임에 수십 번 맞아도 스탯 재계산은 장비/레벨이 바뀔 때만
   const eq = ch.equip || {};
   const key = job.id + '|' + ch.level + '|' + ['weapon','armor','acc'].map(k => {
-    const it = eq[k]; return it ? [it.stats.atk||0, it.stats.hp||0, it.stats.def||0, it.stats.crit||0, it.setId].join(',') : '-';
+    const it = eq[k]; return it ? [it.stats.atk||0, it.stats.hp||0, it.stats.def||0, it.stats.crit||0, it.setId, it.plus||0].join(',') : '-';
   }).join('|');
   const hit = _statsCache.get(ch);
   if (hit && hit.key === key) return hit.st;
@@ -969,8 +1017,8 @@ function calcStatsRaw(job, ch) {
     setCounts: setCounts(ch), activeSets: [],
   };
   Object.values(ch.equip).forEach(it => { if (!it) return;
-    st.atk += it.stats.atk || 0; st.maxHp += it.stats.hp || 0;
-    st.def += it.stats.def || 0; st.crit += it.stats.crit || 0; });
+    st.atk += effStat(it, 'atk'); st.maxHp += effStat(it, 'hp');
+    st.def += effStat(it, 'def'); st.crit += effStat(it, 'crit'); });
   // 세트 특수효과: 같은 세트 2개/3개 착용 시 누적 발동
   if (typeof ITEM_SETS !== 'undefined') Object.entries(st.setCounts).forEach(([setId, count]) => {
     const set = ITEM_SETS[+setId]; if (!set || count < 2) return;
@@ -1123,6 +1171,7 @@ const DUNGEON_CONCEPTS = {
 };
 const SUB_CONCEPTS = ['🚪 입구 — 첫 교전', '🌑 깊은 곳 — 매복 주의', '⚔ 함정 지대 — 중간보스', '🔥 최심부 — 정예 출현', '👹 보스전 — 최종 결전'];
 function gotoLobby() {
+  closeSpecial(); closeForge();
   G.screen = 'lobby'; show('screen-lobby');
   G.diff = clamp(save.diff || 0, 0, 2);
   if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
@@ -1332,31 +1381,10 @@ function startGame(stageIdx, diff) {
     clearExp: Math.round(base.clearExp * df.expMult), clearGold: Math.round(base.clearGold * df.goldMult),
     bossHp: Math.round(base.bossHp * df.hpMult), bossAtk: Math.round(base.bossAtk * df.atkMult),
     recLevel: base.recLevel + df.recAdd, diff: G.diff };
-  G.stageIdx = stageIdx; G.dungeonTab = Math.floor(stageIdx / 5);
-  const ch = charSave(G.job.id), st = calcStats(G.job, ch);
-  G.player = { ch, x: 140, y: 430, dir: 1, hp: st.maxHp, mp: st.maxMp, vx: 0, vy: 0,
-    atkTimer: 0, atkAnim: 0, comboStep: 0, cd: [0, 0, 0], dashCd: 0, dashT: 0,
-    buffAtk: 0, buffSpeed: 0, buffT: 0, hurtT: 0, walkT: 0, dead: false, name: displayName(),
-    face: 1, moveBlend: 0, seed: 0, anim: null, deathT: 0, ghosts: [], atkLockT: 0, lockDir: 1 };
-  G.enemies = []; G.projectiles = []; G.particles = []; G.texts = []; G.drops = []; G.effects = [];
-  G.camX = 0; G.kills = 0; G.combo = 0; G.cleared = false; G.bossRef = null; G.paused = false;
-  // 웨이브 게이트: 구간마다 막고 몬스터 처치 시 개방
-  const total = G.stage.mobCount, waveCount = G.stage.bossStage ? 3 : 4;
-  G.gates = []; let remain = total;
-  for (let i = 0; i < waveCount; i++) {
-    const n = i === waveCount - 1 ? remain : Math.round(total / waveCount);
-    remain -= n;
-    G.gates.push({ x: 620 + i * 520, count: n, spawned: false, cleared: false, boss: G.stage.bossStage && i === waveCount - 1 });
-  }
-  G.totalMobs = total + (G.stage.bossStage ? 1 : 0) + (G.stage.sub === 2 ? 1 : 0); // +중간보스
-  G.screen = 'game'; show(null);
-  $('stage-title').textContent = `${DUNGEONS[G.dungeonTab].icon} ${G.stage.name} · ${curDiff().icon} ${curDiff().name}`;
-  $('objective').textContent = G.stage.bossStage ? `보스 ${DUNGEONS[G.dungeonTab].boss.name}을(를) 처치하세요!` : G.stage.sub === 2 ? `⚔ 중간보스 ${MIDBOSS_NAMES[DUNGEONS[G.dungeonTab].id]}이(가) 기다리고 있습니다!` : '몬스터를 처치하며 앞으로 나아가세요!';
-  $('boss-bar').classList.add('hidden');
-  setupSkillButtons(); updateHud(); buildPartyFrames();
-  AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
-  toast(`${G.stage.shortName} ${G.stage.name} · ${curDiff().name}`, 2600);
-  sendPartyState(true);
+  G.stageIdx = stageIdx; G.dungeonTab = Math.floor(stageIdx / 5); G.special = null;
+  closeSpecial(); closeForge();
+  beginStageRun(`${DUNGEONS[G.dungeonTab].icon} ${G.stage.name} · ${curDiff().icon} ${curDiff().name}`,
+    G.stage.bossStage ? `보스 ${DUNGEONS[G.dungeonTab].boss.name}을(를) 처치하세요!` : G.stage.sub === 2 ? `⚔ 중간보스 ${MIDBOSS_NAMES[DUNGEONS[G.dungeonTab].id]}이(가) 기다리고 있습니다!` : '몬스터를 처치하며 앞으로 나아가세요!');
 }
 const SKILL_ICON = { melee:'icon-slash', thrust:'icon-slash', barrage:'icon-ult', dash:'icon-dash', projectile:'icon-fire', aoe:'icon-void', rain:'icon-fire', heal:'icon-heal', buff:'icon-ult' };
 function skillIcon(job, sk, i) {  // 메테오는 실제 운석 아이콘 (공통 궁극기 아이콘 아님)
@@ -1392,7 +1420,7 @@ function spawnWave(gate) {
   gate.spawned = true;
   const d = DUNGEONS[G.dungeonTab], st = G.stage;
   for (let i = 0; i < gate.count; i++) {
-    const m = pick(d.monsters), type = ENEMY_TYPES[m[0]];
+    const m = pick(st.monsters || d.monsters), type = ENEMY_TYPES[m[0]];
     const elite = st.sub >= 2 && Math.random() < 0.12 + curDiff().eliteBonus;
     G.enemies.push({
       type: m[0], name: (elite ? '★' : '') + m[1], color: m[2], sprite: getEnemySprite(type.sprite, m[2]),
@@ -1405,7 +1433,7 @@ function spawnWave(gate) {
       face: -1, moveBlend: 0, seed: rand(0, 9), hurtT: 0, deathT: 0, skillCd: rand(2.5, 4), skillIdx: 0, chargeTele: 0, chargeT: 0, castT: 0, jumpT: 0 });
   }
   const gateIdx = G.gates.indexOf(gate);
-  if (st.sub === 2 && gateIdx === G.gates.length - 1) {  // 중간보스 (3번째 스테이지 마지막 구간)
+  if (st.sub === 2 && !st.special && gateIdx === G.gates.length - 1) {  // 중간보스 (3번째 스테이지 마지막 구간)
     const mm = d.monsters[3], mtype = ENEMY_TYPES[mm[0]];
     const mid = { type: mm[0], name: '⚔ 중간보스 ' + MIDBOSS_NAMES[d.id], color: mm[2],
       sprite: getEnemySprite(mtype.sprite, mm[2]),
@@ -1421,10 +1449,11 @@ function spawnWave(gate) {
   }
   if (gate.boss) {
     const d2 = DUNGEONS[G.dungeonTab];
-    const boss = { type: 'boss', name: d2.boss.name, color: d2.boss.color,
-      sprite: getEnemySprite('brute', d2.boss.color),
+    const bossDef = st.boss || d2.boss;
+    const boss = { type: 'boss', name: bossDef.name, color: bossDef.color,
+      sprite: getEnemySprite('brute', bossDef.color),
       x: gate.x + 260, y: 430, hp: st.bossHp, maxHp: st.bossHp, atk: st.bossAtk,
-      speed: 74, scale: 2.1, exp: st.enemyExp * BALANCE.bossExpMult,
+      speed: 74, scale: 2.1, exp: st.enemyExp * (st.special ? 4 : BALANCE.bossExpMult),
       fly: false, ranged: false, elite: true, dir: -1, state: 'chase', atkT: 1.2,
       windup: 0, windupDur: 0.42, atkAnim: 0, flash: 0, kbx: 0, slowT: 0, walkT: 0, boss: true, midboss: false, summoned: 0, slamT: 4,
       face: -1, moveBlend: 0, seed: rand(0, 9), hurtT: 0, deathT: 0, skillCd: 2.6, skillIdx: 0, chargeTele: 0, chargeT: 0, castT: 0, jumpT: 0 };
@@ -1496,14 +1525,38 @@ function killEnemy(e) {
   G.kills++; updateWaveHud();
   bloodBurst(e.x, bodyCenterY(e.y), G.player.dir, e.boss ? 90 : e.midboss ? 64 : 38, e.boss ? 360 : 280);
   AudioSys.sfx('die');
-  gainExp(Math.round(e.exp));
-  addText(e.x, headY(e.y) - 12, `+${fmt(e.exp)} EXP`, '#7ae0ff', 14);
+  const sp = G.stage.special, rwMult = G.stage.rewardMult || 1;
+  const expGain = Math.round(e.exp * rwMult);
+  gainExp(expGain);
+  addText(e.x, headY(e.y) - 12, `+${fmt(expGain)} EXP`, '#7ae0ff', 14);
   const ch = G.player.ch;
-  const gold = Math.round(BALANCE.enemyGold(G.stage.index) * curDiff().goldMult * rand(0.7, 1.5) * (e.boss ? 14 : e.midboss ? 8 : e.elite ? 3 : 1));
+  const gold = Math.round(BALANCE.enemyGold(G.stage.index) * curDiff().goldMult * rand(0.7, 1.5) *
+    (e.boss ? (sp ? 5 : 14) : e.midboss ? 8 : e.elite ? 3 : 1) * (sp ? G.stage.goldMultSpecial : 1) * rwMult);
   ch.gold += gold;
+  if (gold > 0) addText(e.x, headY(e.y) + 4, `+${fmt(gold)} 🪙`, '#ffd76a', 13);
   // 드롭
   const drops = [];
-  if (e.boss || e.midboss) { drops.push(makeItem(G.stage.index, { bonus: 1.2 + curDiff().itemBonus }), makeItem(G.stage.index, { bonus: 0.8 + curDiff().itemBonus })); }
+  if (sp === 'material') {
+    // 소재 광산: 광석/결정 드롭이 주인공, 장비는 보스만
+    if (e.boss) {
+      drops.push(makeMaterialDrop('ore', 3), makeMaterialDrop('crystal', 2));
+      if (Math.random() < (G.stage.materialsReward.coreChance || 0.35)) drops.push(makeMaterialDrop('core', 1));
+      drops.push(makeItem(G.stage.index, { bonus: 1.0 + curDiff().itemBonus }));
+    } else {
+      if (Math.random() < 0.45) drops.push(makeMaterialDrop('ore', e.elite ? 2 : 1));
+      if (Math.random() < 0.12 + (e.elite ? 0.18 : 0)) drops.push(makeMaterialDrop('crystal', 1));
+    }
+  } else if (sp === 'coin') {
+    if (Math.random() < 0.75 || e.boss || e.elite)
+      drops.push({ uid: ++itemSeq, slot: 'coin', rarity: e.boss ? 4 : 1, tier: G.stage.index, name: '황금 코인', stats: {},
+        gold: Math.round(BALANCE.enemyGold(G.stage.index) * rand(2.5, 5) * (e.boss ? 6 : e.elite ? 2.5 : 1) * rwMult) });
+    if (e.boss) drops.push(makeItem(G.stage.index, { bonus: 1.0 + curDiff().itemBonus }));
+  } else if (sp === 'exp') {
+    if (Math.random() < 0.75 || e.boss || e.elite)
+      drops.push({ uid: ++itemSeq, slot: 'exp', rarity: e.boss ? 4 : 2, tier: G.stage.index, name: '경험치 구슬', stats: {},
+        exp: Math.round(G.stage.enemyExp * rand(0.7, 1.3) * (e.boss ? 5 : e.elite ? 2.5 : 1) * rwMult) });
+    if (e.boss) drops.push(makeItem(G.stage.index, { bonus: 1.0 + curDiff().itemBonus }));
+  } else if (e.boss || e.midboss) { drops.push(makeItem(G.stage.index, { bonus: 1.2 + curDiff().itemBonus }), makeItem(G.stage.index, { bonus: 0.8 + curDiff().itemBonus })); }
   else if (Math.random() < (BALANCE.dropChance + curDiff().dropBonus) * (e.elite ? 2.2 : 1)) drops.push(makeItem(G.stage.index, { bonus: (e.elite ? 0.7 : 0) + curDiff().itemBonus }));
   if (Math.random() < BALANCE.potionChance) drops.push(makePotion());
   drops.forEach((item, i) => G.drops.push({ item, x: e.x + rand(-30, 30) + i * 26, y: e.y + rand(-8, 14), t: 0 }));
@@ -1764,36 +1817,346 @@ function stageClear() {
   const st = G.stage, ch = G.player.ch;
   AudioSys.sfx('clear');
   const loot = [makeItem(st.index, { bonus: (st.bossStage ? 0.9 : 0.25) + curDiff().itemBonus })];
-  if (st.bossStage || Math.random() < 0.4) loot.push(makeItem(st.index, { bonus: 0.4 + curDiff().itemBonus }));
+  if (!st.special && (st.bossStage || Math.random() < 0.4)) loot.push(makeItem(st.index, { bonus: 0.4 + curDiff().itemBonus }));
   loot.forEach(it => addToInventory(it));
   ch.gold += st.clearGold;
-  const firstDiffClear = clearedDiff(st.index) < G.diff;   // 이 난이도 첫 클리어
-  const gemReward = (firstDiffClear ? curDiff().gemFirst : 0) + (st.bossStage ? 10 : 0);
+  // 특수 던전 클리어 확정 소재 (일반 스테이지 진행도/보석과는 무관)
+  let specialLine = '';
+  if (st.special === 'material' && st.materialsReward) {
+    const mr = st.materialsReward, rwMult = st.rewardMult || 1;
+    const gotOre = Math.round(mr.ore * rwMult), gotCrystal = Math.round(mr.crystal * rwMult);
+    save.materials.ore += gotOre; save.materials.crystal += gotCrystal;
+    specialLine = `<br>⛏️ 소재 확정 획득: 🪨 단단한 광석 +${gotOre} · 🔮 마력 결정 +${gotCrystal}` +
+      `<br><small>보유: 🪨 ${fmt(save.materials.ore)} · 🔮 ${fmt(save.materials.crystal)} · 🌟 ${fmt(save.materials.core)} — ⚒ 대장간에서 제작·강화하세요.</small>`;
+  } else if (st.special === 'coin') {
+    specialLine = `<br>🪙 황금 금고 클리어! 골드 보너스를 받았어요.`;
+  } else if (st.special === 'exp') {
+    specialLine = `<br>✨ 수련의 탑 클리어! 경험치 보너스를 받았어요.`;
+  }
+  if (st.special) specialLine += `<br><small>오늘 남은 입장: ${specialLeft(st.special)}/${SPECIAL_DAILY_LIMIT}회</small>`;
+  const firstDiffClear = !st.special && clearedDiff(st.index) < G.diff;   // 이 난이도 첫 클리어
+  const gemReward = st.special ? 0 : (firstDiffClear ? curDiff().gemFirst : 0) + (st.bossStage ? 10 : 0);
   if (gemReward) save.gems += gemReward;
   if (firstDiffClear) save.cleared[st.index] = G.diff;
   const nextDiffOpened = firstDiffClear && G.diff < 2;
-  if (st.index >= save.unlocked && st.index < 39) save.unlocked = st.index + 1;
+  if (!st.special && st.index >= save.unlocked && st.index < 39) save.unlocked = st.index + 1;
   gainExp(st.clearExp); persist();
-  $('result-title').textContent = (st.bossStage ? '👹 보스 처치! 던전 클리어!' : '🎉 스테이지 클리어!') + ` (${curDiff().name})`;
+  $('result-title').textContent = st.special ? `${SPECIAL_DUNGEONS.find(x => x.id === st.special).icon} ${st.name} 클리어!` : (st.bossStage ? '👹 보스 처치! 던전 클리어!' : '🎉 스테이지 클리어!') + ` (${curDiff().name})`;
   $('result-body').innerHTML =
     `<b>${st.name}</b><br>경험치 <b style="color:#7ae0ff">+${fmt(st.clearExp)}</b> · 골드 <b style="color:#ffd76a">+${fmt(st.clearGold)}</b><br>` +
     (gemReward ? `<br>보석 <b style="color:#7ae0ff">💎 +${gemReward}</b>` : '') +
-    (nextDiffOpened ? `<br>🔓 <b style="color:${DIFFS[G.diff + 1].color}">${DIFFS[G.diff + 1].icon} ${DIFFS[G.diff + 1].name} 난이도 오픈!</b>` : '') +
+    (nextDiffOpened ? `<br>🔓 <b style="color:${DIFFS[G.diff + 1].color}">${DIFFS[G.diff + 1].icon} ${DIFFS[G.diff + 1].name} 난이도 오픈!</b>` : '') + specialLine +
     loot.map(it => `<span class="loot r${it.rarity}">${RARITIES[it.rarity]} ${it.name}<br><small>${itemStatText(it)}</small></span>`).join('') +
     `<br><small>🎒 가방 버튼 또는 로비에서 장착할 수 있어요.</small>`;
-  $('btn-result-next').style.display = st.index < 39 ? '' : 'none';
-  if (st.index < 39) {
+  $('btn-result-next').style.display = st.special || st.index < 39 ? '' : 'none';
+  if (st.special) {
+    const left = specialLeft(st.special);
+    $('btn-result-next').textContent = left > 0 ? `✨ 한 번 더 (${left}회 남음) ▶` : '✨ 특수 던전 목록 ▶';
+  } else if (st.index < 39) {
     const nd = diffUnlocked(st.index + 1, G.diff) ? G.diff : maxUnlockedDiff(st.index + 1);
     $('btn-result-next').textContent = `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} (${DIFFS[nd].name}) ▶`;
   }
   setTimeout(() => { G.screen = 'result'; show('screen-result'); }, 700);
 }
 function addToInventory(item, ch) {
-  const inv = (ch || G.player.ch).inventory;
+  const owner = ch || G.player.ch;
+  if (item.slot === 'material') { save.materials[item.matId] = (save.materials[item.matId] || 0) + (item.count || 1); return true; }
+  if (item.slot === 'coin') { owner.gold += item.gold || 0; return true; }
+  if (item.slot === 'exp') { if (G.player && owner === G.player.ch) gainExp(item.exp || 0); else owner.exp += item.exp || 0; return true; }
+  const inv = owner.inventory;
   if (item.slot === 'potion') { const ex = inv.find(i => i.slot === 'potion');
     if (ex) { ex.count = (ex.count || 1) + (item.count || 1); return true; } }
   if (inv.length >= invCap()) { toast('인벤토리가 가득 찼습니다! 상점에서 확장할 수 있어요.'); return false; }
   inv.push(item); return true;
+}
+
+/* ================= 특수 던전 (소재/코인/경험치) ================= */
+function specialToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function specialUsed(id) {
+  if (save.special.date !== specialToday()) { save.special = { date: specialToday(), used: {} }; persist(); }
+  return save.special.used[id] || 0;
+}
+function specialLeft(id) { return Math.max(0, SPECIAL_DAILY_LIMIT - specialUsed(id)); }
+function specialScaleIdx() {
+  const lv = G.job ? charSave(G.job.id).level : 1;
+  return clamp(Math.max(save.unlocked || 0, Math.round((lv - 1) / 0.9)), 0, 39);
+}
+function makeMaterialDrop(matId, count) {
+  const m = MATERIALS.find(x => x.id === matId);
+  return { uid: ++itemSeq, slot: 'material', matId, rarity: m.rarity, tier: 0, name: m.name, stats: {}, count: count || 1 };
+}
+function openSpecial() {
+  if (!G.job) return;
+  renderSpecial();
+  $('screen-special').classList.remove('hidden');
+}
+function closeSpecial() { $('screen-special').classList.add('hidden'); }
+function renderSpecial() {
+  const idx = specialScaleIdx(), df = curDiff();
+  $('special-note').innerHTML =
+    `하루 각 <b>${SPECIAL_DAILY_LIMIT}회</b> 입장 (입장 시 차감 · 자정 초기화) · 로비 난이도 <b style="color:${df.color}">${df.icon} ${df.name}</b> 적용 · 권장 Lv.${BALANCE.recLevel(idx) + df.recAdd}<br>` +
+    `보유 소재: ${MATERIALS.map(m => `${m.icon} ${m.name} <b>${fmt(save.materials[m.id] || 0)}</b>`).join(' · ')} — 소재는 <b>⚒ 대장간</b>에서 장비 제작·강화에 써요.`;
+  const wrap = $('special-cards'); wrap.innerHTML = '';
+  SPECIAL_DUNGEONS.forEach(sp => {
+    const left = specialLeft(sp.id), rw = specialRewards(sp.id, idx, G.diff);
+    const card = document.createElement('div');
+    card.className = 'special-card';
+    card.style.setProperty('--sp', sp.color);
+    card.style.backgroundImage = `linear-gradient(180deg,rgba(7,13,38,.25),rgba(7,13,38,.94) 78%),url(${stageThumb(DUNGEONS[sp.baseDungeon], 4)})`;
+    const rewardLine = sp.id === 'material'
+      ? `클리어 확정 🪨+${rw.materials.ore} 🔮+${rw.materials.crystal} · 보스 🌟 ${Math.round(rw.materials.coreChance * 100)}%`
+      : sp.id === 'coin' ? `예상 골드 약 🪙 ${fmt(rw.clearGold + 18 * BALANCE.enemyGold(idx) * rw.goldMult)}`
+      : `예상 경험치 약 ✨ ${fmt(rw.clearExp + rw.enemyExp * 18)} (약 반 레벨)`;
+    card.innerHTML =
+      `<div class="sp-icon">${sp.icon}</div><h3>${sp.name}</h3>` +
+      `<p>${sp.desc}</p><div class="sp-reward">${sp.reward}<br><b>${rewardLine}</b></div>` +
+      `<div class="sp-left">오늘 남은 입장 <b>${left}/${SPECIAL_DAILY_LIMIT}</b></div>` +
+      (left > 0
+        ? `<button class="gold-btn big sp-enter">⚔ 입장하기</button>`
+        : `<button class="gold-btn big sp-refill">💎 ${SPECIAL_REFILL_GEMS}개로 1회 충전</button>`);
+    const btn = card.querySelector('button');
+    btn.onclick = () => {
+      AudioSys.init();
+      if (left <= 0) {
+        if (save.gems < SPECIAL_REFILL_GEMS) { toast(`💎 보석이 ${SPECIAL_REFILL_GEMS - save.gems}개 부족해요`); return; }
+        save.gems -= SPECIAL_REFILL_GEMS;
+        save.special.used[sp.id] = Math.max(0, specialUsed(sp.id) - 1);
+        persist(); AudioSys.sfx('pickup'); renderSpecial(); updateLobbyTop();
+        toast(`✨ ${sp.name} 입장 횟수 +1 충전!`);
+        return;
+      }
+      startSpecial(sp.id);
+    };
+    wrap.appendChild(card);
+  });
+}
+/* 특수 던전 시작: 일반 스테이지 구조를 재사용하되 몬스터/보스/보상만 전용으로 교체.
+   파티장이 시작하면 파티원도 함께 입장하고 각자 횟수를 차감한다.
+   횟수가 없는 파티원은 보상 절반으로 함께 입장한다 (혼자 남지 않게). */
+function startSpecial(id, opts = {}) {
+  const sp = SPECIAL_DUNGEONS.find(x => x.id === id);
+  if (!sp || !G.job) return;
+  if (G.party.roomId && !G.party.host && !opts.fromParty) { toast('👑 파티장만 특수 던전을 시작할 수 있어요'); return; }
+  const left = specialLeft(id);
+  let rewardMult = 1;
+  if (left > 0) { save.special.used[id] = specialUsed(id) + 1; }
+  else if (opts.fromParty) { rewardMult = 0.5; }
+  else { toast(`오늘 ${sp.name} 입장 횟수를 다 썼어요. 💎 ${SPECIAL_REFILL_GEMS}개로 충전할 수 있어요.`); renderSpecial(); return; }
+  persist();
+  if (G.party.roomId && G.party.host && !opts.fromParty)
+    sendPartyAction({ type: 'start', special: id, diff: G.diff });
+  closeSpecial(); closeForge();
+  const idx = specialScaleIdx(), df = curDiff(), rw = specialRewards(id, idx, G.diff);
+  G.special = id;
+  G.dungeonTab = sp.baseDungeon;
+  G.stage = {
+    index: idx, dungeon: sp.baseDungeon, sub: 4, bossStage: true, special: id, rewardMult,
+    id: 'special-' + id, name: `${sp.name} (${df.name})`, shortName: sp.icon,
+    recLevel: BALANCE.recLevel(idx) + df.recAdd, mobCount: 18,
+    enemyHp: Math.round(BALANCE.enemyHp(idx) * 1.1 * df.hpMult),
+    enemyAtk: Math.round(BALANCE.enemyAtk(idx) * 0.95 * df.atkMult),
+    enemyExp: rw.enemyExp, clearExp: Math.round(rw.clearExp * rewardMult),
+    clearGold: Math.round(rw.clearGold * rewardMult),
+    bossHp: Math.round(BALANCE.enemyHp(idx) * BALANCE.bossHpMult * 0.8 * df.hpMult),
+    bossAtk: Math.round(BALANCE.enemyAtk(idx) * BALANCE.bossAtkMult * df.atkMult),
+    goldMultSpecial: rw.goldMult, materialsReward: rw.materials,
+    monsters: sp.monsters, boss: sp.boss, diff: G.diff,
+  };
+  beginStageRun(`${sp.icon} ${sp.name} · ${df.icon} ${df.name}`,
+    id === 'material' ? '⛏️ 몬스터를 처치해 소재를 모으세요!' : id === 'coin' ? '🪙 황금 코인을 쓸어 담으세요!' : '✨ 경험치 구슬을 모아 레벨업하세요!');
+}
+/* 일반/특수 공용 전투 시작 (플레이어·게이트 초기화) */
+function beginStageRun(title, objective) {
+  const ch = charSave(G.job.id), st = calcStats(G.job, ch);
+  G.player = { ch, x: 140, y: 430, dir: 1, hp: st.maxHp, mp: st.maxMp, vx: 0, vy: 0,
+    atkTimer: 0, atkAnim: 0, comboStep: 0, cd: [0, 0, 0], dashCd: 0, dashT: 0,
+    buffAtk: 0, buffSpeed: 0, buffT: 0, hurtT: 0, walkT: 0, dead: false, name: displayName(),
+    face: 1, moveBlend: 0, seed: 0, anim: null, deathT: 0, ghosts: [], atkLockT: 0, lockDir: 1 };
+  G.enemies = []; G.projectiles = []; G.particles = []; G.texts = []; G.drops = []; G.effects = [];
+  G.camX = 0; G.kills = 0; G.combo = 0; G.cleared = false; G.bossRef = null; G.paused = false;
+  const total = G.stage.mobCount, waveCount = G.stage.bossStage ? 3 : 4;
+  G.gates = []; let remain = total;
+  for (let i = 0; i < waveCount; i++) {
+    const n = i === waveCount - 1 ? remain : Math.round(total / waveCount);
+    remain -= n;
+    G.gates.push({ x: 620 + i * 520, count: n, spawned: false, cleared: false, boss: G.stage.bossStage && i === waveCount - 1 });
+  }
+  G.totalMobs = total + (G.stage.bossStage ? 1 : 0) + (G.stage.sub === 2 && !G.stage.special ? 1 : 0);
+  G.screen = 'game'; show(null);
+  $('stage-title').textContent = title;
+  $('objective').textContent = objective;
+  $('boss-bar').classList.add('hidden');
+  setupSkillButtons(); updateHud(); buildPartyFrames();
+  AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
+  toast(title, 2600);
+  sendPartyState(true);
+}
+
+/* ================= 대장간 (제작 + 강화) ================= */
+let forgeMode = 'rare', forgeSel = null;   // forgeSel: {where:'equip'|'inv', slot/index}
+function openForge() {
+  if (!G.job) return;
+  forgeSel = null;
+  renderForge();
+  $('screen-forge').classList.remove('hidden');
+}
+function closeForge() { const el = $('screen-forge'); if (el) el.classList.add('hidden'); }
+function matText(cost) {
+  return MATERIALS.filter(m => cost[m.id]).map(m => `${m.icon} ${m.name} ${cost[m.id]}`).join(' · ');
+}
+function canAfford(ch, cost) {
+  if (ch.gold < (cost.gold || 0)) return `골드가 ${(cost.gold || 0) - ch.gold} 부족해요`;
+  for (const m of MATERIALS)
+    if ((save.materials[m.id] || 0) < (cost[m.id] || 0))
+      return `${m.icon} ${m.name}이(가) ${(cost[m.id] || 0) - (save.materials[m.id] || 0)}개 부족해요 (소재 광산에서 모으세요)`;
+  return '';
+}
+function payCost(ch, cost) {
+  ch.gold -= cost.gold || 0;
+  MATERIALS.forEach(m => { save.materials[m.id] -= cost[m.id] || 0; });
+}
+function forgeEffect(success, big) {
+  const fx = $('forge-fx'); if (!fx) return;
+  fx.innerHTML = '';
+  const hammer = document.createElement('div');
+  hammer.className = 'forge-hammer'; hammer.textContent = '🔨';
+  fx.appendChild(hammer);
+  for (let i = 0; i < (big ? 46 : 28); i++) {
+    const s = document.createElement('span');
+    s.className = 'forge-spark' + (success ? '' : ' fail');
+    const a = Math.random() * Math.PI * 2, dist = 46 + Math.random() * (big ? 150 : 105);
+    s.style.setProperty('--dx', Math.cos(a) * dist + 'px');
+    s.style.setProperty('--dy', (Math.sin(a) * dist - 34) + 'px');
+    s.style.animationDelay = (0.22 + Math.random() * 0.18) + 's';
+    fx.appendChild(s);
+  }
+  const flash = document.createElement('div');
+  flash.className = 'forge-flash' + (success ? '' : ' fail');
+  fx.appendChild(flash);
+  AudioSys.sfx(success ? 'rare' : 'hurt');
+  setTimeout(() => { fx.innerHTML = ''; }, 1250);
+}
+function craftItem(slot) {
+  const ch = charSave(G.job.id), idx = gachaTier();
+  const recipe = CRAFT[forgeMode];
+  const cost = { ore: recipe.ore, crystal: recipe.crystal, core: recipe.core, gold: recipe.gold(idx) };
+  if (ch.inventory.length >= invCap()) { $('forge-msg').textContent = '🎒 가방이 가득 찼어요. 먼저 비우거나 확장하세요.'; return; }
+  const lack = canAfford(ch, cost);
+  if (lack) { $('forge-msg').textContent = '⚠ ' + lack; AudioSys.sfx('hurt'); return; }
+  payCost(ch, cost);
+  let rarity;
+  if (forgeMode === 'legend') rarity = 4;
+  else { rarity = rollRarity(idx, 0.9); if (rarity < 2) rarity = 2; }   // 희귀 이상 보장
+  const it = makeItem(idx, { slot, rarity });
+  it.crafted = true;
+  ch.inventory.push(it);
+  persist();
+  forgeEffect(true, rarity >= 4);
+  $('forge-result').innerHTML =
+    `<div class="forge-made r${it.rarity}"><canvas width="72" height="72"></canvas>` +
+    `<b>[${RARITIES[it.rarity]}] ${it.name}</b><small>${itemStatText(it)}${setOf(it) ? '<br>🧩 ' + setOf(it).name + ' 세트' : ''}</small>` +
+    `<button class="gold-btn" id="btn-forge-equip">바로 장착</button></div>`;
+  $('forge-result').querySelector('canvas').getContext('2d').drawImage(itemThumb(it), 0, 0, 72, 72);
+  $('btn-forge-equip').onclick = () => {
+    if (equipItem(ch, it)) { AudioSys.sfx('equip'); $('forge-msg').textContent = `⚔ [${it.name}] 장착 완료!`; persist(); renderForge(true); }
+  };
+  $('forge-msg').textContent = `⚒ ${recipe.label} 완료! [${RARITIES[it.rarity]}] ${it.name}을(를) 만들었어요.`;
+  renderForge(true);
+}
+function forgeTargets(ch) {
+  const list = [];
+  ['weapon', 'armor', 'acc'].forEach(slot => { if (ch.equip[slot]) list.push({ where: 'equip', slot, item: ch.equip[slot] }); });
+  ch.inventory.forEach((it, i) => { if (it.slot !== 'potion') list.push({ where: 'inv', index: i, item: it }); });
+  return list;
+}
+function enhanceSelected() {
+  const ch = charSave(G.job.id);
+  const targets = forgeTargets(ch);
+  const sel = targets.find(t => forgeSel && t.where === forgeSel.where &&
+    (t.where === 'equip' ? t.slot === forgeSel.slot : t.index === forgeSel.index));
+  if (!sel) { $('forge-msg').textContent = '강화할 장비를 먼저 선택하세요.'; return; }
+  const it = sel.item, plus = it.plus || 0;
+  if (plus >= ENHANCE.max) { $('forge-msg').textContent = '이미 최대 강화(+10)예요.'; return; }
+  const cost = ENHANCE.cost(plus, it);
+  const lack = canAfford(ch, cost);
+  if (lack) { $('forge-msg').textContent = '⚠ ' + lack; AudioSys.sfx('hurt'); return; }
+  payCost(ch, cost);
+  const rate = ENHANCE.rate(plus);
+  const ok = Math.random() * 100 < rate;
+  if (ok) it.plus = plus + 1;
+  persist();
+  forgeEffect(ok, ok && it.plus >= 7);
+  $('forge-result').innerHTML =
+    `<div class="forge-made r${it.rarity}"><canvas width="72" height="72"></canvas>` +
+    `<b>${ok ? '✨ 강화 성공!' : '💨 강화 실패'} [${RARITIES[it.rarity]}] ${it.name}${plusLabel(it)}</b>` +
+    `<small>${itemStatText(it)}${ok ? '' : '<br>단계는 떨어지지 않았어요. 재료만 소모됐습니다.'}</small></div>`;
+  $('forge-result').querySelector('canvas').getContext('2d').drawImage(itemThumb(it), 0, 0, 72, 72);
+  $('forge-msg').textContent = ok ? `⚒ +${it.plus} 강화 성공! (성공률 ${rate}%)` : `강화 실패… (성공률 ${rate}%, 단계 유지)`;
+  if (G.player && G.player.ch === ch) updateHud();
+  renderForge(true);
+}
+function renderForge(keepResult) {
+  const ch = charSave(G.job.id), idx = gachaTier();
+  $('forge-mats').innerHTML =
+    MATERIALS.map(m => `<span class="lobby-currency">${m.icon} ${m.name} <b>${fmt(save.materials[m.id] || 0)}</b></span>`).join('') +
+    `<span class="lobby-currency">🪙 ${fmt(ch.gold)}</span><span class="lobby-currency">💎 ${fmt(save.gems)}</span>`;
+  // 제작
+  document.querySelectorAll('#forge-mode .forge-mode-btn').forEach(b =>
+    b.classList.toggle('sel', b.dataset.mode === forgeMode));
+  const recipe = CRAFT[forgeMode];
+  const cost = { ore: recipe.ore, crystal: recipe.crystal, core: recipe.core, gold: recipe.gold(idx) };
+  $('forge-craft-cost').innerHTML =
+    `${recipe.label}: ${matText(cost)} · 🪙 ${fmt(cost.gold)}` +
+    (forgeMode === 'rare' ? ' · <b>희귀 이상 보장</b>' : ' · <b>전설 확정</b>') +
+    `<br><small>소재는 ✨ 특수 던전 &gt; ⛏️ 소재 광산에서 모아요. 제작 장비 티어는 현재 해금 스테이지 기준이에요.</small>`;
+  const lackCraft = canAfford(ch, cost);
+  document.querySelectorAll('#forge-craft-btns button').forEach(b => {
+    b.disabled = !!lackCraft || ch.inventory.length >= invCap();
+    b.title = lackCraft || '';
+  });
+  // 강화 대상 목록
+  const targets = forgeTargets(ch);
+  if (!forgeSel && targets.length) forgeSel = { where: targets[0].where, slot: targets[0].slot, index: targets[0].index };
+  const list = $('forge-list'); list.innerHTML = '';
+  if (!targets.length) list.innerHTML = '<p class="forge-empty">강화할 장비가 없어요. 먼저 장비를 얻거나 제작하세요.</p>';
+  targets.forEach(t => {
+    const it = t.item;
+    const b = document.createElement('button');
+    const selected = forgeSel && t.where === forgeSel.where &&
+      (t.where === 'equip' ? t.slot === forgeSel.slot : t.index === forgeSel.index);
+    b.className = 'forge-item' + (selected ? ' sel' : '');
+    b.innerHTML = `<canvas width="40" height="40"></canvas><span><b class="r${it.rarity}">[${RARITIES[it.rarity]}] ${it.name}${plusLabel(it)}</b>` +
+      `<small>${t.where === 'equip' ? '⚔ 장착 중' : '🎒 가방'} · ${itemStatText(it)}</small></span>`;
+    b.querySelector('canvas').getContext('2d').drawImage(itemThumb(it), 0, 0, 40, 40);
+    b.onclick = () => { forgeSel = { where: t.where, slot: t.slot, index: t.index }; AudioSys.sfx('click'); renderForge(true); };
+    list.appendChild(b);
+  });
+  // 강화 상세
+  const sel = targets.find(t => forgeSel && t.where === forgeSel.where &&
+    (t.where === 'equip' ? t.slot === forgeSel.slot : t.index === forgeSel.index));
+  const detail = $('forge-enhance-detail');
+  if (!sel) { detail.innerHTML = ''; $('btn-enhance').disabled = true; }
+  else {
+    const it = sel.item, plus = it.plus || 0;
+    if (plus >= ENHANCE.max) {
+      detail.innerHTML = `<b>[${RARITIES[it.rarity]}] ${it.name} +${plus}</b> — 최대 강화 완료! 스탯 +${Math.round(plus * ENHANCE.statPerPlus * 100)}%`;
+      $('btn-enhance').disabled = true; $('btn-enhance').textContent = '최대 강화';
+    } else {
+      const c2 = ENHANCE.cost(plus, it), rate = ENHANCE.rate(plus), lack = canAfford(ch, c2);
+      detail.innerHTML =
+        `<b>[${RARITIES[it.rarity]}] ${it.name}${plusLabel(it)}</b> → <b style="color:#ffd76a">+${plus + 1}</b> ` +
+        `(스탯 +${Math.round(plus * ENHANCE.statPerPlus * 100)}% → +${Math.round((plus + 1) * ENHANCE.statPerPlus * 100)}%)<br>` +
+        `성공률 <b>${rate}%</b> · 비용 ${matText(c2)} · 🪙 ${fmt(c2.gold)}` +
+        `<br><small>실패해도 강화 단계는 떨어지지 않아요. 재료만 소모됩니다.</small>` +
+        (lack ? `<br><span style="color:#ff8a7a">⚠ ${lack}</span>` : '');
+      $('btn-enhance').disabled = !!lack;
+      $('btn-enhance').textContent = `⚒ +${plus + 1} 강화하기 (${rate}%)`;
+    }
+  }
+  if (!keepResult) { $('forge-result').innerHTML = ''; $('forge-msg').textContent = ''; }
 }
 
 /* ================= 업데이트 ================= */
@@ -1970,7 +2333,11 @@ function update(dt) {
     if (dist < 42 && !p.dead) { dr.got = true;
       if (addToInventory(dr.item)) {
         AudioSys.sfx(dr.item.rarity >= 2 ? 'rare' : 'pickup');
-        addText(p.x, p.y - 116, `${RARITIES[dr.item.rarity]} ${dr.item.name} 획득!`,
+        const pickupLabel = dr.item.slot === 'material' ? `${dr.item.name} +${dr.item.count || 1} 획득!`
+          : dr.item.slot === 'coin' ? `🪙 황금 코인 +${fmt(dr.item.gold || 0)}`
+          : dr.item.slot === 'exp' ? `✨ 경험치 구슬 +${fmt(dr.item.exp || 0)} EXP`
+          : `${RARITIES[dr.item.rarity]} ${dr.item.name} 획득!`;
+        addText(p.x, p.y - 116, pickupLabel,
           ['#cfcfcf', '#7ae07a', '#5cb8ff', '#c77aff', '#ffb84d'][dr.item.rarity], dr.item.rarity >= 2 ? 19 : 15);
       }
       persist(); updateHud(); }
@@ -4082,7 +4449,7 @@ function renderInventory() {
   $('inv-stats').innerHTML =
     `${displayName()} · ${G.job.name} Lv.${ch.level}<br>` +
     `최대 HP <b>${fmt(st.maxHp)}</b><br>최대 MP <b>${fmt(st.maxMp)}</b><br>` +
-    `공격력 <b>${st.atk}</b><br>방어력 <b>${st.def}</b><br>치명타 <b>${st.crit}%</b><br>골드 <b>🪙 ${fmt(ch.gold)}</b><br>보석 <b>💎 ${fmt(save.gems)}</b>` +
+    `공격력 <b>${st.atk}</b><br>방어력 <b>${st.def}</b><br>치명타 <b>${st.crit}%</b><br>골드 <b>🪙 ${fmt(ch.gold)}</b><br>보석 <b>💎 ${fmt(save.gems)}</b><br>소재 <b>🪨 ${fmt(save.materials.ore)} · 🔮 ${fmt(save.materials.crystal)} · 🌟 ${fmt(save.materials.core)}</b>` +
     (st.activeSets && st.activeSets.length ? `<br><span style="color:#ffd76a">🧩 ${st.activeSets.map(a => `${a.set.name} ${a.count}세트 발동`).join(' · ')}</span>` : '');
   const eq = $('equip-slots'); eq.innerHTML = '';
   ['weapon', 'armor', 'acc'].forEach(slot => {
@@ -4123,7 +4490,7 @@ function renderInventory() {
   if (cur) {
     const keys = ['atk', 'hp', 'def', 'crit'];
     diff = '<br>현재 장착 대비: ' + keys.map(k => {
-      const d = (it.stats[k] || 0) - (cur.stats[k] || 0);
+      const d = effStat(it, k) - effStat(cur, k);
       return d ? `<span style="color:${d > 0 ? '#8fe38f' : '#ff8a7a'}">${{ atk: '공격', hp: 'HP', def: '방어', crit: '치명' }[k]} ${d > 0 ? '+' : ''}${d}</span>` : '';
     }).filter(Boolean).join(' · ');
   }
@@ -4142,7 +4509,7 @@ function renderInventory() {
 let bulkRarity = 1, bulkArm = false, invMsg = '';
 function itemScore(it, ch) {
   const s = it.stats || {};
-  let score = (s.atk || 0) * 12 + (s.hp || 0) + (s.def || 0) * 18 + (s.crit || 0) * 10;
+  let score = effStat(it, 'atk') * 12 + effStat(it, 'hp') + effStat(it, 'def') * 18 + effStat(it, 'crit') * 10;
   if (it.setId !== undefined) {
     score += 120 + it.rarity * 60;                              // 세트 아이템 자체 가치
     if (ch) { const others = Object.entries(ch.equip || {})
@@ -4192,7 +4559,7 @@ function autoEquip() {
     G.player.hp = Math.min(G.player.hp, st.maxHp); G.player.mp = Math.min(G.player.mp, st.maxMp); updateHud(); }
   renderInventory();
 }
-function sellPrice(it) { return Math.round((12 + it.tier * 7) * BALANCE.rarityMult[it.rarity] * (it.count || 1)); }
+function sellPrice(it) { return Math.round((12 + it.tier * 7) * BALANCE.rarityMult[it.rarity] * (it.count || 1) * (1 + (it.plus || 0) * 0.25)); }
 function equipItem(ch, it) {   // 인벤토리/뽑기 결과 공용 장착
   const idx = ch.inventory.indexOf(it); if (idx < 0 || it.slot === 'potion') return false;
   ch.inventory.splice(idx, 1);
@@ -4277,7 +4644,7 @@ function doGacha(n) {
   }
   lastGacha = items;
   const best = Math.max(...items.map(it => it.rarity));
-  shopMsg = `🎰 ${n}회 뽑기 완료! 최고 등급 [${RARITIES[best]}] — 팝업에서 바로 장착할 수 있어요.`;
+  shopMsg = `✨ ${n}회 뽑기 완료! 최고 등급 [${RARITIES[best]}] — 팝업에서 바로 장착할 수 있어요.`;
   AudioSys.sfx(best >= 3 ? 'levelup' : 'pickup');
   persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud();
   startGachaReveal(items, best);
@@ -4496,7 +4863,8 @@ function joinRoomStream(roomId, playerId, host) {
       onRemoteAction(msg);
     } else if (msg.type === 'start' && !G.party.host) {
       toast('파티장이 게임을 시작합니다!');
-      startGame(msg.stageIdx, msg.diff || 0);
+      if (msg.special) { G.diff = clamp(msg.diff || 0, 0, 2); startSpecial(msg.special, { fromParty: true }); }
+      else startGame(msg.stageIdx, msg.diff || 0);
     }
   };
   es.onerror = () => { /* EventSource 자동 재연결 */ };
@@ -4504,7 +4872,9 @@ function joinRoomStream(roomId, playerId, host) {
 function onRemoteAction(msg) {
   const r = G.remote.get(msg.id);
   const a = msg.action;
-  if (a.type === 'start' && !G.party.host) { toast('파티장이 게임을 시작합니다!'); startGame(a.stageIdx, a.diff || 0); return; }
+  if (a.type === 'start' && !G.party.host) { toast('파티장이 게임을 시작합니다!');
+    if (a.special) { G.diff = clamp(a.diff || 0, 0, 2); startSpecial(a.special, { fromParty: true }); }
+    else startGame(a.stageIdx, a.diff || 0); return; }
   if (a.type === 'attack' || a.type === 'skill') {
     const job = JOBS.find(j => j.id === (r && r.job)) || JOBS[0];
     G.effects.push({ kind: 'slash', fx: job.id, x: a.x + a.dir * 60, y: a.y - 46, dir: a.dir, t: 0, life: 0.2,
@@ -4557,7 +4927,9 @@ addEventListener('keydown', e => {
   else if (e.code === 'Space') { e.preventDefault(); doDash(); }
   else if (e.code === 'KeyQ') usePotion();
   else if (e.code === 'KeyI' || e.code === 'Escape') {
-    if (!$('screen-shop').classList.contains('hidden')) closeShop();
+    if (!$('screen-special').classList.contains('hidden')) closeSpecial();
+    else if (!$('screen-forge').classList.contains('hidden')) closeForge();
+    else if (!$('screen-shop').classList.contains('hidden')) closeShop();
     else if (!$('screen-inv').classList.contains('hidden')) closeInventory();
     else if (G.screen === 'game') openInventory('game');
     else if (G.screen === 'lobby') openInventory('lobby'); }
@@ -4689,6 +5061,16 @@ $('btn-start-party').onclick = () => beginSoloOrParty(true);
 $('btn-inv').onclick = () => $('screen-inv').classList.contains('hidden') ? openInventory('game') : closeInventory();
 $('btn-lobby-inv').onclick = () => { AudioSys.init(); openInventory('lobby'); };
 $('btn-lobby-shop').onclick = () => { AudioSys.init(); openShop('lobby'); };
+$('btn-lobby-special').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openSpecial(); };
+$('btn-special-close').onclick = () => { AudioSys.sfx('click'); closeSpecial(); };
+$('btn-lobby-forge').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openForge(); };
+$('btn-inv-forge').onclick = () => { AudioSys.init(); closeInventory(); openForge(); };
+$('btn-forge-close').onclick = () => { AudioSys.sfx('click'); closeForge(); if (G.screen === 'lobby') { updateLobbyTop(); } };
+document.querySelectorAll('#forge-mode .forge-mode-btn').forEach(b =>
+  b.onclick = () => { forgeMode = b.dataset.mode; AudioSys.sfx('click'); renderForge(true); });
+document.querySelectorAll('#forge-craft-btns button').forEach(b =>
+  b.onclick = () => { AudioSys.init(); craftItem(b.dataset.slot); });
+$('btn-enhance').onclick = () => { AudioSys.init(); enhanceSelected(); };
 $('btn-inv-shop').onclick = () => openShop('inv');
 $('btn-shop-inv').onclick = () => openInventory(shopFrom === 'inv' ? invFrom : shopFrom);
 $('btn-shop-close').onclick = closeShop;
@@ -4710,9 +5092,23 @@ $('btn-full').onclick = () => {
 };
 $('btn-exit').onclick = () => { AudioSys.stopBgm(); gotoLobby(); };
 $('btn-result-lobby').onclick = gotoLobby;
-$('btn-result-next').onclick = () => { const n = Math.min(39, G.stageIdx + 1); startGame(n, diffUnlocked(n, G.diff) ? G.diff : maxUnlockedDiff(n)); };
+$('btn-result-next').onclick = () => {
+  if (G.stage && G.stage.special) {
+    if (specialLeft(G.stage.special) > 0) startSpecial(G.stage.special);
+    else { gotoLobby(); openSpecial(); }
+    return;
+  }
+  const n = Math.min(39, G.stageIdx + 1); startGame(n, diffUnlocked(n, G.diff) ? G.diff : maxUnlockedDiff(n));
+};
 $('btn-dead-lobby').onclick = gotoLobby;
-$('btn-dead-retry').onclick = () => startGame(G.stageIdx, G.diff);
+$('btn-dead-retry').onclick = () => {
+  if (G.stage && G.stage.special) {
+    if (specialLeft(G.stage.special) > 0) startSpecial(G.stage.special);
+    else { toast('오늘 입장 횟수를 다 썼어요. 로비에서 충전할 수 있어요.'); gotoLobby(); openSpecial(); }
+    return;
+  }
+  startGame(G.stageIdx, G.diff);
+};
 document.addEventListener('pointerdown', () => AudioSys.init(), { once: true });
 
 /* ================= 메인 루프 / 부팅 ================= */

@@ -698,3 +698,78 @@ input:focus{border-color:#ffd76a}
   font-size:14px;line-height:1;background:rgba(7,13,38,.82);border:1.5px solid rgba(255,215,106,.75);border-radius:50%;
   box-shadow:0 2px 7px rgba(0,0,0,.65);text-shadow:0 1px 2px #000}
 .stage-card.boss .card-subicon{border-color:#ff7a5c;background:rgba(64,12,8,.88)}
+
+/* ===== 특수 던전 / 대장간 ===== */
+.lobby-action.special{color:#fff;border:2.5px solid #e8c9ff;background:linear-gradient(180deg,#a44de0,#6d28b8);
+  box-shadow:0 0 14px rgba(199,122,255,.85)}
+#lobby-actions .forge-btn{width:100%;background:linear-gradient(180deg,#ff9a5c,#c95c1f);border-color:#ffd9b8;color:#2c1405}
+#lobby-actions .forge-btn small{font-size:11px;opacity:.85}
+#screen-special .panel.special-panel,#screen-forge .panel.forge-panel{width:94%;height:94%;max-height:94%;
+  padding:12px 18px;display:flex;flex-direction:column}
+#special-note{color:#e8ddff;font-size:13.5px;line-height:1.55;margin:2px 0 10px}
+#special-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0}
+.special-card{border:2.5px solid var(--sp,#ffd76a);border-radius:14px;padding:14px 14px 12px;
+  background-size:cover;background-position:center;display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);text-shadow:0 2px 4px #000}
+.special-card .sp-icon{font-size:40px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.8))}
+.special-card h3{font-size:23px;color:#fff;margin:0}
+.special-card p{font-size:13px;line-height:1.5;color:#f0eaff;margin:0;flex:1}
+.special-card .sp-reward{font-size:12.5px;line-height:1.55;color:#ffeec2;background:rgba(7,13,38,.78);
+  border:1.5px solid rgba(255,215,106,.55);border-radius:9px;padding:7px 9px}
+.special-card .sp-left{font-size:13px;color:#b8f2ff;font-weight:800}
+.special-card .sp-enter,.special-card .sp-refill{width:100%;font-size:17px}
+#forge-mats{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 8px}
+#forge-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.25fr;gap:14px;overflow:hidden}
+.forge-sec{min-height:0;display:flex;flex-direction:column;overflow-y:auto;padding-right:4px}
+.forge-sec h3{color:#ffd76a;font-size:18px;margin:4px 0 8px}
+.forge-sec h3 small{color:#b7a8e8;font-size:11.5px}
+#forge-mode{display:flex;gap:8px}
+.forge-mode-btn{flex:1;padding:9px;border-radius:10px;border:2px solid #554a7a;background:linear-gradient(180deg,#1c1844,#0d0a26);
+  color:#f3e9d2;font:800 15px inherit;cursor:pointer}
+.forge-mode-btn.sel{border-color:#ffd76a;background:linear-gradient(180deg,#6e4a12,#3a2a08);color:#fff2b8;box-shadow:0 0 12px rgba(255,215,106,.45)}
+#forge-craft-cost{color:#e8ddff;font-size:13.5px;line-height:1.55;margin:9px 0}
+#forge-craft-cost small{color:#b7a8e8}
+#forge-craft-btns{display:flex;flex-direction:column;gap:8px}
+#forge-craft-btns button{width:100%}
+#forge-craft-btns button:disabled,#btn-enhance:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+#forge-result{margin-top:12px}
+.forge-made{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+  border:2.5px solid #ffd76a;border-radius:13px;padding:12px;background:radial-gradient(ellipse at 50% 30%,rgba(255,215,106,.28),rgba(10,8,32,.94) 70%);
+  animation:forge-made-pop .55s cubic-bezier(.2,1.6,.4,1)}
+.forge-made b{font-size:16px;color:#fff}
+.forge-made small{color:#e8ddff;font-size:12.5px;line-height:1.5}
+@keyframes forge-made-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#forge-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;padding-right:2px}
+.forge-item{display:flex;gap:9px;align-items:center;text-align:left;cursor:pointer;
+  border:2px solid #554a7a;border-radius:10px;padding:5px 9px;background:linear-gradient(180deg,#16224a,#0a0d26);
+  color:#f3e9d2;font-family:inherit}
+.forge-item:hover{filter:brightness(1.18)}
+.forge-item.sel{border-color:#ffd76a;box-shadow:0 0 12px rgba(255,215,106,.5)}
+.forge-item canvas{flex:none}
+.forge-item span{display:flex;flex-direction:column;min-width:0}
+.forge-item b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.forge-item small{color:#b7a8e8;font-size:11.5px;line-height:1.4}
+.forge-empty{color:#b7a8e8;font-size:13.5px}
+#forge-enhance-detail{color:#e8ddff;font-size:13.5px;line-height:1.6;margin:9px 0}
+#forge-enhance-detail small{color:#b7a8e8}
+#btn-enhance{width:100%;flex:none}
+#forge-msg{min-height:21px;color:#8fe38f;font-weight:bold;font-size:13.5px;margin-top:6px}
+/* 대장간 이펙트: 망치 + 불꽃 파편 + 섬광 */
+#forge-fx{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.forge-hammer{position:absolute;left:50%;top:34%;font-size:74px;line-height:1;
+  transform-origin:80% 90%;animation:forge-hammer .62s ease-in-out}
+@keyframes forge-hammer{0%{transform:translate(-50%,-130%) rotate(-52deg);opacity:0}
+  35%{opacity:1}55%{transform:translate(-50%,-62%) rotate(14deg)}72%{transform:translate(-50%,-78%) rotate(-8deg)}
+  100%{transform:translate(-50%,-95%) rotate(-24deg);opacity:0}}
+.forge-spark{position:absolute;left:50%;top:44%;width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle,#fff8d8,#ffb84d 55%,rgba(255,122,60,0));
+  box-shadow:0 0 9px #ffb84d;opacity:0;animation:forge-spark .78s ease-out forwards}
+.forge-spark.fail{background:radial-gradient(circle,#e8ddff,#8a7ab8 55%,rgba(90,80,140,0));box-shadow:0 0 7px #8a7ab8}
+@keyframes forge-spark{0%{transform:translate(0,0) scale(1.25);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.25);opacity:0}}
+.forge-flash{position:absolute;left:50%;top:44%;width:190px;height:190px;border-radius:50%;
+  transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,242,184,.85),rgba(255,184,77,.32) 45%,transparent 70%);
+  animation:forge-flash .6s ease-out .24s both}
+.forge-flash.fail{background:radial-gradient(circle,rgba(190,180,230,.55),rgba(110,100,170,.22) 45%,transparent 70%)}
+@keyframes forge-flash{from{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  35%{opacity:1}to{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}

@@ -76,7 +76,7 @@
         <div id="lobby-profile"><span id="lobby-avatar"></span>
           <span id="lobby-profile-txt"><b id="lobby-myname">용기사</b><small id="lobby-mylv">Lv.1</small>
           <span id="lobby-expbar"><i id="lobby-expfill"></i></span></span></div>
-        <span class="lobby-tab on">📍 스테이지 선택</span>
+        <button class="lobby-action special" id="btn-lobby-special">✨ 특수 던전</button>
         <button class="lobby-action" id="btn-settings-lobby">⚙️ 설정</button><button class="lobby-action shop" id="btn-lobby-shop">🛒 상점</button><button class="lobby-action inv" id="btn-lobby-inv">🎒 가방 <small id="lobby-inv-count"></small></button>
         <span id="lobby-dungeon-name"></span>
         <span class="lobby-currency" id="lobby-gems">💎 0</span><span class="lobby-currency" id="lobby-gold">🪙 0</span>
@@ -107,6 +107,7 @@
         </div>
         <div id="lobby-actions">
           <button class="gold-btn big" id="btn-start-solo">⚔ 게임 시작</button>
+          <button class="gold-btn forge-btn" id="btn-lobby-forge">⚒ 대장간 <small>제작·강화</small></button>
           <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
           <div class="row" id="lobby-sub-actions">
             <button class="gold-btn ghost" id="btn-back-job">← 직업 변경</button>
@@ -120,7 +121,7 @@
     <!-- ===== Inventory ===== -->
     <div id="screen-inv" class="screen overlay hidden">
       <div class="panel">
-        <div class="panel-head"><h2>🎒 인벤토리 <small id="inv-cap"></small></h2><span class="row"><button class="gold-btn shop-shortcut" id="btn-inv-shop">🛒 상점·뽑기</button><button class="icon-btn" id="btn-inv-close">✕</button></span></div>
+        <div class="panel-head"><h2>🎒 인벤토리 <small id="inv-cap"></small></h2><span class="row"><button class="gold-btn forge-shortcut" id="btn-inv-forge">⚒ 대장간</button><button class="gold-btn shop-shortcut" id="btn-inv-shop">🛒 상점·뽑기</button><button class="icon-btn" id="btn-inv-close">✕</button></span></div>
         <div id="inv-body">
           <div id="inv-left">
             <canvas id="inv-portrait" width="144" height="180"></canvas>
@@ -151,7 +152,7 @@
         <div id="shop-msg"></div>
         <div id="shop-body">
           <section class="shop-sec gacha-sec">
-            <div class="gacha-banner"><div><h3>🎰 장비 뽑기</h3>
+            <div class="gacha-banner"><div><h3>✨ 장비 뽑기</h3>
               <p>착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.<br>
               <small id="gacha-rates"></small></p></div>
               <div class="gacha-btns">
@@ -163,7 +164,7 @@
               <div id="gacha-reveal-rays"></div>
               <div id="gacha-reveal-particles"></div>
               <div id="gacha-reveal-title">✨ 소환 중…</div>
-              <div id="gacha-reveal-orb">🎰</div>
+              <div id="gacha-reveal-orb">💎</div>
               <div id="gacha-reveal-cards"></div>
               <div id="gacha-reveal-summary"></div>
               <button class="gold-btn big" id="btn-gacha-reveal-ok">닫기</button>
@@ -174,6 +175,47 @@
           <section class="shop-sec"><h3>🎁 패키지 · 편의</h3>
             <div id="shop-items" class="shop-grid"></div></section>
         </div>
+      </div>
+    </div>
+
+    <!-- ===== Special dungeons (소재/코인/경험치) ===== -->
+    <div id="screen-special" class="screen overlay hidden">
+      <div class="panel special-panel">
+        <div class="panel-head"><h2>✨ 특수 던전</h2><button class="icon-btn" id="btn-special-close">✕</button></div>
+        <p id="special-note"></p>
+        <div id="special-cards"></div>
+      </div>
+    </div>
+
+    <!-- ===== Forge (제작 + 강화) ===== -->
+    <div id="screen-forge" class="screen overlay hidden">
+      <div class="panel forge-panel">
+        <div class="panel-head"><h2>⚒ 대장간</h2><button class="icon-btn" id="btn-forge-close">✕</button></div>
+        <div id="forge-mats"></div>
+        <div id="forge-fx"></div>
+        <div id="forge-body">
+          <section class="forge-sec">
+            <h3>⚒ 장비 제작</h3>
+            <div id="forge-mode">
+              <button class="forge-mode-btn sel" data-mode="rare">희귀+ 제작</button>
+              <button class="forge-mode-btn" data-mode="legend">전설 제작</button>
+            </div>
+            <p id="forge-craft-cost"></p>
+            <div id="forge-craft-btns">
+              <button class="gold-btn big" data-slot="weapon">⚔ 무기 제작</button>
+              <button class="gold-btn big" data-slot="armor">🛡 방어구 제작</button>
+              <button class="gold-btn big" data-slot="acc">💍 장신구 제작</button>
+            </div>
+            <div id="forge-result"></div>
+          </section>
+          <section class="forge-sec">
+            <h3>🔨 장비 강화 <small>+10까지 · 단계마다 스탯 +8% · 실패해도 단계 유지</small></h3>
+            <div id="forge-list"></div>
+            <p id="forge-enhance-detail"></p>
+            <button class="gold-btn big" id="btn-enhance">⚒ 강화하기</button>
+          </section>
+        </div>
+        <div id="forge-msg"></div>
       </div>
     </div>
 
