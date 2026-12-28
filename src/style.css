@@ -684,3 +684,11 @@ input:focus{border-color:#ffd76a}
 .lang-btn:hover{border-color:#ffd76a;filter:brightness(1.15)}
 .lang-btn.sel{border-color:#ffd76a;background:linear-gradient(180deg,#6e4a12,#3a2a08);color:#fff2b8;box-shadow:0 0 14px rgba(255,215,106,.45)}
 .lang-flag{font-size:23px;line-height:1;flex:none}
+
+/* 난이도 선택 (노멀/하드/헬) */
+#diff-select{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.diff-btn{flex:0 1 230px;padding:7px 10px;border-radius:10px;border:2px solid #554a7a;background:linear-gradient(180deg,rgba(38,28,72,.95),rgba(18,12,40,.95));color:#e8ddff;font-weight:800;font-size:15px;cursor:pointer;text-shadow:0 1px 3px #000}
+.diff-btn small{display:block;font-size:11px;font-weight:600;color:#cbbcf2;margin-top:1px}
+.diff-btn.sel{border-color:var(--diff,#ffd76a);box-shadow:0 0 16px var(--diff,#ffd76a);color:#fff}
+.diff-btn.locked{opacity:.45;cursor:default;filter:grayscale(.7)}
+.card-diff{position:relative;font-size:11px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 3px #000}

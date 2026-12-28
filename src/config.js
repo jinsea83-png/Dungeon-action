@@ -191,6 +191,15 @@ function buildStages() {
 }
 const STAGES = buildStages();
 
+/* ---------- 난이도 모드 (스테이지별 노멀/하드/헬) ----------
+   해금: 노멀 클리어 -> 하드 오픈, 하드 클리어 -> 헬 오픈 (스테이지마다 따로)
+   배율: 적 HP/공격, 경험치/골드 보상, 아이템 등급 보너스, 권장 레벨 가산 */
+const DIFFS = [
+  { id:'normal', name:'노멀', icon:'🟢', color:'#7ae07a', hpMult:1,   atkMult:1,   expMult:1,   goldMult:1,   itemBonus:0,    dropBonus:0,    eliteBonus:0,    mobMult:1,    recAdd:0,  gemFirst:5 },
+  { id:'hard',   name:'하드', icon:'🟠', color:'#ffb84d', hpMult:2.2, atkMult:1.6, expMult:1.8, goldMult:1.8, itemBonus:0.35, dropBonus:0.05, eliteBonus:0.08, mobMult:1.2,  recAdd:6,  gemFirst:10 },
+  { id:'hell',   name:'헬',   icon:'🔴', color:'#ff5c3c', hpMult:4.5, atkMult:2.4, expMult:3.0, goldMult:3.0, itemBonus:0.7,  dropBonus:0.10, eliteBonus:0.16, mobMult:1.4,  recAdd:12, gemFirst:20 },
+];
+
 /* ---------- 아이템 ---------- */
 const RARITIES = ['일반', '고급', '희귀', '영웅', '전설'];
 /* 세트 아이템: 던전별 3부위(무기·방어구·장신구). 2개/3개 착용 시 특수효과 발동.
@@ -222,5 +231,5 @@ const ITEM_SLOTS = {
 };
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, RARITIES, ITEM_SETS, ITEM_SLOTS };
+  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, DIFFS, RARITIES, ITEM_SETS, ITEM_SLOTS };
 }

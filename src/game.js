@@ -117,6 +117,17 @@ const HQ_SRC = {
 const HQ_IMG = {};
 Object.entries(HQ_SRC).forEach(([k,src])=>{ const im=new Image(); im.src=src; HQ_IMG[k]=im; });
 function hqImg(key){ const im=HQ_IMG[key]; return (im && im.complete && im.naturalWidth>0) ? im : null; }
+/* 배경 필터(brightness/saturate/contrast)를 매 프레임 전체화면에 거는 건 폰에서 가장 비싼 연산 중 하나라,
+   던전별로 한 번만 오프스크린에 구워 캐시하고 매 프레임은 필터 없이 그린다. */
+const _bgCache={};
+function filteredBg(key, filter){
+  const im=hqImg(key); if(!im) return null;
+  const ck=key+'|'+filter;
+  if(_bgCache[ck]) return _bgCache[ck];
+  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
+  const g=c.getContext('2d'); g.filter=filter; g.drawImage(im,0,0);
+  _bgCache[ck]=c; return c;
+}
 function hqSrc(key){ return HQ_SRC[key] || ''; }
 /* 고퀄리티 소재 에셋(얼음/운석/화염구/창/검/폭탄/성십자/마법구) 그리기.
    anchorY: 0.5=중심, 1=바닥 기준 */
@@ -256,8 +267,7 @@ function drawBullet(kind, cx, cy, len, ang, alpha=1) {
   const im=bulletSprite(kind); if(!im) return false;
   const h=len*im.height/im.width;
   ctx.save(); ctx.translate(cx,cy); ctx.rotate(ang); ctx.globalAlpha=alpha;
-  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=3; ctx.shadowOffsetY=2;
-  ctx.drawImage(im,-len/2,-h/2,len,h); ctx.restore(); return true;
+  ctx.drawImage(im,-len/2,-h/2,len,h); ctx.restore(); return true;   // shadowBlur는 총알마다 비싸서 제거(탄두 자체 음영으로 충분)
 }
 
 const spriteCache = {};
@@ -420,9 +430,16 @@ const AudioSys = {
   },
   noise(dur, vol = 0.2, freq = 1200, when = 0, slideTo = null) {
     if (!this.ctx || this.muted) return;
-    const t = this.ctx.currentTime + when, len = Math.max(1, this.ctx.sampleRate * dur);
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const t = this.ctx.currentTime + when;
+    // 노이즈 버퍼는 길이별로 캐시 (타격마다 버퍼 생성+채우기는 비쌈)
+    this._noiseCache = this._noiseCache || {};
+    const bk = Math.round(dur * 20);
+    let buf = this._noiseCache[bk];
+    if (!buf) { const len = Math.max(1, this.ctx.sampleRate * dur);
+      buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      this._noiseCache[bk] = buf; }
     const src = this.ctx.createBufferSource(); src.buffer = buf;
     const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t);
     if (slideTo) f.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
@@ -431,6 +448,12 @@ const AudioSys = {
   },
   sfx(name) {
     if (!this.ctx || this.muted) return;
+    // 다단히트(융단/산탄) 때 같은 타격음이 수십 개 겹치지 않게 스로틀
+    const now = performance.now();
+    this._sfxLast = this._sfxLast || {};
+    const minGap = { hit: 55, crit: 70, die: 80, shot: 60, shotgun: 90 }[name] || 0;
+    if (minGap && now - (this._sfxLast[name] || 0) < minGap) return;
+    this._sfxLast[name] = now;
     const T = this.tone.bind(this), N = this.noise.bind(this);
     switch (name) {
       case 'swing': N(0.12, 0.16, 2600, 0, 700); break;
@@ -504,7 +527,7 @@ const AudioSys = {
 
 /* ================= 상태 / 저장 ================= */
 const SAVE_KEY = 'dungeon-action-save-v1';
-let save = { chars: {}, unlocked: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto' };
+let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto' };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* ================= 언어 설정 (한국어/영어/일본어/중국어, 기본=단말기 언어 자동) ================= */
@@ -524,7 +547,9 @@ const I18N_DICT = {
 '클래스 선택':['Choose Your Class','クラス選択','选择职业'],
 '⚔ 모험을 시작할 영웅을 선택하세요':['⚔ Choose a hero to begin your adventure','⚔ 冒険を始める英雄を選ぼう','⚔ 选择开始冒险的英雄'],
 '캐릭터는 게임 내에서도 변경할 수 있습니다. · 카드를 두 번 누르면 바로 시작':['You can change characters in-game. · Double-tap a card to start','キャラクターはゲーム内でも変更できます。・カードを2回タップで開始','可在游戏内更换角色。· 双击卡片立即开始'],
-'📍 스테이지 선택':['📍 Stage Select','📍 ステージ選択','📍 选择关卡'],'🛒 상점':['🛒 Shop','🛒 ショップ','🛒 商店'],
+'📍 스테이지 선택':['📍 Stage Select','📍 ステージ選択','📍 选择关卡'],
+'노멀':['Normal','ノーマル','普通'],'하드':['Hard','ハード','困难'],'헬':['Hell','ヘル','地狱'],
+'이전 난이도를 클리어해야 열립니다':['Clear the previous difficulty to unlock','前の難易度をクリアすると解放','通关前一难度后解锁'],'🛒 상점':['🛒 Shop','🛒 ショップ','🛒 商店'],
 '🎒 가방':['🎒 Bag','🎒 バッグ','🎒 背包'],'🌍 월드':['🌍 World','🌍 ワールド','🌍 世界'],
 '👥 파티원':['👥 Party','👥 パーティ','👥 队员'],'💬 파티 로비':['💬 Party Lobby','💬 パーティロビー','💬 组队大厅'],
 '캐릭터 이름':['Character name','キャラクター名','角色名'],'방 만들기':['Create Room','部屋を作る','创建房间'],
@@ -791,7 +816,21 @@ if (JOBS.some(j => j.name === save.name)) { save.name = ''; }
 if (save.gems === undefined) save.gems = 300;            // 과금 재화(보석) — 기존 세이브에도 시작 보석 지급
 if (!save.invCap) save.invCap = 40;
 if (save.gachaPity === undefined) save.gachaPity = 0;
+/* 난이도 해금 마이그레이션: 기존 세이브에서 이미 지나온 스테이지(unlocked 미만)는 노멀 클리어로 인정해 하드가 열리게 한다 */
+if (!save.cleared || typeof save.cleared !== 'object') save.cleared = {};
+for (let i = 0; i < Math.min(save.unlocked || 0, 40); i++)
+  if (save.cleared[i] === undefined) save.cleared[i] = 0;
+if (save.diff === undefined) save.diff = 0;
 persist();
+/* 스테이지별 난이도: cleared[stageIdx]=클리어한 최고 난이도(0노멀/1하드/2헬), 없으면 -1.
+   노멀은 스테이지 해금으로, 하드는 그 스테이지 노멀 클리어, 헬은 하드 클리어로 열린다. */
+function clearedDiff(stageIdx) { const v = save.cleared[stageIdx]; return v === undefined ? -1 : v; }
+function diffUnlocked(stageIdx, diff) {
+  if (stageIdx > save.unlocked) return false;
+  return diff === 0 || clearedDiff(stageIdx) >= diff - 1;
+}
+function maxUnlockedDiff(stageIdx) { return diffUnlocked(stageIdx, 2) ? 2 : diffUnlocked(stageIdx, 1) ? 1 : 0; }
+function curDiff() { return DIFFS[clamp(G.diff || 0, 0, 2)]; }
 function invCap() { return save.invCap || 40; }
 function displayName() { return save.name || (G.job ? G.job.name : ''); }
 function syncNameFromInput() { save.name = $('input-name').value.trim(); persist(); }
@@ -806,7 +845,7 @@ function charSave(jobId) {
   return ch0;
 }
 const G = {
-  screen: 'title', job: null, dungeonTab: 0, stageIdx: 0,
+  screen: 'title', job: null, dungeonTab: 0, stageIdx: 0, diff: 0,
   player: null, enemies: [], projectiles: [], particles: [], texts: [], drops: [], effects: [], skillEvents: [],
   camX: 0, shake: 0, hitstop: 0, time: 0, stage: null, waveIdx: 0, gates: [], kills: 0, totalMobs: 0,
   combo: 0, comboTimer: 0, paused: false, cleared: false, bossRef: null,
@@ -825,14 +864,14 @@ function scheduleSkill(delay, fn){ (G.skillEvents = G.skillEvents || []).push({ 
 /* 3D식 회전: dir(±1)이 아니라 yaw 각도를 스프링으로 돌린다.
    face=cos(yaw) (정면 폭), turnAmt=|sin(yaw)| (옆/뒤를 지나는 정도).
    뒤돌 때 종이처럼 뒤집히지 않고 몸통 두께를 유지하며 피벗 스텝을 밟는다. */
-function updateFacing(ent, dt) {
+function updateFacing(ent, dt, fast) {
   if (ent.yaw === undefined) { ent.yaw = ent.dir > 0 ? 0 : Math.PI; ent.yawVel = 0; }
   const target = ent.dir > 0 ? 0 : Math.PI;
   let diff = ((target - ent.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   // 방향 전환 디벨롭: 스프링 진동 대신 각속도 상한 + 감쇠로 정면/후면을 지나며
   // 일정하게 돌아선다. 전환 시작 방향(turnSign)을 기록해 정면(밝음)/후면(어둠) 음영을 가른다.
   if (Math.abs(diff) > 0.35) ent.turnSign = Math.sign(diff);
-  const maxVel = 13.5;                                       // 약 0.4초에 반 바퀴
+  const maxVel = fast ? 19 : 13.5;                          // 플레이어는 약 0.28초에 반 바퀴 (전환 반응 빠르게)
   const desired = clamp(diff * 20, -maxVel, maxVel);         // 목표 근처에서 감속 (오버슈트 없음)
   ent.yawVel = (ent.yawVel || 0) + (desired - (ent.yawVel || 0)) * Math.min(1, dt * 22);
   if (Math.abs(diff) < 0.012 && Math.abs(ent.yawVel) < 0.25) { ent.yaw = target; ent.yawVel = 0; }
@@ -907,7 +946,20 @@ function itemStatText(item) {
 }
 
 /* ================= 플레이어 스탯 ================= */
+const _statsCache = new WeakMap();
 function calcStats(job, ch) {
+  // 융단 폭격처럼 한 프레임에 수십 번 맞아도 스탯 재계산은 장비/레벨이 바뀔 때만
+  const eq = ch.equip || {};
+  const key = job.id + '|' + ch.level + '|' + ['weapon','armor','acc'].map(k => {
+    const it = eq[k]; return it ? [it.stats.atk||0, it.stats.hp||0, it.stats.def||0, it.stats.crit||0, it.setId].join(',') : '-';
+  }).join('|');
+  const hit = _statsCache.get(ch);
+  if (hit && hit.key === key) return hit.st;
+  const st = calcStatsRaw(job, ch);
+  _statsCache.set(ch, { key, st });
+  return st;
+}
+function calcStatsRaw(job, ch) {
   const lv = ch.level, st = {
     maxHp: Math.round(job.hp + job.growth.hp * (lv - 1)),
     maxMp: Math.round(job.mp + job.growth.mp * (lv - 1)),
@@ -1072,6 +1124,8 @@ const DUNGEON_CONCEPTS = {
 const SUB_CONCEPTS = ['🚪 입구 — 첫 교전', '🌑 깊은 곳 — 매복 주의', '⚔ 함정 지대 — 중간보스', '🔥 최심부 — 정예 출현', '👹 보스전 — 최종 결전'];
 function gotoLobby() {
   G.screen = 'lobby'; show('screen-lobby');
+  G.diff = clamp(save.diff || 0, 0, 2);
+  if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
   $('input-name').value = save.name || '';
   $('input-name').placeholder = `캐릭터 이름 (비우면 ${G.job.name})`;
   buildDungeonTabs(); buildStageCards();
@@ -1104,7 +1158,8 @@ function updateLobbyTop() {
   $('lobby-gold').textContent = `🪙 ${fmt(ch.gold)}`;
   $('lobby-gems').textContent = `💎 ${fmt(save.gems)}`;
   $('lobby-inv-count').textContent = `${ch.inventory.length}/${invCap()}`;
-  $('lobby-progress').textContent = `⭐ ${Math.min(save.unlocked, 39) + 1}/40`;
+  const diffClears = Object.values(save.cleared || {}).reduce((a, v) => a + v + 1, 0);
+  $('lobby-progress').textContent = `⭐ ${Math.min(save.unlocked, 39) + 1}/40 · 🏆 ${diffClears}/120`;
 }
 function buildPartySlots() {
   const wrap = $('party-slots'); if (!wrap || !G.job) return;
@@ -1123,18 +1178,40 @@ function buildPartySlots() {
     wrap.appendChild(div);
   }
 }
+function buildDiffSelect() {
+  const wrap = $('diff-select'); if (!wrap) return;
+  // 선택 스테이지에서 잠긴 난이도가 골라져 있으면 열린 최고 난이도로 내린다
+  if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
+  wrap.innerHTML = '';
+  DIFFS.forEach((df, di) => {
+    const locked = !diffUnlocked(G.stageIdx, di);
+    const cleared = clearedDiff(G.stageIdx) >= di;
+    const b = document.createElement('button');
+    b.className = 'diff-btn' + (di === G.diff ? ' sel' : '') + (locked ? ' locked' : '');
+    b.style.setProperty('--diff', df.color);
+    b.innerHTML = `${locked ? '🔒 ' : df.icon + ' '}${df.name}${cleared ? ' ✔' : ''}` +
+      `<small>${locked ? `${DIFFS[di - 1].name} 클리어 시 오픈` : `적 HP ×${df.hpMult} · 보상 ×${df.expMult}`}</small>`;
+    b.onclick = () => {
+      if (locked) { toast(`🔒 ${DIFFS[di - 1].name} 난이도를 먼저 클리어하세요`); return; }
+      AudioSys.sfx('click'); G.diff = di; save.diff = di; persist(); buildStageCards();
+    };
+    wrap.appendChild(b);
+  });
+}
 function buildStageCards() {
   const wrap = $('stage-cards'); wrap.innerHTML = '';
   const d = DUNGEONS[G.dungeonTab];
   const dn = $('lobby-dungeon-name'); if (dn) dn.textContent = `${d.icon} ${d.name} · Lv.${STAGES[G.dungeonTab*5].recLevel}~${STAGES[G.dungeonTab*5+4].recLevel}`;
   $('screen-lobby').style.backgroundImage = `url(${hqSrc('stage-map-bg')})`;   // 시안 월드맵 배경 고정
-  updateLobbyTop(); buildPartySlots();
+  updateLobbyTop(); buildPartySlots(); buildDiffSelect();
   for (let k = 0; k < 5; k++) {
     const st = STAGES[G.dungeonTab * 5 + k], locked = st.index > save.unlocked;
     const card = document.createElement('div');
     card.className = 'stage-card' + (st.index === G.stageIdx ? ' sel' : '') + (locked ? ' locked' : '') + (st.bossStage ? ' boss' : '');
     card.style.setProperty('--accent', d.accent);
     const stars = '★'.repeat(k + 1) + '☆'.repeat(4 - k);
+    const cd = clearedDiff(st.index);
+    const diffBadge = cd >= 0 ? `<div class="card-diff" style="color:${DIFFS[cd].color}">${DIFFS[cd].icon} ${DIFFS[cd].name} 클리어</div>` : '';
     card.innerHTML =
       `<div class="card-flag">🚩 현재 선택</div>` +
       `<div class="card-head">${st.shortName} ${SUB_NAMES[k]}</div>` +
@@ -1142,24 +1219,39 @@ function buildStageCards() {
       `<span class="card-stars">${stars}</span>${locked ? '<span class="card-lock">🔒</span>' : ''}</div>` +
       `<div class="card-foot"><div class="card-foot-txt"><b>${d.icon} ${d.name}</b><small>Lv.${st.recLevel} 권장</small></div>` +
       `<span class="card-shield">${k + 1}</span></div>` +
-      `<div class="card-meta">${SUB_CONCEPTS[k]}<br>👹 ${st.mobCount}마리${st.bossStage ? ' + 보스' : st.sub === 2 ? ' + 중간보스' : ''} · 🎁 EXP ${fmt(st.clearExp)} · 🪙 ${fmt(st.clearGold)}</div>`;
+      diffBadge +
+      `<div class="card-meta">${SUB_CONCEPTS[k]}<br>👹 ${Math.round(st.mobCount * curDiff().mobMult)}마리${st.bossStage ? ' + 보스' : st.sub === 2 ? ' + 중간보스' : ''} · 🎁 EXP ${fmt(st.clearExp * curDiff().expMult)} · 🪙 ${fmt(st.clearGold * curDiff().goldMult)}</div>`;
     card.onclick = () => { if (locked) { toast('이전 스테이지를 먼저 클리어하세요'); return; }
-      AudioSys.sfx('click'); G.stageIdx = st.index; buildStageCards(); };
+      AudioSys.sfx('click'); G.stageIdx = st.index;
+      if (!diffUnlocked(st.index, G.diff)) G.diff = maxUnlockedDiff(st.index);
+      buildStageCards(); };
     wrap.appendChild(card);
   }
-  const st = STAGES[G.stageIdx], dd = DUNGEONS[Math.floor(st.index / 5)];
+  const st = STAGES[G.stageIdx], dd = DUNGEONS[Math.floor(st.index / 5)], df = curDiff();
   const rw = BALANCE.rarityWeights(st.index);
   const concept = DUNGEON_CONCEPTS[dd.id];
   $('stage-detail').innerHTML =
     `<div class="detail-banner" style="--accent:${dd.accent}">${dd.icon} <b>${st.shortName} ${dd.name}</b> <span>${'★'.repeat(st.sub + 1)}</span>` +
     concept.chips.map(c => `<em>${c}</em>`).join('') + `</div>` +
-    `<b>${st.name}</b> · ${SUB_CONCEPTS[st.sub]} · 권장 Lv.${st.recLevel}<br>${dd.desc}<br>` +
-    `등장: ${dd.monsters.map(m => m[1]).join(', ')}${st.bossStage ? ` · 👹 <b>${dd.boss.name}</b> HP ${fmt(st.bossHp)}` : st.sub === 2 ? ` · ⚔ 중간보스 ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
-    `🎁 클리어 보상 EXP <b>${fmt(st.clearExp)}</b> · 🪙 <b>${fmt(st.clearGold)}</b> · 랜덤 아이템 (등급 ${RARITIES.map((r, i) => `${r} ${rw[i].toFixed(0)}%`).join('/')})`;
+    `<b>${st.name}</b> · <span style="color:${df.color}">${df.icon} ${df.name}</span> · ${SUB_CONCEPTS[st.sub]} · 권장 Lv.${st.recLevel + df.recAdd}<br>${dd.desc}<br>` +
+    `등장: ${dd.monsters.map(m => m[1]).join(', ')}${st.bossStage ? ` · 👹 <b>${dd.boss.name}</b> HP ${fmt(st.bossHp * df.hpMult)}` : st.sub === 2 ? ` · ⚔ 중간보스 ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
+    `🎁 클리어 보상 EXP <b>${fmt(st.clearExp * df.expMult)}</b> · 🪙 <b>${fmt(st.clearGold * df.goldMult)}</b> · 랜덤 아이템 (등급 ${RARITIES.map((r, i) => `${r} ${rw[i].toFixed(0)}%`).join('/')}${df.itemBonus ? ` · 고등급 확률 +${Math.round(df.itemBonus * 100)}%` : ''})` +
+    (G.diff < 2 ? `<br>🔓 ${df.name} 클리어 시 <b style="color:${DIFFS[G.diff + 1].color}">${DIFFS[G.diff + 1].name}</b> 난이도 오픈` : '');
 }
 /* ================= 게임 시작 ================= */
-function startGame(stageIdx) {
-  G.stage = STAGES[stageIdx]; G.stageIdx = stageIdx; G.dungeonTab = Math.floor(stageIdx / 5);
+function startGame(stageIdx, diff) {
+  if (diff !== undefined) G.diff = clamp(diff, 0, 2);
+  if (!diffUnlocked(stageIdx, G.diff)) G.diff = maxUnlockedDiff(stageIdx);
+  const df = curDiff(), base = STAGES[stageIdx];
+  // 난이도 배율을 스테이지 사본에 적용 (원본 STAGES는 건드리지 않음)
+  G.stage = { ...base,
+    mobCount: Math.round(base.mobCount * df.mobMult),
+    enemyHp: Math.round(base.enemyHp * df.hpMult), enemyAtk: Math.round(base.enemyAtk * df.atkMult),
+    enemyExp: Math.round(base.enemyExp * df.expMult),
+    clearExp: Math.round(base.clearExp * df.expMult), clearGold: Math.round(base.clearGold * df.goldMult),
+    bossHp: Math.round(base.bossHp * df.hpMult), bossAtk: Math.round(base.bossAtk * df.atkMult),
+    recLevel: base.recLevel + df.recAdd, diff: G.diff };
+  G.stageIdx = stageIdx; G.dungeonTab = Math.floor(stageIdx / 5);
   const ch = charSave(G.job.id), st = calcStats(G.job, ch);
   G.player = { ch, x: 140, y: 430, dir: 1, hp: st.maxHp, mp: st.maxMp, vx: 0, vy: 0,
     atkTimer: 0, atkAnim: 0, comboStep: 0, cd: [0, 0, 0], dashCd: 0, dashT: 0,
@@ -1177,12 +1269,12 @@ function startGame(stageIdx) {
   }
   G.totalMobs = total + (G.stage.bossStage ? 1 : 0) + (G.stage.sub === 2 ? 1 : 0); // +중간보스
   G.screen = 'game'; show(null);
-  $('stage-title').textContent = `${DUNGEONS[G.dungeonTab].icon} ${G.stage.name}`;
+  $('stage-title').textContent = `${DUNGEONS[G.dungeonTab].icon} ${G.stage.name} · ${curDiff().icon} ${curDiff().name}`;
   $('objective').textContent = G.stage.bossStage ? `보스 ${DUNGEONS[G.dungeonTab].boss.name}을(를) 처치하세요!` : G.stage.sub === 2 ? `⚔ 중간보스 ${MIDBOSS_NAMES[DUNGEONS[G.dungeonTab].id]}이(가) 기다리고 있습니다!` : '몬스터를 처치하며 앞으로 나아가세요!';
   $('boss-bar').classList.add('hidden');
   setupSkillButtons(); updateHud(); buildPartyFrames();
   AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
-  toast(`${G.stage.shortName} ${G.stage.name}`, 2600);
+  toast(`${G.stage.shortName} ${G.stage.name} · ${curDiff().name}`, 2600);
   sendPartyState(true);
 }
 const SKILL_ICON = { melee:'icon-slash', thrust:'icon-slash', barrage:'icon-ult', dash:'icon-dash', projectile:'icon-fire', aoe:'icon-void', rain:'icon-fire', heal:'icon-heal', buff:'icon-ult' };
@@ -1220,7 +1312,7 @@ function spawnWave(gate) {
   const d = DUNGEONS[G.dungeonTab], st = G.stage;
   for (let i = 0; i < gate.count; i++) {
     const m = pick(d.monsters), type = ENEMY_TYPES[m[0]];
-    const elite = st.sub >= 2 && Math.random() < 0.12;
+    const elite = st.sub >= 2 && Math.random() < 0.12 + curDiff().eliteBonus;
     G.enemies.push({
       type: m[0], name: (elite ? '★' : '') + m[1], color: m[2], sprite: getEnemySprite(type.sprite, m[2]),
       x: gate.x + rand(-60, 300), y: rand(LANE_TOP + 30, LANE_BOT - 10),
@@ -1303,12 +1395,12 @@ function damageEnemy(e, mult, opts = {}) {
   if (e.hp <= 0) return;
   const st = calcStats(G.job, G.player.ch);
   const crit = Math.random() * 100 < st.crit;
-  let dmg = playerAtk() * mult * rand(0.9, 1.1) * (crit ? (st.critDmg || 1.65) : 1);
+  let dmg = st.atk * (1 + G.player.buffAtk) * mult * rand(0.9, 1.1) * (crit ? (st.critDmg || 1.65) : 1);
   e.hp -= dmg; e.flash = 0.12; e.hurtT = 0.22;
   if (!e.boss && !e.midboss) e.kbx += (opts.kb || 130) * (opts.dir || G.player.dir);
   G.combo++; G.comboTimer = 2.2; updateCombo();
   addText(e.x + rand(-14, 14), headY(e.y) + 8, fmt(dmg) + (crit ? ' 치명타!' : ''), crit ? '#ffb84d' : '#ffffff', crit ? 23 : 17);
-  bloodBurst(e.x, bodyCenterY(e.y), opts.dir || G.player.dir, crit ? 34 : 20, crit ? 300 : 230);
+  bloodBurst(e.x, bodyCenterY(e.y), opts.dir || G.player.dir, Math.round((crit ? 34 : 20) * (opts.bloodScale || 1)), crit ? 300 : 230);
   // 판정(명중) 결과 이펙트도 스킬마다 다른 형태: 베인 자국/관통 구멍/화염/서리/십자/탄흔 등
   if (opts.hitFx) G.effects.push({ kind: 'hitfx', fx: opts.hitFx, x: e.x, y: e.y, dir: opts.dir || G.player.dir,
     t: 0, life: 0.40, color: opts.color || '#ffe98a', r: crit ? 92 : 68 });
@@ -1326,12 +1418,12 @@ function killEnemy(e) {
   gainExp(Math.round(e.exp));
   addText(e.x, headY(e.y) - 12, `+${fmt(e.exp)} EXP`, '#7ae0ff', 14);
   const ch = G.player.ch;
-  const gold = Math.round(BALANCE.enemyGold(G.stage.index) * rand(0.7, 1.5) * (e.boss ? 14 : e.midboss ? 8 : e.elite ? 3 : 1));
+  const gold = Math.round(BALANCE.enemyGold(G.stage.index) * curDiff().goldMult * rand(0.7, 1.5) * (e.boss ? 14 : e.midboss ? 8 : e.elite ? 3 : 1));
   ch.gold += gold;
   // 드롭
   const drops = [];
-  if (e.boss || e.midboss) { drops.push(makeItem(G.stage.index, { bonus: 1.2 }), makeItem(G.stage.index, { bonus: 0.8 })); }
-  else if (Math.random() < BALANCE.dropChance * (e.elite ? 2.2 : 1)) drops.push(makeItem(G.stage.index, { bonus: e.elite ? 0.7 : 0 }));
+  if (e.boss || e.midboss) { drops.push(makeItem(G.stage.index, { bonus: 1.2 + curDiff().itemBonus }), makeItem(G.stage.index, { bonus: 0.8 + curDiff().itemBonus })); }
+  else if (Math.random() < (BALANCE.dropChance + curDiff().dropBonus) * (e.elite ? 2.2 : 1)) drops.push(makeItem(G.stage.index, { bonus: (e.elite ? 0.7 : 0) + curDiff().itemBonus }));
   if (Math.random() < BALANCE.potionChance) drops.push(makePotion());
   drops.forEach((item, i) => G.drops.push({ item, x: e.x + rand(-30, 30) + i * 26, y: e.y + rand(-8, 14), t: 0 }));
   if (e.boss || e.midboss) { $('boss-bar').classList.add('hidden'); G.shake = 16; if (e.midboss) toast('⚔ 중간보스 처치!', 2600); }
@@ -1367,8 +1459,10 @@ function faceNearestEnemy(p, range) {
 function basicAttack() {
   const p = G.player, job = G.job;
   if (p.dead || p.atkTimer > 0 || G.paused || G.screen !== 'game') return;
-  if (p.atkLockT <= 0) faceNearestEnemy(p, job.ranged ? 520 : 230);  // 연타 중엔 방향 고정
-  p.lockDir = p.dir; p.atkLockT = job.atkRate + 0.30;
+  const mvAtk = resolveMoveInput();
+  if (Math.abs(mvAtk.x) > 0.35) p.dir = mvAtk.x > 0 ? 1 : -1;   // 이동 입력 중이면 그 방향으로 공격 (자동 조준이 전환을 막지 않게)
+  else if (p.atkLockT <= 0) faceNearestEnemy(p, job.ranged ? 520 : 230);
+  p.lockDir = p.dir; p.atkLockT = job.atkRate + 0.18;
   p.atkTimer = job.atkRate; p.atkAnim = 0.22; p.comboStep = (p.comboStep + 1) % 3;
   p.anim = { kind: 'atk', t: job.atkRate * 0.98, dur: job.atkRate * 0.98, step: p.comboStep };
   const mult = [1, 1.1, 1.45][p.comboStep];
@@ -1402,7 +1496,9 @@ function useSkill(i) {
   if (!p || p.dead || G.paused || G.screen !== 'game') return;
   if (p.cd[i] > 0) return;
   if (p.mp < sk.mp) { toast('MP가 부족합니다'); return; }
-  if (p.atkLockT <= 0) faceNearestEnemy(p, 560);
+  const mvSk = resolveMoveInput();
+  if (Math.abs(mvSk.x) > 0.35) p.dir = mvSk.x > 0 ? 1 : -1;
+  else if (p.atkLockT <= 0) faceNearestEnemy(p, 560);
   p.lockDir = p.dir; p.atkLockT = Math.max(p.atkLockT, (i === 2 ? 0.8 : 0.55) + 0.15);
   p.mp -= sk.mp; p.cd[i] = sk.cd; p.atkAnim = 0.3;
   p.anim = { kind: 'skill', t: i === 2 ? 0.8 : 0.55, dur: i === 2 ? 0.8 : 0.55, skillType: sk.type, skillIdx: i, color: sk.color };
@@ -1586,23 +1682,29 @@ function stageClear() {
   if (G.cleared) return; G.cleared = true;
   const st = G.stage, ch = G.player.ch;
   AudioSys.sfx('clear');
-  const loot = [makeItem(st.index, { bonus: st.bossStage ? 0.9 : 0.25 })];
-  if (st.bossStage || Math.random() < 0.4) loot.push(makeItem(st.index, { bonus: 0.4 }));
+  const loot = [makeItem(st.index, { bonus: (st.bossStage ? 0.9 : 0.25) + curDiff().itemBonus })];
+  if (st.bossStage || Math.random() < 0.4) loot.push(makeItem(st.index, { bonus: 0.4 + curDiff().itemBonus }));
   loot.forEach(it => addToInventory(it));
   ch.gold += st.clearGold;
-  const firstClear = st.index >= save.unlocked;
-  const gemReward = (firstClear ? 5 : 0) + (st.bossStage ? 10 : 0);
+  const firstDiffClear = clearedDiff(st.index) < G.diff;   // 이 난이도 첫 클리어
+  const gemReward = (firstDiffClear ? curDiff().gemFirst : 0) + (st.bossStage ? 10 : 0);
   if (gemReward) save.gems += gemReward;
+  if (firstDiffClear) save.cleared[st.index] = G.diff;
+  const nextDiffOpened = firstDiffClear && G.diff < 2;
   if (st.index >= save.unlocked && st.index < 39) save.unlocked = st.index + 1;
   gainExp(st.clearExp); persist();
-  $('result-title').textContent = st.bossStage ? '👹 보스 처치! 던전 클리어!' : '🎉 스테이지 클리어!';
+  $('result-title').textContent = (st.bossStage ? '👹 보스 처치! 던전 클리어!' : '🎉 스테이지 클리어!') + ` (${curDiff().name})`;
   $('result-body').innerHTML =
     `<b>${st.name}</b><br>경험치 <b style="color:#7ae0ff">+${fmt(st.clearExp)}</b> · 골드 <b style="color:#ffd76a">+${fmt(st.clearGold)}</b><br>` +
     (gemReward ? `<br>보석 <b style="color:#7ae0ff">💎 +${gemReward}</b>` : '') +
+    (nextDiffOpened ? `<br>🔓 <b style="color:${DIFFS[G.diff + 1].color}">${DIFFS[G.diff + 1].icon} ${DIFFS[G.diff + 1].name} 난이도 오픈!</b>` : '') +
     loot.map(it => `<span class="loot r${it.rarity}">${RARITIES[it.rarity]} ${it.name}<br><small>${itemStatText(it)}</small></span>`).join('') +
     `<br><small>🎒 가방 버튼 또는 로비에서 장착할 수 있어요.</small>`;
   $('btn-result-next').style.display = st.index < 39 ? '' : 'none';
-  $('btn-result-next').textContent = st.index < 39 ? `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} ▶` : '';
+  if (st.index < 39) {
+    const nd = diffUnlocked(st.index + 1, G.diff) ? G.diff : maxUnlockedDiff(st.index + 1);
+    $('btn-result-next').textContent = `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} (${DIFFS[nd].name}) ▶`;
+  }
   setTimeout(() => { G.screen = 'result'; show('screen-result'); }, 700);
 }
 function addToInventory(item, ch) {
@@ -1620,17 +1722,20 @@ function update(dt) {
   G.time += dt;
   const p = G.player, st = calcStats(G.job, p.ch);
   // 이동 입력
-  let mx = (G.keys.right ? 1 : 0) - (G.keys.left ? 1 : 0) + G.joy.x;
-  let my = (G.keys.down ? 1 : 0) - (G.keys.up ? 1 : 0) + G.joy.y;
+  const mv = resolveMoveInput();
+  let mx = mv.x, my = mv.y;
   const len = Math.hypot(mx, my); if (len > 1) { mx /= len; my /= len; }
   const gate = G.gates.find(g => g.spawned && !g.cleared);
   const maxX = gate ? gate.x + 430 : WORLD_W - 60;
   if (!p.dead) {
-    const pivot = 0.45 + 0.55 * Math.abs(p.face === undefined ? 1 : p.face);  // 뒤도는 중엔 피벗 스텝으로 감속
+    const pivot = 0.68 + 0.32 * Math.abs(p.face === undefined ? 1 : p.face);  // 뒤도는 중 피벗 감속 완화 (전환이 답답하지 않게)
     const spd = st.speed * (1 + p.buffSpeed) * (p.atkAnim > 0.1 && !G.job.ranged ? 0.35 : 1) * pivot;
     p.x = clamp(p.x + mx * spd * dt, 36, maxX);
     p.y = clamp(p.y + my * spd * 0.62 * dt, LANE_TOP, LANE_BOT);
-    if (p.atkLockT > 0) p.dir = p.lockDir; else if (mx !== 0) p.dir = mx > 0 ? 1 : -1;
+    // 반대쪽 이동 입력이 있으면 공격 방향 고정을 바로 풀어 전환이 막히지 않게
+    if (Math.abs(mx) > 0.35 && Math.sign(mx) !== p.lockDir) p.atkLockT = Math.min(p.atkLockT || 0, 0.06);
+    if (p.atkLockT > 0 && Math.abs(mx) <= 0.35) p.dir = p.lockDir;
+    else if (mx !== 0) p.dir = mx > 0 ? 1 : -1;
     const moveMag = Math.min(1, Math.hypot(mx, my));
     p.moveBlend += (moveMag - p.moveBlend) * Math.min(1, dt * 10);
     if (moveMag > 0.08) p.walkT += dt * 12.5 * (0.35 + moveMag * 0.65);
@@ -1641,7 +1746,7 @@ function update(dt) {
   p.atkTimer = Math.max(0, p.atkTimer - dt); p.atkAnim = Math.max(0, p.atkAnim - dt);
   if (p.anim) { p.anim.t -= dt; if (p.anim.t <= 0) p.anim = null; }
   if (p.dead) p.deathT += dt;
-  updateFacing(p, dt);
+  updateFacing(p, dt, true);
   if ((p.dashT > 0 || (p.anim && p.anim.kind === 'skill')) && !p.dead) p.ghosts.push({ x: p.x, y: p.y, dir: p.dir, t: 0 });
   p.ghosts = (p.ghosts || []).filter(g => (g.t += dt) < 0.28);
   p.hurtT = Math.max(0, p.hurtT - dt); p.dashCd = Math.max(0, p.dashCd - dt); p.atkLockT = Math.max(0, (p.atkLockT || 0) - dt);
@@ -1742,7 +1847,7 @@ function update(dt) {
     if (pr.friendly) {
       G.enemies.forEach(e => { if (e.hp <= 0 || (pr.hitSet && pr.hitSet.has(e))) return;
         if (Math.abs(pr.x - e.x) < ANCHOR.hitHalfX + pr.r && Math.abs(pr.y - bodyCenterY(e.y)) < ANCHOR.hitHalfY) {
-          damageEnemy(e, pr.mult, { kb: 190, dir: Math.sign(pr.vx), color: pr.color, hitFx: pr.hitFx, shape: pr.shape });
+          damageEnemy(e, pr.mult, { kb: 190, dir: Math.sign(pr.vx), color: pr.color, hitFx: pr.hitFx, shape: pr.shape, bloodScale: pr.fx === 'shotgun' ? 0.45 : 1 });
           if (pr.fx === 'fireball') { // 화염구: 지면에서 솟아오르는 불투명 불꽃 이펙트 없음 (작은 파편만)
             burst(pr.x, bodyCenterY(e.y), pr.color, 42, 380); G.shake = Math.max(G.shake, 8);
             G.enemies.forEach(o => { if (o !== e && o.hp > 0 && Math.hypot(o.x - e.x, (o.y - e.y) * 1.7) < 175)
@@ -1764,13 +1869,13 @@ function update(dt) {
       G.particles.push({ x: ef.x, y: ef.y - rand(0, 60), vx: -ef.dir * rand(40, 160), vy: rand(-90, 10), t: 0, life: rand(0.3, 0.6), color: ef.color, size: rand(1.0, 2.2), shape: 'dot', drag: 1.8, grav: 160 });
       if (Math.random() < 0.7) G.particles.push({ x: ef.x - ef.dir * rand(20, 70), y: ef.y - rand(-30, 50), vx: -ef.dir * rand(80, 220), vy: rand(-120, 30), t: 0, life: rand(0.35, 0.7), color: fxPal(ef.color).accent, size: rand(0.9, 2.0), shape: 'dot', drag: 1.8, grav: 160 }); }
     if (ef.kind === 'rain' && !ef.hit && ef.t >= ef.life - 0.06) { ef.hit = true;
-      burst(ef.x, ef.y - 10, ef.color, 36, 380);
+      burst(ef.x, ef.y - 10, ef.color, ef.fx === 'bomb' ? 18 : 36, 380);   // 융단 24발 동시 착탄 파편 과다 방지
       AudioSys.sfx('hit'); G.shake = Math.max(G.shake, 6);
       // 착탄 결과도 각자: 창=땅에 박힌 창+균열 / 메테오=용암 크레이터 / 폭탄=연기 크레이터
       G.effects.push({ kind: ef.fx === 'spear' ? 'spearStick' : ef.fx === 'meteor' ? 'crater' : 'smokeCrater',
         x: ef.x, y: ef.y, dir: ef.dir, t: 0, life: 0.65, color: ef.color, r: ef.fx === 'meteor' ? 195 : 160 });
       G.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - ef.x, (e.y - ef.y) * 1.6) < 150)
-        damageEnemy(e, ef.mult, { kb: 220, dir: e.x >= ef.x ? 1 : -1, color: ef.color,
+        damageEnemy(e, ef.mult, { kb: 220, dir: e.x >= ef.x ? 1 : -1, color: ef.color, bloodScale: 0.4,
           hitFx: ef.fx === 'spear' ? 'pierce' : ef.fx === 'meteor' ? 'craterHit' : 'bombHit' }); }); }
     if (ef.kind === 'telegraph' && !ef.hit && ef.t >= ef.life) { ef.hit = true;
       burst(ef.x, ef.y - 16, ef.color, 30, 320); AudioSys.sfx('rain'); G.shake = Math.max(G.shake, 10);
@@ -1789,7 +1894,7 @@ function update(dt) {
       }
       persist(); updateHud(); }
   });
-  if (G.particles.length > 650) G.particles.splice(0, G.particles.length - 650);
+  if (G.particles.length > 520) G.particles.splice(0, G.particles.length - 520);
   if (G.effects.length > 90) G.effects.splice(0, G.effects.length - 90);
   if (G.texts.length > 40) G.texts.splice(0, G.texts.length - 40);
   G.particles = G.particles.filter(pt => (pt.t += dt) < pt.life);
@@ -1807,7 +1912,8 @@ function update(dt) {
     if (r.moveBlend > 0.08) r.walkT += dt * 9 * r.moveBlend;
     updateFacing(r, dt);
     if (r.anim) { r.anim.t -= dt; if (r.anim.t <= 0) r.anim = null; } });
-  updateSkillCdUi(); updatePartyFrames();
+  G._uiT = (G._uiT || 0) + dt;
+  if (G._uiT > 0.083) { G._uiT = 0; updateSkillCdUi(); updatePartyFrames(); }   // DOM 갱신은 12Hz로 충분(대시 0.1초 표시 유지)
   // 파티 상태 전송 (10Hz)
   G._netT = (G._netT || 0) + dt;
   if (G._netT > 0.1) { G._netT = 0; sendPartyState(); }
@@ -1892,7 +1998,7 @@ function updateHud() {
 
 /* ================= 렌더링 ================= */
 const canvas = $('game'), ctx = canvas.getContext('2d');
-ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='high';
+ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='medium';   // high는 폰에서 이미지 축소 비용이 큼
 function render() {
   const d = DUNGEONS[G.dungeonTab] || DUNGEONS[0];
   const cam = G.screen === 'game' || G.player ? G.camX : (G.time * 24) % 600;
@@ -1927,8 +2033,7 @@ function render() {
       ctx.beginPath(); ctx.ellipse(dx, dr.y + 4, 17 + pulse * 3, 6 + pulse, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = cols[dr.item.rarity] + 'aa'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(dx, dr.y + 4, 15 + pulse * 5, (15 + pulse * 5) * 0.36, 0, 0, 7); ctx.stroke();
-      ctx.save(); ctx.shadowColor = cols[dr.item.rarity]; ctx.shadowBlur = 10 + pulse * 8;
-      ctx.drawImage(itemThumb(dr.item), dx - 17, dr.y - 36 + bob, 34, 34); ctx.restore();
+      ctx.drawImage(itemThumb(dr.item), dx - 17, dr.y - 36 + bob, 34, 34);   // shadowBlur 제거(빛기둥/링 글로우 유지)
       if (dr.item.rarity >= 2) { ctx.fillStyle = cols[dr.item.rarity]; ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center'; ctx.fillText(trText(RARITIES[dr.item.rarity]), dr.x - cam, dr.y - 36 + bob); }
     });
@@ -1945,7 +2050,7 @@ function render() {
     G.effects.filter(ef => !GROUND_FX.includes(ef.kind))
       .forEach(ef => ents.push({ y: efLaneY(ef), draw: () => drawEffect(ef, cam) }));
     ents.sort((a, b) => a.y - b.y).forEach(e => e.draw());
-    drawForeground(d, cam);
+    // 앞 레이어 구조물 제거: 이동 중 캐릭터를 가려서 없앰 (뒷줄 프롭/배경은 유지)
     // 투사체: 종류마다 형태가 다름 — 화염구=불꽃 에셋+혀 궤적 / 마법구=룬 다이아 궤도 /
     // 성광구=십자 궤도 / 거너 총알은 스킬마다 다른 실제 총알 이미지(FMJ·철갑탄·벅샷)
     G.projectiles.forEach(pr => {
@@ -2015,15 +2120,12 @@ function render() {
       const fade = lifeK < 0.55 ? 1 : 1 - (lifeK - 0.55) / 0.45;        // 후반부만 부드럽게 페이드
       const rr = Math.max(0.45, (pt.size || 1.5) * dep * (1 - lifeK * 0.35));
       const px = pt.x - cam, py = pt.y;
-      const spd = Math.hypot(pt.vx, pt.vy), ang = Math.atan2(pt.vy, pt.vx);
-      const stretch = 1 + clamp(spd / 520, 0, 0.85);                    // 빠를수록 살짝 길쭉한 방울
-      ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+      // 파티클마다 save/rotate/ellipse는 비싸서 작은 원으로 그린다 (도트 크기라 차이 없음)
       ctx.globalAlpha = (pt.shape === 'blood' ? 0.94 : 0.88) * fade * fade;
       ctx.fillStyle = pt.color;
-      ctx.beginPath(); ctx.ellipse(0, 0, rr * stretch, rr, 0, 0, 7); ctx.fill();
-      if (rr > 1.55) { ctx.globalAlpha *= 0.55; ctx.fillStyle = pt.shape === 'blood' ? '#ff8a7a' : '#ffffff';
-        ctx.beginPath(); ctx.ellipse(-rr * 0.35, -rr * 0.4, rr * 0.38, rr * 0.26, 0, 0, 7); ctx.fill(); }
-      ctx.restore();
+      ctx.beginPath(); ctx.arc(px, py, rr, 0, 7); ctx.fill();
+      if (rr > 2.0) { ctx.globalAlpha *= 0.55; ctx.fillStyle = pt.shape === 'blood' ? '#ff8a7a' : '#ffffff';
+        ctx.beginPath(); ctx.arc(px - rr * 0.35, py - rr * 0.4, rr * 0.36, 0, 7); ctx.fill(); }
     });
     ctx.restore(); ctx.globalAlpha = 1;
     // 데미지 텍스트
@@ -2033,8 +2135,7 @@ function render() {
       ctx.font = `900 ${Math.round(t.size * pop)}px sans-serif`;
       ctx.lineWidth = 4.5; ctx.strokeStyle = 'rgba(0,0,0,.8)';
       const y = t.y - t.t * 56 - Math.sin(Math.min(1, t.t / 0.3) * Math.PI) * 6;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
-      ctx.strokeText(trText(t.str), t.x - cam, y); ctx.restore();
+      ctx.strokeText(trText(t.str), t.x - cam, y);   // shadowBlur 제거: 외곽선만으로 가독성 충분
       const tg = ctx.createLinearGradient(0, y - t.size, 0, y + 4);
       tg.addColorStop(0, fxPal(t.color).core); tg.addColorStop(0.45, t.color); tg.addColorStop(1, fxPal(t.color).deep);
       ctx.fillStyle = tg; ctx.fillText(trText(t.str), t.x - cam, y); });
@@ -2049,12 +2150,13 @@ function drawBackground(d, cam) {
   if (bg) {
     // 원경(느리게, 확대) → 중경(시안 배경 그대로) 2겹 패럴랙스
     const offFar = -((cam*0.16)%1152);
-    ctx.save(); ctx.globalAlpha = 0.92; ctx.filter = 'brightness(.92) saturate(1.18) contrast(1.05)';
-    ctx.drawImage(bg, offFar, -70, 1152, 648); ctx.drawImage(bg, offFar+1152, -70, 1152, 648);
+    const bgFar = filteredBg('bg-'+d.id, 'brightness(.92) saturate(1.18) contrast(1.05)') || bg;
+    ctx.save(); ctx.globalAlpha = 0.92;
+    ctx.drawImage(bgFar, offFar, -70, 1152, 648); ctx.drawImage(bgFar, offFar+1152, -70, 1152, 648);
     ctx.restore();
     const off = -((cam*0.42)%960);
-    ctx.save(); ctx.filter = 'saturate(1.16) contrast(1.05)';
-    ctx.drawImage(bg, off, 0, 960, 540); ctx.drawImage(bg, off+960, 0, 960, 540); ctx.restore();
+    const bgMid = filteredBg('bg-'+d.id, 'saturate(1.16) contrast(1.05)') || bg;
+    ctx.drawImage(bgMid, off, 0, 960, 540); ctx.drawImage(bgMid, off+960, 0, 960, 540);
     // 중경 실루엣 + 뒷줄 프롭 (스테이지 구성)
     ctx.save(); ctx.globalAlpha = 0.30; drawSilhouette(d, cam * 0.62, 'rgba(6,4,18,.9)', 352, 0.62); ctx.restore();
     drawStageProps(d, cam, 0);
@@ -2347,8 +2449,7 @@ function drawBarrier(x, d) {
   ctx.restore(); ctx.globalAlpha = 1;
   ctx.fillStyle = d.accent; ctx.fillRect(x + 3, 300, 3.5, 220);
   ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-  ctx.save(); ctx.shadowColor = d.accent; ctx.shadowBlur = 12 + pulse * 8;
-  ctx.fillText('⛔', x + 5, 292); ctx.restore();
+  ctx.fillText('⛔', x + 5, 292);
 }
 function drawGoArrow(x) {
   const bob = Math.sin(G.time * 6) * 7;
@@ -2366,7 +2467,7 @@ function drawStageProps(d, cam, layer) {
     const x = i * step - (off % step) + seeded(idx * 17 + G.dungeonTab * 31 + layer * 7) * 90;
     const h = (86 + seeded(idx * 23 + layer) * 74) * sc, w = h * 0.62;
     ctx.save(); ctx.translate(x, baseY);
-    if (layer) { ctx.globalAlpha = 0.82; ctx.filter = 'brightness(.58) saturate(1.05)'; }
+    if (layer) { ctx.globalAlpha = 0.78; }   // 앞줄 프롭마다 ctx.filter는 비싸서 제거(투명도로 깊이감 유지)
     else ctx.globalAlpha = 0.92;
     const rock = layer ? '#17122c' : shade2(d.mid, -8), acc = d.accent;
     switch (d.theme) {
@@ -3201,9 +3302,7 @@ function drawHero(x, y, jobId, dir, walkT, atkAnim, name, hpRatio, ent) {
     const h = ANCHOR.heroH*depth;
     const e2 = ent || { walkT, moveBlend: 0, seed: 0, anim: atkAnim>0 ? {kind:'atk',t:atkAnim,dur:0.3,step:0} : null };
     const face = e2.face !== undefined ? e2.face : dir;
-    ctx.save(); ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4;
     drawPuppet('hero-'+jobId, x, y, h, face, heroPose(jobId, e2), { colors: (e2 && e2.colors) || charColors(jobId) });
-    ctx.restore();
   } else {
     const sc = 4.6 * depth;
     ctx.save(); ctx.translate(x, y + bob); ctx.scale(dir * sc, sc);
@@ -3259,8 +3358,7 @@ function drawEnemy(e, cam) {
   drawShadow(x, e.y, Math.min(70,w*0.36));
   ctx.save();
   if (e.hp <= 0) ctx.globalAlpha = clamp(1 - (e.deathT || 0) / 0.7, 0, 1);
-  if (e.boss || e.midboss || e.elite) { ctx.shadowColor = e.boss ? '#ff5c3c' : '#ffb84d'; ctx.shadowBlur = 22; }
-  else { ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3; }
+  // 적마다 shadowBlur를 걸면 폰에서 프레임이 떨어져 제거 (바닥 그림자 drawShadow로 충분)
   drawPuppet('mob-'+(e.type==='boss'?'brute':e.type), x + wind, e.y + flyBob, h, e.face !== undefined ? e.face : e.dir, enemyPose(e), { color: e.color });
   ctx.restore();
   if (e.flash > 0 && e.hp > 0) { ctx.globalAlpha = e.flash / 0.12 * 0.38; ctx.fillStyle = fxPal(e.color).core;
@@ -3423,7 +3521,13 @@ function drawEffect(ef, cam) {
       ctx.beginPath(); ctx.ellipse(x + i * R * 0.34, ef.y + 28, R * (1 - Math.abs(i) * 0.30), R * 0.85, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
   } else if (ef.kind === 'rain') {
     const fall = clamp(ef.t / (ef.life - 0.06), 0, 1), R = 62 * dep;
-    groundRing(x, ef.y + 4, R, 0.55 + fall * 0.4, 4.5 * dep);
+    // 착탄 예고 링은 반투명 유지, 그라데이션 대신 단색 2겹 (융단 24발 동시 렌더 경량화)
+    ctx.globalAlpha = clamp(0.35 + fall * 0.4, 0.25, 0.72); ctx.strokeStyle = pal.deep; ctx.lineWidth = 4.5 * dep;
+    ctx.beginPath(); ctx.ellipse(x, ef.y + 4 + 2.2 * dep, R, R * 0.34, 0, Math.PI, 2 * Math.PI); ctx.stroke();
+    ctx.globalAlpha = clamp(0.45 + fall * 0.4, 0.3, 0.85); ctx.strokeStyle = pal.main;
+    ctx.beginPath(); ctx.ellipse(x, ef.y + 4, R, R * 0.34, 0, 0, Math.PI); ctx.stroke();
+    ctx.globalAlpha = clamp(0.5 + fall * 0.4, 0.35, 0.92); ctx.strokeStyle = pal.core; ctx.lineWidth = 1.7 * dep;
+    ctx.beginPath(); ctx.ellipse(x, ef.y + 4 - 1.4 * dep, R * 0.99, R * 0.34, 0, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
     ctx.globalAlpha = 0.42; ctx.fillStyle = pal.main;
     ctx.beginPath(); ctx.ellipse(x, ef.y + 4, R * fall, R * fall * 0.32, 0, 0, 7); ctx.fill();
     const dirR = ef.dir || 1;
@@ -3455,10 +3559,7 @@ function drawEffect(ef, cam) {
     } else { // 메테오: 둥근 구형 운석 (머리=좌하단, 꼬리=우상단이라 낙하 방향 그대로, 뒤집지 않음)
       trail(hx + 120, hy - 170, 24 * dep);
       const ms = 196 * dep;
-      ctx.save(); ctx.globalCompositeOperation = 'source-over';
-      ctx.filter = 'saturate(1.18) contrast(1.07)';      // 색 진하게, 투명도 없이
-      const okM = drawFxImg('fx-meteor', hx, hy, ms, ms * 0.96, -0.08, 1);
-      ctx.filter = 'none'; ctx.restore();
+      const okM = drawFxImg('fx-meteor', hx, hy, ms, ms * 0.96, -0.08, 1);   // 매 프레임 ctx.filter는 비싸서 제거
       if (!okM) orbBlast(hx, hy, 58 * dep, 0.95);
     }
   } else if (ef.kind === 'chargeTele') {
@@ -3716,11 +3817,11 @@ function drawEffect(ef, cam) {
         if (ef.fx === 'craterHit') {
           poly([[px2 - sz, py2 + sz * 0.6], [px2 - sz * 0.3, py2 - sz], [px2 + sz * 0.7, py2 - sz * 0.5], [px2 + sz, py2 + sz * 0.6]], '#3a2a26', 1, sz * 0.25, sz * 0.3);
           poly([[px2 - sz, py2 + sz * 0.6], [px2 - sz * 0.3, py2 - sz], [px2 + sz * 0.7, py2 - sz * 0.5], [px2 + sz, py2 + sz * 0.6]], i % 2 ? '#5a3a2c' : pal.main, 1);
-        } else {
-          const gr = ctx.createRadialGradient(px2 - sz * 0.3, py2 - sz * 0.35, sz * 0.1, px2, py2, sz * 1.25);
-          gr.addColorStop(0, '#9a92ad'); gr.addColorStop(0.6, '#5c5470'); gr.addColorStop(1, '#332c47');
-          ctx.globalAlpha = 0.96; ctx.fillStyle = gr;
+        } else {   // 연기 구름: 방사 그라데이션 대신 2겹 단색 (다단 착탄 경량화)
+          ctx.globalAlpha = 0.96; ctx.fillStyle = '#5c5470';
           ctx.beginPath(); ctx.arc(px2, py2, sz * 1.15, 0, 7); ctx.fill();
+          ctx.fillStyle = '#9a92ad';
+          ctx.beginPath(); ctx.arc(px2 - sz * 0.3, py2 - sz * 0.35, sz * 0.62, 0, 7); ctx.fill();
         } }
       if (ef.fx === 'craterHit') { ctx.globalAlpha = 1; ctx.strokeStyle = pal.core; ctx.lineWidth = 4 * dep;
         ctx.beginPath(); ctx.moveTo(-R * 0.7, R * 0.55); ctx.lineTo(-R * 0.2, R * 0.25); ctx.lineTo(R * 0.25, R * 0.5); ctx.lineTo(R * 0.75, R * 0.2); ctx.stroke(); }
@@ -3796,10 +3897,10 @@ function drawEffect(ef, cam) {
     } else {                              // 폭탄: 연기 구름이 피어오름+파편
       for (let i = 0; i < 7; i++) { const px2 = x + (seeded(i * 11) - 0.5) * R * 1.25;
         const py2 = ef.y - p * R * (0.55 + seeded(i * 5) * 0.6), sz = R * (0.30 + seeded(i * 3) * 0.22) * (0.6 + p * 0.7);
-        const gr = ctx.createRadialGradient(px2 - sz * 0.3, py2 - sz * 0.35, sz * 0.1, px2, py2, sz * 1.3);
-        gr.addColorStop(0, '#a89cbd'); gr.addColorStop(0.6, '#665c7d'); gr.addColorStop(1, '#38304d');
-        ctx.globalAlpha = 0.96 - p * 0.25; ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.arc(px2, py2, sz, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 0.96 - p * 0.25; ctx.fillStyle = '#665c7d';   // 연기: 그라데이션 대신 2겹 단색
+        ctx.beginPath(); ctx.arc(px2, py2, sz, 0, 7); ctx.fill();
+        ctx.fillStyle = '#a89cbd';
+        ctx.beginPath(); ctx.arc(px2 - sz * 0.3, py2 - sz * 0.35, sz * 0.55, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1; ctx.fillStyle = pal.accent;
       for (let i = 0; i < 6; i++) { const aa = seeded(i * 17) * Math.PI * 2, rr = R * (0.4 + p * 0.75);
         ctx.save(); ctx.translate(x + Math.cos(aa) * rr, ef.y - Math.abs(Math.sin(aa)) * R * 0.55 * p);
@@ -4314,7 +4415,7 @@ function joinRoomStream(roomId, playerId, host) {
       onRemoteAction(msg);
     } else if (msg.type === 'start' && !G.party.host) {
       toast('파티장이 게임을 시작합니다!');
-      startGame(msg.stageIdx);
+      startGame(msg.stageIdx, msg.diff || 0);
     }
   };
   es.onerror = () => { /* EventSource 자동 재연결 */ };
@@ -4322,7 +4423,7 @@ function joinRoomStream(roomId, playerId, host) {
 function onRemoteAction(msg) {
   const r = G.remote.get(msg.id);
   const a = msg.action;
-  if (a.type === 'start' && !G.party.host) { toast('파티장이 게임을 시작합니다!'); startGame(a.stageIdx); return; }
+  if (a.type === 'start' && !G.party.host) { toast('파티장이 게임을 시작합니다!'); startGame(a.stageIdx, a.diff || 0); return; }
   if (a.type === 'attack' || a.type === 'skill') {
     const job = JOBS.find(j => j.id === (r && r.job)) || JOBS[0];
     G.effects.push({ kind: 'slash', fx: job.id, x: a.x + a.dir * 60, y: a.y - 46, dir: a.dir, t: 0, life: 0.2,
@@ -4350,12 +4451,24 @@ function sendPartyAction(action) {
 /* ================= 입력 ================= */
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
+G.keyOrder = [];   // 마지막에 누른 방향 우선 (반대쪽을 누른 채로 바꿔도 바로 전환)
+function resolveMoveInput() {
+  let kx = 0, ky = 0;
+  for (let i = G.keyOrder.length - 1; i >= 0; i--) {
+    const k = G.keyOrder[i];
+    if (!kx && (k === 'left' || k === 'right')) kx = k === 'right' ? 1 : -1;
+    if (!ky && (k === 'up' || k === 'down')) ky = k === 'down' ? 1 : -1;
+  }
+  return { x: kx + G.joy.x, y: ky + G.joy.y };
+}
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   AudioSys.init();
   if (KEYMAP[e.code]) { const side = KEYMAP[e.code];
     if ((side === 'left' || side === 'right') && !e.repeat && !G.keys[side]) doubleTapDash(side);
-    G.keys[side] = true; e.preventDefault(); }
+    G.keys[side] = true;
+    G.keyOrder = G.keyOrder.filter(k => k !== side); G.keyOrder.push(side);
+    e.preventDefault(); }
   else if (e.code === 'KeyJ' || e.code === 'KeyZ') { G.atkHeld = true; basicAttack(); }
   else if (e.code === 'KeyK' || e.code === 'Digit1') useSkill(0);
   else if (e.code === 'KeyL' || e.code === 'Digit2') useSkill(1);
@@ -4370,7 +4483,8 @@ addEventListener('keydown', e => {
   else if ((e.code === 'Enter' || e.code === 'Space') && G.screen === 'title') enterFromTitle();
 });
 addEventListener('keyup', e => {
-  if (KEYMAP[e.code]) G.keys[KEYMAP[e.code]] = false;
+  if (KEYMAP[e.code]) { G.keys[KEYMAP[e.code]] = false;
+    G.keyOrder = G.keyOrder.filter(k => k !== KEYMAP[e.code]); }
   if (e.code === 'KeyJ' || e.code === 'KeyZ') G.atkHeld = false;
 });
 function doDash(dirOverride) {
@@ -4405,7 +4519,17 @@ function screenToStageDelta(sx, sy) {
     const d = screenToStageDelta(e.clientX - cx, e.clientY - cy);
     let dx = d.x, dy = d.y;
     const len = Math.hypot(dx, dy);
-    if (len > MAX) { dx = dx / len * MAX; dy = dy / len * MAX; }
+    if (len > MAX) {
+      // 중심이 손가락을 따라와 반대쪽으로 꺾을 때 되돌아올 거리가 짧아진다
+      const ex = dx - dx / len * MAX, ey = dy - dy / len * MAX;
+      const sc = STAGE_SCALE || 1;
+      let sx, sy;
+      if (STAGE_ROT === 90) { sx = -ey; sy = ex; }
+      else if (STAGE_ROT === -90) { sx = ey; sy = -ex; }
+      else { sx = ex; sy = ey; }
+      cx += sx * sc * 0.65; cy += sy * sc * 0.65;
+      dx = dx / len * MAX; dy = dy / len * MAX;
+    }
     setKnob(dx, dy);
     let nx = dx / MAX, ny = dy / MAX;
     const mag = Math.hypot(nx, ny);
@@ -4471,12 +4595,13 @@ $('btn-back-job').onclick = () => { G.screen = 'job'; buildJobCards(); show('scr
 $('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
 $('btn-create-room').onclick = () => { AudioSys.init(); createRoom(); };
 $('btn-join-room').onclick = () => { AudioSys.init(); joinRoom(); };
-$('btn-unlock-all').onclick = () => { save.unlocked = 39; persist(); buildDungeonTabs(); buildStageCards(); toast('🔓 전체 스테이지 해금 (테스트용)'); };
+$('btn-unlock-all').onclick = () => { save.unlocked = 39; for (let i = 0; i < 40; i++) save.cleared[i] = 2; persist(); buildDungeonTabs(); buildStageCards(); toast('🔓 전체 스테이지·난이도 해금 (테스트용)'); };
 function beginSoloOrParty(party) {
   AudioSys.init();
   syncNameFromInput();
-  if (party && G.party.roomId) sendPartyAction({ type: 'start', stageIdx: G.stageIdx });
-  startGame(G.stageIdx);
+  if (!diffUnlocked(G.stageIdx, G.diff)) { toast(`🔒 ${DIFFS[G.diff].name} 난이도는 이전 난이도를 클리어해야 열립니다`); return; }
+  if (party && G.party.roomId) sendPartyAction({ type: 'start', stageIdx: G.stageIdx, diff: G.diff });
+  startGame(G.stageIdx, G.diff);
 }
 $('btn-start-solo').onclick = () => beginSoloOrParty(false);
 $('btn-start-party').onclick = () => beginSoloOrParty(true);
@@ -4504,9 +4629,9 @@ $('btn-full').onclick = () => {
 };
 $('btn-exit').onclick = () => { AudioSys.stopBgm(); gotoLobby(); };
 $('btn-result-lobby').onclick = gotoLobby;
-$('btn-result-next').onclick = () => startGame(Math.min(39, G.stageIdx + 1));
+$('btn-result-next').onclick = () => { const n = Math.min(39, G.stageIdx + 1); startGame(n, diffUnlocked(n, G.diff) ? G.diff : maxUnlockedDiff(n)); };
 $('btn-dead-lobby').onclick = gotoLobby;
-$('btn-dead-retry').onclick = () => startGame(G.stageIdx);
+$('btn-dead-retry').onclick = () => startGame(G.stageIdx, G.diff);
 document.addEventListener('pointerdown', () => AudioSys.init(), { once: true });
 
 /* ================= 메인 루프 / 부팅 ================= */
