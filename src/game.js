@@ -3489,15 +3489,21 @@ function drawBackground(d, cam) {
       ctx.beginPath(); ctx.arc(x,y,2.2,0,7); ctx.fill();
     }
     ctx.globalAlpha=1;
-    // 원근 바닥 평면 (소실점 수렴 그리드)
-    ctx.save();
-    ctx.strokeStyle=d.accent; ctx.lineWidth=1.6;
-    for(let wx=-180;wx<2900;wx+=180){ const bx=wx-cam; if(bx<-260||bx>1220) continue;
-      const tx=480+(bx-480)*0.52; ctx.globalAlpha=0.16; ctx.beginPath(); ctx.moveTo(tx,338); ctx.lineTo(bx,540); ctx.stroke(); }
-    [344,362,388,424,472,528].forEach((yy,i)=>{ ctx.globalAlpha=0.10+i*0.035;
-      ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(960,yy); ctx.stroke(); });
-    ctx.globalAlpha=0.5; ctx.fillStyle=d.accent; ctx.fillRect(0,336,960,2);
-    ctx.restore(); ctx.globalAlpha=1;
+    // 바닥은 그리드 선 없이 배경 지면에 녹인다: 지평선 안개 + 불규칙한 부드러운 음영 얼룩만
+    const hz = ctx.createLinearGradient(0, 316, 0, 384);
+    hz.addColorStop(0, d.accent + '00'); hz.addColorStop(0.45, d.accent + '12'); hz.addColorStop(1, d.accent + '00');
+    ctx.fillStyle = hz; ctx.fillRect(0, 316, 960, 68);
+    for (let i = 0; i < 14; i++) {
+      const seg = Math.floor(cam * 0.9 / 340) + i - 2;
+      const x = seg * 340 - cam * 0.9 + seeded(seg * 17 + G.dungeonTab * 31) * 260;
+      const y = 368 + seeded(seg * 23 + 5) * 150;
+      const rx = 100 + seeded(seg * 29 + 9) * 150, ry = 10 + seeded(seg * 37 + 3) * 18;
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+      const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+      if (seg % 2 === 0) { pg.addColorStop(0, 'rgba(0,0,0,.15)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); }
+      else { pg.addColorStop(0, 'rgba(255,255,255,.055)'); pg.addColorStop(1, 'rgba(255,255,255,0)'); }
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
+    }
     if (d.theme==='deepsea'||d.theme==='snow'||d.theme==='sky'){
       ctx.fillStyle='#ffffff';
       for(let i=0;i<50;i++){
@@ -3557,23 +3563,28 @@ function drawBackground(d, cam) {
   ctx.globalAlpha = 1;
   drawImageProps(d, cam);
   drawSubStructures(d, cam);
-  // 바닥
-  ctx.fillStyle = d.ground; ctx.fillRect(0, 368, 960, 172);
-  const tile = 64, off = -(cam % tile);
-  for (let x = off - tile; x < 960 + tile; x += tile) {
-    for (let row = 0; row < 3; row++) {
-      const wx = Math.floor((x + cam) / tile), alt = (wx + row) % 2 === 0;
-      ctx.fillStyle = alt ? d.ground : d.groundAlt;
-      ctx.fillRect(x, 368 + row * 58, tile - 3, 55);
-      // 장식 점 (결정적 랜덤)
-      for (let s = 0; s < 3; s++) {
-        const r = seeded(wx * 31 + row * 7 + s * 13 + G.dungeonTab * 101);
-        if (r > 0.45) { ctx.fillStyle = r > 0.88 ? d.accent : shade2(d.ground, -26);
-          ctx.fillRect(x + 6 + r * 46, 376 + row * 58 + seeded(wx + s) * 40, r > 0.88 ? 5 : 7, 4); }
-      }
+  // 바닥 (배경 이미지 없을 때 폴백): 타일 그리드 없이 그라데이션 + 불규칙 음영 얼룩
+  const gg = ctx.createLinearGradient(0, 352, 0, 540);
+  gg.addColorStop(0, d.groundAlt); gg.addColorStop(0.35, d.ground); gg.addColorStop(1, shade2(d.ground, -34));
+  ctx.fillStyle = gg; ctx.fillRect(0, 352, 960, 188);
+  for (let i = 0; i < 16; i++) {
+    const seg = Math.floor(cam / 300) + i - 2;
+    const x = seg * 300 - cam + seeded(seg * 19 + G.dungeonTab * 41) * 240;
+    const y = 384 + seeded(seg * 27 + 7) * 138;
+    const rx = 90 + seeded(seg * 33 + 11) * 140, ry = 9 + seeded(seg * 39 + 4) * 16;
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+    const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+    if (seg % 2 === 0) { pg.addColorStop(0, 'rgba(0,0,0,.18)'); pg.addColorStop(1, 'rgba(0,0,0,0)'); }
+    else { pg.addColorStop(0, 'rgba(255,255,255,.06)'); pg.addColorStop(1, 'rgba(255,255,255,0)'); }
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
+    // 작은 돌/풀 점 (불규칙 위치, 격자 아님)
+    for (let s = 0; s < 3; s++) {
+      const r = seeded(seg * 43 + s * 13 + G.dungeonTab * 101);
+      if (r > 0.4) { ctx.globalAlpha = 0.5; ctx.fillStyle = r > 0.9 ? d.accent : shade2(d.ground, -30);
+        ctx.beginPath(); ctx.ellipse(x + (r - 0.5) * 220, y + (seeded(seg + s) - 0.5) * 26, 3 + r * 5, 2 + r * 2, 0, 0, 7); ctx.fill(); }
     }
+    ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = d.accent; ctx.globalAlpha = 0.55; ctx.fillRect(0, 366, 960, 3); ctx.globalAlpha = 1;
   // 테마별 바닥 연출
   if (d.theme === 'volcano') { ctx.fillStyle = '#ff6a2b';
     for (let i = 0; i < 7; i++) { const x = ((seeded(i * 17) * 1300 - cam) % 1100 + 1100) % 1100 - 60;
