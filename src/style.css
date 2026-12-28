@@ -692,3 +692,9 @@ input:focus{border-color:#ffd76a}
 .diff-btn.sel{border-color:var(--diff,#ffd76a);box-shadow:0 0 16px var(--diff,#ffd76a);color:#fff}
 .diff-btn.locked{opacity:.45;cursor:default;filter:grayscale(.7)}
 .card-diff{position:relative;font-size:11px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 3px #000}
+
+/* 세부 스테이지 썸네일 단계 배지 (입구/깊은 곳/함정/최심부/보스) */
+.card-subicon{position:absolute;top:4px;left:5px;z-index:2;width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;line-height:1;background:rgba(7,13,38,.82);border:1.5px solid rgba(255,215,106,.75);border-radius:50%;
+  box-shadow:0 2px 7px rgba(0,0,0,.65);text-shadow:0 1px 2px #000}
+.stage-card.boss .card-subicon{border-color:#ff7a5c;background:rgba(64,12,8,.88)}

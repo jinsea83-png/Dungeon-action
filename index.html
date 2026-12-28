@@ -706,6 +706,12 @@ input:focus{border-color:#ffd76a}
 .diff-btn.locked{opacity:.45;cursor:default;filter:grayscale(.7)}
 .card-diff{position:relative;font-size:11px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 3px #000}
 
+/* 세부 스테이지 썸네일 단계 배지 (입구/깊은 곳/함정/최심부/보스) */
+.card-subicon{position:absolute;top:4px;left:5px;z-index:2;width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;line-height:1;background:rgba(7,13,38,.82);border:1.5px solid rgba(255,215,106,.75);border-radius:50%;
+  box-shadow:0 2px 7px rgba(0,0,0,.65);text-shadow:0 1px 2px #000}
+.stage-card.boss .card-subicon{border-color:#ff7a5c;background:rgba(64,12,8,.88)}
+
 </style>
 </head>
 <body>
@@ -2294,6 +2300,86 @@ function gotoLobby() {
 }
 const DUNGEON_THUMB = { forest:'thumb-forest', cave:'thumb-cave', volcano:'thumb-volcano', snow:'thumb-snow' };
 function dungeonThumb(d) { return hqSrc(DUNGEON_THUMB[d.id] || ('bg-' + d.id)); }
+/* 세부 스테이지 썸네일: 같은 던전이라도 1~5가 조금씩 다르게 보이도록
+   배경 크롭 위치/줌, 밝기·색감, 대표 몬스터(입구→깊은 곳→중간보스→정예→보스),
+   분위기 글로우/입자를 단계마다 바꿔 런타임 캔버스로 구워 캐시한다.
+   (이미지 파일을 40장 추가하면 단일 실행파일이 2MB를 넘겨서 런타임 생성이 정답) */
+const _stageThumbCache = {};
+let _stageThumbWait = false;
+function stageThumb(d, k) {
+  const key = d.id + '-' + k;
+  if (_stageThumbCache[key]) return _stageThumbCache[key];
+  const bg = hqImg('bg-' + d.id);
+  const mobType = k === 4 ? 'brute' : d.monsters[[0, 1, 3, 2][k]][0];
+  const mob = hqImg('mob-' + mobType);
+  if (!bg || !mob) {   // 아직 로딩 중이면 기존 썸네일을 쓰고, 로드되면 로비 카드만 다시 그림
+    if (!_stageThumbWait) {
+      _stageThumbWait = true;
+      [HQ_IMG['bg-' + d.id], HQ_IMG['mob-' + mobType]].forEach(im => {
+        if (im) im.addEventListener('load', () => {
+          _stageThumbWait = false;
+          if (G.screen === 'lobby') buildStageCards();
+        }, { once: true });
+      });
+    }
+    return dungeonThumb(d);
+  }
+  const W = 308, H = 172, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  // 1) 크롭: 뒤로 갈수록 오른쪽·아래쪽을 더 당겨(줌) 본다
+  const zoom = [1, 1.22, 1.42, 1.62, 1.85][k];
+  const cw = bg.naturalWidth / zoom, ch = cw * H / W;
+  const cx = (bg.naturalWidth - cw) * [0.02, 0.28, 0.5, 0.74, 0.96][k];
+  const cy = Math.max(0, Math.min(bg.naturalHeight - ch, (bg.naturalHeight - ch) * [0.3, 0.42, 0.55, 0.68, 0.82][k]));
+  // 2) 색감: 입구는 밝게, 깊어질수록 어둡고 진하게, 보스전은 가장 어둡게
+  g.filter = ['brightness(1.1) saturate(1.05)', 'brightness(.98) saturate(1.12)',
+    'brightness(.92) saturate(1.18) contrast(1.05)', 'brightness(.84) saturate(1.24) contrast(1.08)',
+    'brightness(.76) saturate(1.32) contrast(1.12)'][k];
+  g.drawImage(bg, cx, cy, cw, ch, 0, 0, W, H);
+  g.filter = 'none';
+  // 3) 분위기 틴트: 던전 강조색 글로우 위치/세기 + 아래쪽 어둠이 단계마다 달라짐
+  const glowX = [52, 110, 168, 224, 238][k], glowY = [58, 48, 66, 54, 78][k];
+  const glowCol = k === 4 ? d.boss.color : d.accent;
+  const rg = g.createRadialGradient(glowX, glowY, 4, glowX, glowY, 150);
+  rg.addColorStop(0, glowCol + (k === 4 ? '59' : '3d'));
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  const vg = g.createLinearGradient(0, H * 0.45, 0, H);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, `rgba(4,2,14,${0.28 + k * 0.11})`);
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  if (k === 2) {   // 함정 지대: 바닥 경고빛
+    const wg = g.createLinearGradient(0, H - 34, 0, H);
+    wg.addColorStop(0, 'rgba(255,90,40,0)'); wg.addColorStop(1, 'rgba(255,90,40,.34)');
+    g.fillStyle = wg; g.fillRect(0, H - 34, W, 34);
+  }
+  // 4) 입자(반딧불/불티/눈 등 던전 강조색): 던전+단계 시드라 배치도 각각 다름
+  let seed = (d.id.charCodeAt(0) * 31 + d.id.length * 7 + k * 101) >>> 0;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  g.fillStyle = d.glow;
+  for (let i = 0, n = 10 + k * 5; i < n; i++) {
+    g.globalAlpha = 0.25 + rnd() * 0.55;
+    g.beginPath(); g.arc(rnd() * W, rnd() * H * 0.78, 0.8 + rnd() * 1.9, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  // 5) 대표 몬스터: 뒤로 갈수록 크고 오른쪽으로 (보스는 크게 + 보스색 후광)
+  const mh = [66, 76, 98, 88, 128][k];
+  const mw = mh * mob.naturalWidth / mob.naturalHeight;
+  const mx = Math.min([196, 208, 196, 214, 176][k], W - mw - 8), my = H - mh + [4, 2, 0, 2, 6][k];
+  g.fillStyle = 'rgba(0,0,0,.42)';
+  g.beginPath(); g.ellipse(mx + mw / 2, H - 7, mw * 0.42, 7, 0, 0, 7); g.fill();
+  if (k >= 2) {
+    const bg2 = g.createRadialGradient(mx + mw / 2, my + mh / 2, 6, mx + mw / 2, my + mh / 2, mh * 0.72);
+    bg2.addColorStop(0, (k === 4 ? d.boss.color : d.accent) + '4d');
+    bg2.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = bg2; g.fillRect(mx - mh / 2, my - mh / 2, mw + mh, mh * 2);
+  }
+  g.drawImage(mob, mx, my, mw, mh);
+  const url = c.toDataURL('image/jpeg', 0.82);
+  _stageThumbCache[key] = url;
+  return url;
+}
 function buildDungeonTabs() {
   const wrap = $('dungeon-tabs'); wrap.innerHTML = '';
   DUNGEONS.forEach((d, di) => {
@@ -2376,7 +2462,8 @@ function buildStageCards() {
     card.innerHTML =
       `<div class="card-flag">🚩 현재 선택</div>` +
       `<div class="card-head">${st.shortName} ${SUB_NAMES[k]}</div>` +
-      `<div class="card-thumb" style="background-image:url(${dungeonThumb(d)});background-position:${k * 25}% center">` +
+      `<div class="card-thumb" style="background-image:url(${stageThumb(d, k)})">` +
+      `<span class="card-subicon">${['🚪', '🌑', '⚔', '🔥', '👹'][k]}</span>` +
       `<span class="card-stars">${stars}</span>${locked ? '<span class="card-lock">🔒</span>' : ''}</div>` +
       `<div class="card-foot"><div class="card-foot-txt"><b>${d.icon} ${d.name}</b><small>Lv.${st.recLevel} 권장</small></div>` +
       `<span class="card-shield">${k + 1}</span></div>` +
