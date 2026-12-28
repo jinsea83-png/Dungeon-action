@@ -157,15 +157,15 @@
                 <button class="gold-btn big" id="btn-gacha-1">1회 뽑기<br><small>💎 30</small></button>
                 <button class="gold-btn big gacha10" id="btn-gacha-10">10회 뽑기<br><small>💎 270 · 영웅 이상 1개 보장</small></button>
               </div></div>
-            <div id="gacha-result" class="hidden"></div>
-            <div id="gacha-reveal" class="hidden" role="dialog" aria-label="뽑기 결과">
+            <div id="gacha-reveal" class="hidden" role="dialog" aria-modal="true" aria-label="뽑기 결과">
+              <button class="icon-btn" id="btn-gacha-reveal-close" aria-label="닫기">✕</button>
               <div id="gacha-reveal-rays"></div>
               <div id="gacha-reveal-particles"></div>
               <div id="gacha-reveal-title">✨ 소환 중…</div>
               <div id="gacha-reveal-orb">🎰</div>
               <div id="gacha-reveal-cards"></div>
               <div id="gacha-reveal-summary"></div>
-              <button class="gold-btn big" id="btn-gacha-reveal-ok">결과 확인</button>
+              <button class="gold-btn big" id="btn-gacha-reveal-ok">닫기</button>
             </div>
           </section>
           <section class="shop-sec"><h3>💎 보석 충전 <small class="test-pay">테스트 결제 (실결제 미연동)</small></h3>
@@ -183,11 +183,11 @@
         <h3>언어</h3>
         <p class="settings-note">기본값은 단말기 언어를 자동으로 따릅니다.</p>
         <div id="lang-options">
-          <button class="lang-btn" data-lang="auto">자동 (단말기 언어)</button>
-          <button class="lang-btn" data-lang="ko">한국어</button>
-          <button class="lang-btn" data-lang="en">English</button>
-          <button class="lang-btn" data-lang="ja">日本語</button>
-          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="auto"><span class="lang-flag" aria-hidden="true">🌐</span>자동 (단말기 언어)</button>
+          <button class="lang-btn" data-lang="ko"><span class="lang-flag" aria-hidden="true">🇰🇷</span>한국어</button>
+          <button class="lang-btn" data-lang="en"><span class="lang-flag" aria-hidden="true">🇺🇸</span>English</button>
+          <button class="lang-btn" data-lang="ja"><span class="lang-flag" aria-hidden="true">🇯🇵</span>日本語</button>
+          <button class="lang-btn" data-lang="zh"><span class="lang-flag" aria-hidden="true">🇨🇳</span>中文</button>
         </div>
       </div>
     </div>

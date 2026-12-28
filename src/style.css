@@ -606,14 +606,6 @@ input:focus{border-color:#ffd76a}
 .gacha-btns .gold-btn{font-size:17px;line-height:1.3;padding:10px 18px}
 .gacha-btns .gold-btn small{font-size:12px;color:#fff2b8}
 .gacha-btns .gacha10{background:linear-gradient(180deg,#c77aff,#7a2bd9);border-color:#e8c9ff}
-#gacha-result{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
-.gacha-card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;
-  border:2px solid #554a7a;border-radius:11px;padding:8px 5px;background:#0d0a24;font-size:12px}
-.gacha-card canvas{width:52px;height:52px}
-.gacha-card small{color:#cfc3ff;line-height:1.35}
-.gacha-card .gacha-diff{color:#8fe38f;font-weight:bold}
-.gacha-card.r-bg3{border-color:#c77aff;box-shadow:0 0 14px rgba(199,122,255,.55)}
-.gacha-card.r-bg4{border-color:#ffb84d;box-shadow:0 0 18px rgba(255,184,77,.75)}
 .gacha-equip{padding:5px 12px;font-size:13px;margin-top:4px}
 .shop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 .shop-card{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;cursor:pointer;
@@ -675,7 +667,11 @@ input:focus{border-color:#ffd76a}
   100%{opacity:1;transform:translateY(0) scale(1) rotateY(0)}}
 #gacha-reveal-summary{position:relative;z-index:2;min-height:20px;font-size:14px;font-weight:700;color:#ffeec2;text-shadow:0 2px 5px #000}
 #btn-gacha-reveal-ok{position:relative;z-index:2;min-width:190px}
-.gacha-card canvas{width:64px;height:64px}
+#btn-gacha-reveal-close{position:absolute;top:12px;right:14px;z-index:3}
+.reveal-card .gacha-diff{color:#8fe38f;font-weight:bold}
+.reveal-card .gacha-equip:disabled{opacity:.45;cursor:default;filter:grayscale(.5)}
+#gacha-reveal-cards.multi .reveal-card{padding:7px 5px}
+#gacha-reveal-cards.multi .reveal-card canvas{width:50px;height:50px}
 
 /* 설정/언어 */
 .settings-gear{position:absolute;top:16px;right:16px;z-index:5}
@@ -683,7 +679,8 @@ input:focus{border-color:#ffd76a}
 .settings-note{color:#b7a8e8;font-size:13px;margin:0 0 12px}
 #lang-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #lang-options .lang-btn:first-child{grid-column:1/-1}
-.lang-btn{padding:13px 10px;border-radius:12px;border:2px solid #554a7a;background:linear-gradient(180deg,#1c1844,#0d0a26);
+.lang-btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 10px;border-radius:12px;border:2px solid #554a7a;background:linear-gradient(180deg,#1c1844,#0d0a26);
  color:#f3e9d2;font:700 16px inherit;cursor:pointer}
 .lang-btn:hover{border-color:#ffd76a;filter:brightness(1.15)}
 .lang-btn.sel{border-color:#ffd76a;background:linear-gradient(180deg,#6e4a12,#3a2a08);color:#fff2b8;box-shadow:0 0 14px rgba(255,215,106,.45)}
+.lang-flag{font-size:23px;line-height:1;flex:none}

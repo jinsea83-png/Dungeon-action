@@ -542,7 +542,7 @@ const I18N_DICT = {
 '1회 뽑기':['Pull ×1','1回引く','抽1次'],'10회 뽑기':['Pull ×10','10回引く','抽10次'],
 '💎 270 · 영웅 이상 1개 보장':['💎 270 · 1 Hero+ guaranteed','💎 270 · 英雄以上1個保証','💎 270 · 保底1件英雄以上'],
 '✨ 소환 중…':['✨ Summoning…','✨ 召喚中…','✨ 召唤中…'],'결과 확인':['See Results','結果を見る','查看结果'],
-'건너뛰기':['Skip','スキップ','跳过'],'뽑기 결과':['Gacha Results','ガチャ結果','抽卡结果'],
+'건너뛰기':['Skip','スキップ','跳过'],'뽑기 결과':['Gacha Results','ガチャ結果','抽卡结果'],'닫기':['Close','閉じる','关闭'],
 '💎 보석 충전':['💎 Buy Gems','💎 ジェム購入','💎 充值宝石'],'테스트 결제 (실결제 미연동)':['Test payment (not real)','テスト決済（実決済なし）','测试支付（非真实支付）'],
 '🎁 패키지 · 편의':['🎁 Packs · Convenience','🎁 パック・便利','🎁 礼包·便利'],
 '스테이지 클리어!':['Stage Clear!','ステージクリア！','关卡通关！'],'로비로':['To Lobby','ロビーへ','返回大厅'],
@@ -640,8 +640,8 @@ const I18N_DICT = {
 '✦ 전설 장비를 뽑았어요! ✦':['✦ You pulled Legendary gear! ✦','✦ 伝説装備を引いた！ ✦','✦ 抽到传说装备！ ✦'],
 '✧ 영웅 장비를 뽑았어요! ✧':['✧ You pulled Heroic gear! ✧','✧ 英雄装備を引いた！ ✧','✧ 抽到英雄装备！ ✧'],
 '🎉 뽑기 결과':['🎉 Gacha Results','🎉 ガチャ結果','🎉 抽卡结果'],'개 획득':['obtained','個獲得','件获得'],
-'아래 결과에서 바로 장착할 수 있어요.':['Equip right away below.','下の結果からすぐ装備できます。','可在下方立即装备。'],
-'아래에서 바로 장착할 수 있어요.':['Equip right away below.','下からすぐ装備できます。','可在下方立即装备。'],
+'카드에서 바로 장착할 수 있어요. 닫으면 상점으로 돌아갑니다.':['Equip from the cards. Close to return to the shop.','カードからすぐ装備できます。閉じるとショップに戻ります。','可在卡片上立即装备。关闭后返回商店。'],
+'팝업에서 바로 장착할 수 있어요.':['Equip right away in the popup.','ポップアップからすぐ装備できます。','可在弹窗中立即装备。'],
 '회 뽑기 완료! 최고 등급':['pull complete! Best rarity','回ガチャ完了！最高等級','抽完成！最高品级'],
 '가방 공간이 부족해요':['Not enough bag space','バッグの空き不足','背包空间不足'],
 '비우거나 아래에서 가방을 확장하세요.':['Clear space or expand below.','空けるか下で拡張してください。','请清理或在下方扩容。'],
@@ -692,7 +692,7 @@ const I18N_DICT = {
 '골드 +5,000 (판매·강화 자금)':['Gold +5,000 (selling/enhancing funds)','ゴールド+5,000（売却・強化資金）','金币+5,000（出售·强化资金）'],
 '💎300 + 포션 5개 + 영웅 장비 1개':['💎300 + 5 Potions + 1 Heroic gear','💎300+ポーション5個+英雄装備1個','💎300+药水5瓶+英雄装备1件'],
 '초보자 패키지 지급 완료! 영웅 장비':['Starter pack claimed! Heroic gear ','初心者パック支給完了！英雄装備','新手礼包已领取！英雄装备'],
-'는 위에서 바로 장착하세요.':[' — equip it above.','は上からすぐ装備。','可在上方立即装备。'],
+'는 팝업에서 바로 장착하세요.':[' — equip it in the popup.','はポップアップからすぐ装備。','可在弹窗中立即装备。'],
 '🧪 포션 5개를 가방에 넣었어요!':['🧪 5 potions added to bag!','🧪 ポーション5個をバッグへ！','🧪 5瓶药水已放入背包！'],
 '🪙 골드 5,000개를 받았어요!':['🪙 Received 5,000 gold!','🪙 ゴールド5,000獲得！','🪙 获得5,000金币！'],
 '충전 완료 (테스트 결제 · 실결제 아님). 잔액':['charged (test payment, not real). Balance ','購入完了（テスト決済）。残高','充值完成（测试支付）。余额'],
@@ -4047,9 +4047,12 @@ const GEM_PACKS = [
   { gems: 3000, price: '₩27,000', tag: '최대 혜택' },
 ];
 let shopFrom = 'lobby', shopMsg = '', lastGacha = [], gachaRevealing = false, gachaRevealTimer = null;
+let gachaRevealRefresh = null, gachaPopupItems = null;   // 뽑기 결과는 팝업에서만 보여주고 닫으면 비운다
 function shopChar() { return G.job ? charSave(G.job.id) : null; }
 function openShop(from) {
   if (!G.job) return;
+  clearTimeout(gachaRevealTimer); gachaRevealing = false; lastGacha = []; gachaRevealRefresh = null;
+  const reveal = $('gacha-reveal'); if (reveal) reveal.classList.add('hidden');
   shopFrom = from || (G.screen === 'lobby' ? 'lobby' : 'game');
   if (shopFrom === 'game') G.paused = true;
   show('screen-shop');
@@ -4057,6 +4060,8 @@ function openShop(from) {
   renderShop();
 }
 function closeShop() {
+  clearTimeout(gachaRevealTimer); gachaRevealing = false; lastGacha = []; gachaRevealRefresh = null;
+  const reveal = $('gacha-reveal'); if (reveal) reveal.classList.add('hidden');
   if (shopFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
   else if (shopFrom === 'inv') { show('screen-inv'); if (invFrom === 'game') $('hud').classList.remove('hidden'); renderInventory(); }
   else { G.paused = false; show(null); $('hud').classList.remove('hidden'); updateHud(); }
@@ -4090,7 +4095,7 @@ function doGacha(n) {
   }
   lastGacha = items;
   const best = Math.max(...items.map(it => it.rarity));
-  shopMsg = `🎰 ${n}회 뽑기 완료! 최고 등급 [${RARITIES[best]}] — 아래에서 바로 장착할 수 있어요.`;
+  shopMsg = `🎰 ${n}회 뽑기 완료! 최고 등급 [${RARITIES[best]}] — 팝업에서 바로 장착할 수 있어요.`;
   AudioSys.sfx(best >= 3 ? 'levelup' : 'pickup');
   persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud();
   startGachaReveal(items, best);
@@ -4119,6 +4124,7 @@ function startGachaReveal(items, best) {
   // 카드 (처음엔 뒷면처럼 숨겼다가 순차 공개)
   const cards = $('gacha-reveal-cards'); cards.innerHTML = '';
   cards.className = items.length === 1 ? 'single' : 'multi';
+  const cardRefs = [];
   items.forEach((it, i) => {
     const card = document.createElement('div');
     card.className = 'reveal-card r-bg' + it.rarity;
@@ -4126,10 +4132,34 @@ function startGachaReveal(items, best) {
     card.innerHTML = `<canvas width="72" height="72"></canvas>` +
       `<b class="r${it.rarity}">[${RARITIES[it.rarity]}] ${it.name}</b>` +
       `<small>${ITEM_SLOTS[it.slot].name} · ${itemStatText(it)}</small>` +
-      (setOf(it) ? `<small style="color:${setOf(it).color}">🧩 ${setOf(it).name} 세트</small>` : '');
+      (setOf(it) ? `<small style="color:${setOf(it).color}">🧩 ${setOf(it).name} 세트</small>` : '') +
+      `<small class="gacha-diff"></small>`;
     card.querySelector('canvas').getContext('2d').drawImage(itemThumb(it), 0, 0, 72, 72);
-    cards.appendChild(card);
+    const b = document.createElement('button');
+    b.className = 'gold-btn gacha-equip'; b.textContent = '바로 장착'; b.disabled = true;
+    b.onclick = () => {
+      if (equipItem(ch, it)) {
+        shopMsg = `✔ ${it.name} 장착 완료! 스탯이 올랐는지 가방에서 확인하세요.`;
+        if (gachaRevealRefresh) gachaRevealRefresh();
+        updateLobbyTop();
+      }
+    };
+    card.appendChild(b); cards.appendChild(card);
+    cardRefs.push({ it, diff: card.querySelector('.gacha-diff'), btn: b });
   });
+  // 장착 상태/점수 비교 갱신 (같은 부위를 연달아 장착해도 팝업 안에서 바로 반영)
+  gachaRevealRefresh = () => {
+    cardRefs.forEach(({ it, diff, btn }) => {
+      const equipped = ch.equip[it.slot] === it;
+      const inBag = ch.inventory.includes(it);
+      const cur = ch.equip[it.slot];
+      const d = cur && !equipped ? itemScore(it, ch) - itemScore(cur, ch) : 0;
+      diff.textContent = equipped ? '장착 중' : cur ? `현재 대비 점수 ${d >= 0 ? '+' : ''}${d}` : '빈 슬롯';
+      btn.textContent = equipped ? '✔ 장착 중' : '바로 장착';
+      btn.disabled = gachaRevealing || equipped || !inBag;
+    });
+  };
+  gachaRevealRefresh();
   const ok = $('btn-gacha-reveal-ok'); ok.textContent = '건너뛰기';
   box.classList.remove('hidden');
   AudioSys.sfx('rare');
@@ -4137,11 +4167,17 @@ function startGachaReveal(items, best) {
   gachaRevealTimer = setTimeout(() => finishGachaReveal(items, best), 900 + items.length * 160 + 450);
   ok.onclick = () => {
     if (gachaRevealing) { clearTimeout(gachaRevealTimer); finishGachaReveal(items, best); }
-    else {
-      box.classList.add('hidden');
-      const res = $('gacha-result'); if (res) res.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    else closeGachaReveal();
   };
+  $('btn-gacha-reveal-close').onclick = () => closeGachaReveal();
+  box.onclick = e => { if (e.target === box && !gachaRevealing) closeGachaReveal(); };
+}
+function closeGachaReveal() {
+  clearTimeout(gachaRevealTimer);
+  gachaRevealing = false; gachaRevealRefresh = null;
+  lastGacha = [];   // 닫으면 결과는 상점에 남지 않는다 (장비는 가방에 있음)
+  $('gacha-reveal').classList.add('hidden');
+  renderShop(); updateLobbyTop(); if (G.player) updateHud();
 }
 function finishGachaReveal(items, best) {
   gachaRevealing = false;
@@ -4155,8 +4191,9 @@ function finishGachaReveal(items, best) {
   const setNames = [...new Set(items.filter(it => setOf(it)).map(it => setOf(it).name + ' 세트'))];
   $('gacha-reveal-summary').textContent =
     `${items.length}개 획득 — ${counts}` + (setNames.length ? ` · 🧩 ${setNames.join(', ')}` : '') +
-    ' · 아래 결과에서 바로 장착할 수 있어요.';
-  $('btn-gacha-reveal-ok').textContent = '결과 확인';
+    ' · 카드에서 바로 장착할 수 있어요. 닫으면 상점으로 돌아갑니다.';
+  $('btn-gacha-reveal-ok').textContent = '닫기';
+  if (gachaRevealRefresh) gachaRevealRefresh();
   document.querySelectorAll('#gacha-reveal-cards .reveal-card')
     .forEach(card => { card.style.animationDelay = '0s'; card.classList.add('shown'); });
   AudioSys.sfx(best >= 3 ? 'levelup' : 'rare');
@@ -4170,30 +4207,7 @@ function renderShop() {
     `확률 ${RARITIES.map((r, i) => `${r} ${GACHA_WEIGHTS[i]}%`).join(' · ')} · 30회 천장 전설 보장 (현재 ${save.gachaPity}/30) · 가방 ${ch.inventory.length}/${invCap()}`;
   $('btn-gacha-1').disabled = gachaRevealing || save.gems < GACHA_COST[1];
   $('btn-gacha-10').disabled = gachaRevealing || save.gems < GACHA_COST[10];
-  // 뽑기 결과: 썸네일 + 스탯 + 현재 장착 대비 + 바로 장착
-  const res = $('gacha-result');
-  if (lastGacha.length) {
-    res.classList.remove('hidden'); res.innerHTML = '';
-    lastGacha.forEach(it => {
-      const equipped = ch.equip[it.slot] === it;
-      const inBag = ch.inventory.includes(it);
-      const cur = ch.equip[it.slot];
-      const diff = equipped ? '장착 중' : cur ? `현재 대비 점수 ${itemScore(it, ch) - itemScore(cur, ch) >= 0 ? '+' : ''}${itemScore(it, ch) - itemScore(cur, ch)}` : '빈 슬롯';
-      const card = document.createElement('div');
-      card.className = 'gacha-card r-bg' + it.rarity;
-      card.innerHTML = `<canvas width="52" height="52"></canvas><b class="r${it.rarity}">[${RARITIES[it.rarity]}] ${it.name}</b>` +
-        `<small>${ITEM_SLOTS[it.slot].name} · ${itemStatText(it)}</small>` +
-        (setOf(it) ? `<small style="color:${setOf(it).color}">🧩 ${setOf(it).name} 세트 (${setCounts(ch)[it.setId] || 0}/3 착용 중)</small>` : '') +
-        `<small class="gacha-diff">${diff}</small>`;
-      card.querySelector('canvas').getContext('2d').drawImage(itemThumb(it), 0, 0, 52, 52);
-      const b = document.createElement('button');
-      b.className = 'gold-btn gacha-equip';
-      b.textContent = equipped ? '✔ 장착 중' : '바로 장착';
-      b.disabled = equipped || !inBag;
-      b.onclick = () => { if (equipItem(ch, it)) { shopMsg = `✔ ${it.name} 장착 완료! 스탯이 올랐는지 가방에서 확인하세요.`; renderShop(); updateLobbyTop(); } };
-      card.appendChild(b); res.appendChild(card);
-    });
-  } else res.classList.add('hidden');
+  // 뽑기 결과는 팝업에서만 보여준다 — 상점 본문에는 남기지 않음
   // 보석 충전 (테스트 결제)
   const gp = $('gem-packs'); gp.innerHTML = '';
   GEM_PACKS.forEach(pack => {
@@ -4212,7 +4226,7 @@ function renderShop() {
         for (let i = 0; i < 5; i++) addToInventory(makePotion(), ch);
         const it = makeItem(gachaTier(), { rarity: 3 }); it.gacha = true;
         if (!addToInventory(it, ch)) { save.gems += 30; return '가방이 가득 차 영웅 장비 대신 보석 30개로 바꿔 드렸어요.'; }
-        lastGacha = [it]; return `초보자 패키지 지급 완료! 영웅 장비 [${it.name}]는 위에서 바로 장착하세요.`; } },
+        lastGacha = [it]; gachaPopupItems = [it]; return `초보자 패키지 지급 완료! 영웅 장비 [${it.name}]는 팝업에서 바로 장착하세요.`; } },
     { ico: '🎒', name: '가방 확장 +20칸', desc: `현재 ${invCap()}칸 → ${Math.min(100, invCap() + 20)}칸 (최대 100칸)`, price: '💎 100', disabled: invCap() >= 100 || save.gems < 100,
       buy() { save.gems -= 100; save.invCap = Math.min(100, invCap() + 20); return `🎒 가방이 ${invCap()}칸으로 확장됐어요!`; } },
     { ico: '🪙', name: '골드 주머니', desc: '골드 +5,000 (판매·강화 자금)', price: '💎 50', disabled: save.gems < 50,
@@ -4226,7 +4240,9 @@ function renderShop() {
     b.disabled = !!it.disabled || !!it.once;
     b.innerHTML = `<span class="shop-ico">${it.ico}</span><b>${it.name}</b><small>${it.desc}</small>` +
       `<span class="shop-price">${it.once ? '구매 완료' : it.price}</span>`;
-    b.onclick = () => { shopMsg = it.buy(); AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud(); };
+    b.onclick = () => { shopMsg = it.buy(); AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud();
+      if (gachaPopupItems) { const pop = gachaPopupItems; gachaPopupItems = null;
+        startGachaReveal(pop, Math.max(...pop.map(x => x.rarity))); } };
     si.appendChild(b);
   });
 }
