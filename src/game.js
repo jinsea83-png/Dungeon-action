@@ -136,6 +136,7 @@ const WEAPON_FX = {
   healer:    { grip: [0.41, 0.84], tip: [0.51, 0.19] },
   gunner:    { grip: [0.20, 0.58], tip: [0.99, 0.42] },
 };
+const WEAPON_LEN = { swordsman: 78, spearman: 108, mage: 88, healer: 84, gunner: 56 };
 function drawWeapon(jobId, cx, cy, len, ang, alpha = 1, glow = null) {
   const im = hqImg('weapon-' + jobId), meta = WEAPON_FX[jobId];
   if (!im || !meta) return false;
@@ -144,7 +145,7 @@ function drawWeapon(jobId, cx, cy, len, ang, alpha = 1, glow = null) {
   const dist = Math.hypot(dx, dy) || 1, baseAng = Math.atan2(dy, dx), sc = len / dist;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang - baseAng); ctx.scale(sc, sc);
   ctx.globalAlpha = alpha;
-  if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 18 / Math.max(sc, 0.01); }
+  // 무기 이미지 자체만 보여준다: 색상 글로우/그림자 없음 (glow 인자는 호환용으로 무시)
   ctx.drawImage(im, -meta.grip[0] * W, -meta.grip[1] * H, W, H);
   ctx.restore(); return true;
 }
@@ -1385,7 +1386,7 @@ function render() {
     // 투사체: 종류마다 형태가 다름 — 화염구=불꽃 에셋+혀 궤적 / 마법구=룬 다이아 궤도 /
     // 성광구=십자 궤도 / 관통탄=긴 탄두 캡슐 / 산탄=울퉁불퉁 펠릿 / 기본 총알=짧은 탄두
     G.projectiles.forEach(pr => {
-      const px = pr.x - cam, dep = depthAt(pr.gy !== undefined ? pr.gy : pr.y + 54), rr = pr.r * dep;
+      const px = pr.x - cam, dep = depthAt(pr.gy !== undefined ? pr.gy : pr.y + 54), rr = pr.r * dep * 0.5;   // 이펙트 크기 절반
       const pal = fxPal(pr.color), dir = Math.sign(pr.vx || 1);
       if (pr.gy !== undefined) { ctx.globalAlpha = 0.55; ctx.fillStyle = '#080418';
         ctx.beginPath(); ctx.ellipse(px, pr.gy + 6, rr * 1.15, rr * 0.3, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
@@ -1459,7 +1460,7 @@ function render() {
     ctx.save(); ctx.globalCompositeOperation = 'source-over';
     G.particles.forEach(pt => {
       const dep = depthAt(clamp(pt.y + 46, LANE_TOP, LANE_BOT));
-      const rr = pt.size * 0.85 * dep, pal = fxPal(pt.color);
+      const rr = pt.size * 0.85 * dep * 0.5, pal = fxPal(pt.color);   // 이펙트 크기 절반
       const px = pt.x - cam, py = pt.y, ang = Math.atan2(pt.vy, pt.vx);
       ctx.save(); ctx.translate(px, py); ctx.rotate(ang); ctx.globalAlpha = 1;
       const shapePath = (dx, dy, k) => {
@@ -2634,7 +2635,8 @@ function efLaneY(ef) {
 function drawEffect(ef, cam) {
   if (ef.t < 0) return;
   const x = ef.x - cam, p = clamp(ef.t / ef.life, 0, 1);
-  const dep = depthAt(clamp(ef.y + 46, LANE_TOP, LANE_BOT));   // 레인 깊이 = 이펙트 크기 (거리감)
+  const depRaw = depthAt(clamp(ef.y + 46, LANE_TOP, LANE_BOT));
+  const dep = depRaw * 0.5;   // 이펙트 크기 절반 (판정 범위/범위 표시 원은 그대로)
   const pal = fxPal(ef.color);                                  // deep/main/light/core/accent — 흰색 도배 금지
   ctx.save(); ctx.globalCompositeOperation = 'source-over';  // 스킬 이펙트 투명도 제거: 가산 합성/페이드 없이 불투명
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2724,51 +2726,20 @@ function drawEffect(ef, cam) {
     ctx.globalAlpha = 1;
   };
 
-  /* 무기: 도형 실루엣이 아니라 검사가 실제로 쥔 파란 대검 이미지 그대로 휘두른다 */
-  const swordFx = (R, ang, alpha) => {
-    drawWeapon('swordsman', -R * 0.12, 0, R * 1.18, ang, alpha, pal.main);
-  };
   if (ef.kind === 'slash') {
-    const aMul = ef.dense ? 1.6 : 1;   // 창술사 회전 창격 베기는 반반투명(더 진하게), 검사 베기는 기존 반투명 유지
-    const R = ef.r * dep * (0.5 + p * 0.62), thick = (ef.big ? 86 : 42) * dep;
+    // 무기 이미지 자체만 휘두른다: 단일색상/그라데이션 검기·아크·파편 없음. 잔상도 같은 무기 이미지.
+    const jobId = ef.fx || 'swordsman';
+    const R = ef.r * dep * (0.5 + p * 0.62);
+    // 일반공격 무기는 쥐고 있는 크기와 동일하게 고정(커지지 않음), 스킬도 실물 크기 근처로 상한
+    const len = clamp(R * 1.7, WEAPON_LEN[jobId] * 0.92 * depRaw, WEAPON_LEN[jobId] * 1.35 * depRaw);
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); if (ef.rot) ctx.rotate(ef.rot);
-    ctx.transform(1, 0, -0.10, 0.94, 0, 0);   // 원근 기울기 (3D 느낌)
-    groundGlow(R * 0.35, 52 * dep, R * 0.78, (1 - p) * 0.42);
-    // 잔상 면 2겹: 베기는 반투명이라 겹쳐도 선처럼 안 뭉침 (경량화 겸)
-    for (let i = 2; i >= 1; i--) {
-      ctx.save(); ctx.translate(-R * 0.045 * i, 4.5 * dep * i);
-      crescent(R * (0.86 - i * 0.012), thick * (0.94 - i * 0.07),
-        -1.30 + p * 0.85 - i * 0.16, 0.95 + p * 0.85 - i * 0.16, Math.min(0.55, 0.20 * aMul));
-      ctx.restore();
-    }
-    crescent(R * 0.90, thick, -1.3 + p * 0.85, 0.95 + p * 0.85, Math.min(0.88, 0.52 * aMul)); // 메인 면 (베기 반투명 / 창술사 반반투명)
-    crescent(R * 0.62, thick * 0.55, -1.18 + p * 0.85, 0.82 + p * 0.85, Math.min(0.75, 0.42 * aMul)); // 안쪽 보조
-    crescent(R * 1.04, thick * 0.30, -1.22 + p * 0.85, 0.88 + p * 0.85, Math.min(0.82, 0.48 * aMul)); // 바깥 얇은 면
-    swordFx(R * 0.92, -1.05 + p * 1.9, 0.92);   // 무기 모양은 또렷하게, 검기만 반투명
-    // 소용돌이 아크: 검기 안쪽을 감는 빛 띠
-    for (let i = 0; i < 3; i++) {
-      ctx.globalAlpha = Math.min(0.9, 0.55 * aMul); ctx.strokeStyle = i % 2 ? pal.accent : pal.core;
-      ctx.lineWidth = (7 - i * 1.6) * dep;
-      ctx.beginPath(); ctx.arc(0, 0, R * (0.52 + i * 0.13), -1.05 + p * 0.85 + i * 0.22, 0.55 + p * 0.85 + i * 0.22); ctx.stroke();
-    }
-    // 비산 파편 샤드 16개 (채운 면, 크기 변화)
-    for (let i = 0; i < 10; i++) { const a = -1.35 + i * 0.26 + p * 0.85, rr = R * (1.00 + (i % 4) * 0.09);
-      const px = Math.cos(a) * rr, py = Math.sin(a) * rr, sz = (ef.big ? 19 : 11) * dep * (1 - Math.abs(i - 7.5) * 0.055);
-      ctx.globalAlpha = 0.8; ctx.fillStyle = i % 3 === 1 ? pal.accent : i % 3 === 2 ? pal.light : pal.core;
-      ctx.save(); ctx.translate(px, py); ctx.rotate(a + 0.5);
-      ctx.beginPath(); ctx.moveTo(sz * 1.7, 0); ctx.lineTo(-sz * 0.7, -sz * 0.45);
-      ctx.lineTo(-sz * 0.2, 0); ctx.lineTo(-sz * 0.7, sz * 0.45); ctx.closePath(); ctx.fill(); ctx.restore(); }
-    // 중심 섬광 코어 (입체 구)
-    orbBlast(R * 0.30, -6 * dep, (ef.big ? 30 : 18) * dep * Math.sin(Math.min(1, p * 1.4) * Math.PI), Math.min(0.92, 0.65 * aMul));
+    const swingAng = jobId === 'spearman' || jobId === 'gunner' ? 0
+      : jobId === 'mage' || jobId === 'healer' ? -0.9 + p * 0.9
+      : -1.05 + p * 1.9;
+    for (let ghost = 2; ghost >= 0; ghost--)
+      drawWeapon(jobId, -R * 0.12, 0, len, swingAng - ghost * 0.28, ghost ? 0.28 : 0.96);
   } else if (ef.kind === 'wave') {
-    const R = ef.r * dep;
-    ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
-    groundGlow(-R * 0.5, 8, R * 1.35, (1 - p) * 0.5);
-    crescent(R * 0.78, 38 * dep, -1.25, 1.05, 0.5);
-    ctx.translate(0, -34 * dep);
-    crescent(R * 0.58, 26 * dep, -1.15, 0.95, 0.42);
-    ctx.translate(0, 30 * dep);
-    crescent(R * 0.44, 18 * dep, -1.05, 0.85, 0.36);
+    // 그라데이션 검기 제거됨 — 무기 이미지 이펙트(slash/moon)로 대체
   } else if (ef.kind === 'blast') {
     const R = ef.r * dep * (0.35 + p * 0.85);
     groundGlow(x, ef.y + 8, R * 0.92, (1 - p) * 0.55);
@@ -2809,16 +2780,10 @@ function drawEffect(ef, cam) {
         ctx.beginPath(); ctx.moveTo(x2, y2 + dy); ctx.lineTo(hx, hy + dy * 0.4); ctx.stroke();
       });
     };
-    if (ef.fx === 'spear') { // 창의 비: 수평으로 날아오는 황금 창 (낙하 아님)
-      // 속도선 잔상 (불투명 면)
-      for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.75; ctx.fillStyle = i === 1 ? pal.light : pal.main;   // 창의 비 = 반반투명(더 진하게)
-        const ly = hy + (i - 1) * 15 * dep, lw = (190 - i * 36) * dep;
-        ctx.beginPath(); ctx.moveTo(hx - dirR * lw, ly); ctx.lineTo(hx, ly - 4 * dep);
-        ctx.lineTo(hx, ly + 4 * dep); ctx.closePath(); ctx.fill(); }
-      // 창술사가 실제로 쥔 은창 이미지 그대로 수평으로 날아온다 (잔상 2겹)
+    if (ef.fx === 'spear') { // 창의 비: 실제 은창 이미지 자체만 수평으로 날아옴 (속도선/색상 장식 없음)
       for (let ghost = 2; ghost >= 0; ghost--)
-        drawWeapon('spearman', hx - dirR * (86 + ghost * 44) * dep, hy + ghost * 4 * dep,
-          310 * dep, dirR > 0 ? 0 : Math.PI, ghost ? 0.32 : 0.88, ghost ? null : pal.main);
+        drawWeapon('spearman', hx - dirR * (70 + ghost * 36) * depRaw, hy + ghost * 4 * depRaw,
+          WEAPON_LEN.spearman * 1.2 * depRaw, dirR > 0 ? 0 : Math.PI, ghost ? 0.30 : 0.92);
     } else if (ef.fx === 'bomb') { // 융단 폭격: 곡사로 날아오는 폭탄 + 연기 궤적
       for (let i = 1; i <= 4; i++) { const bf = clamp(fall - i * 0.07, 0, 1);
         const bx2 = x - dirR * 300 * (1 - bf), by2 = ef.y - 24 - Math.sin(bf * Math.PI) * 300;
@@ -2882,7 +2847,7 @@ function drawEffect(ef, cam) {
       groundRing(x, ef.y + 4, 24 + ef.r * dep * q, (1 - q) * 0.7, (9 - i * 2.5) * dep); }
   } else if (ef.kind === 'pillar') {
     // 원통 기둥: 가로 그라데이션(어둠-메인-코어-메인-어둠) + 나선 밴드 + 바닥 토러스
-    const pw = ef.r * dep * (0.6 + p * 0.55), top = ef.y - 380, bot = ef.y + 4;
+    const pw = ef.r * dep * (0.6 + p * 0.55), top = ef.y - 240, bot = ef.y + 4;
     const gr = ctx.createLinearGradient(x - pw, 0, x + pw, 0);
     gr.addColorStop(0, pal.deep); gr.addColorStop(0.20, pal.alt);
     gr.addColorStop(0.40, pal.main); gr.addColorStop(0.52, pal.gold);
@@ -2893,65 +2858,34 @@ function drawEffect(ef, cam) {
     ctx.quadraticCurveTo(x, top - 26, x + pw * 0.72, top + 40); ctx.lineTo(x + pw, bot);
     ctx.ellipse(x, bot, pw, pw * 0.26, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = pal.light; ctx.lineWidth = 3.4 * dep;
-    for (let i = 0; i < 3; i++) { const yy = bot - ((G.time * 260 + i * 130) % 360);
+    for (let i = 0; i < 3; i++) { const yy = bot - ((G.time * 200 + i * 85) % 230);
       ctx.globalAlpha = 1;
       ctx.beginPath(); ctx.ellipse(x, yy, pw * (0.82 - (bot - yy) / 380 * 0.18), pw * 0.20, 0, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke(); }
     groundRing(x, bot, pw, Math.sin(p * Math.PI) * 0.85, 5 * dep);
     for (let i = 0; i < 12; i++) { const a = i * 2.4 + G.time * 3, rr = ef.r * dep * (0.5 + seeded(i * 7) * 0.6);
-      const px2 = x + Math.cos(a) * rr, py2 = ef.y - ((G.time * 190 + i * 53) % 300);
+      const px2 = x + Math.cos(a) * rr, py2 = ef.y - ((G.time * 150 + i * 40) % 210);
       ctx.globalAlpha = 1; ctx.fillStyle = i % 3 ? pal.light : pal.accent;
       ctx.beginPath(); ctx.arc(px2, py2, 3.4, 0, 7); ctx.fill();
       ctx.fillStyle = pal.core; ctx.beginPath(); ctx.arc(px2 - 1, py2 - 1, 1.5, 0, 7); ctx.fill(); }
-  } else if (ef.kind === 'moon') { // 월광검 초승달 (입체 검기)
+  } else if (ef.kind === 'moon') { // 월광검: 대검 이미지 자체만 날아감 (그라데이션 초승달 없음)
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); ctx.rotate(-0.5 + p * 0.9);
-    // 뒤로 끌리는 잔상 초승달 (어두운 솔리드 면)
-    ctx.save(); ctx.translate(-52 * dep, 10 * dep); crescent(ef.r * dep * 0.80, 52 * dep, -1.25, 1.15, 0.22); ctx.restore();
-    ctx.save(); ctx.translate(-26 * dep, 5 * dep); crescent(ef.r * dep * 0.86, 42 * dep, -1.25, 1.15, 0.34); ctx.restore();
-    crescent(ef.r * dep * 0.92, 76 * dep, -1.25, 1.15, 0.58);   // 월광검도 베기 계열 = 반투명
-    crescent(ef.r * dep * 0.60, 30 * dep, -1.15, 1.05, 0.45);
-    swordFx(ef.r * dep * 0.88, 0.15, 0.92);
-    for (let i = 0; i < 10; i++) { const a = -1.15 + i * 0.26;
-      const rr = ef.r * dep * (1.12 + (i % 3) * 0.09), sz = (9 - Math.abs(i - 4.5)) * dep + 4 * dep;
-      ctx.globalAlpha = 0.8; ctx.fillStyle = i % 2 ? pal.accent : pal.core;
-      ctx.save(); ctx.translate(Math.cos(a) * rr, Math.sin(a) * rr); ctx.rotate(a);
-      ctx.beginPath(); ctx.moveTo(sz * 1.6, 0); ctx.lineTo(-sz * 0.6, -sz * 0.45);
-      ctx.lineTo(-sz * 0.6, sz * 0.45); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    const len = clamp(ef.r * dep * 1.5, WEAPON_LEN.swordsman * 0.85 * depRaw, WEAPON_LEN.swordsman * 1.25 * depRaw);
+    for (let ghost = 2; ghost >= 0; ghost--)
+      drawWeapon('swordsman', -ghost * 22 * depRaw, ghost * 4 * depRaw, len, 0.15 - ghost * 0.18, ghost ? 0.26 : 0.96);
   } else if (ef.kind === 'thrust') { // 찌르기: 창술사가 실제로 쥔 은창 이미지 그대로 찌른다 (도형 금지, 불투명)
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
-    const len = ef.r * dep * 1.05, lunge = Math.sin(Math.min(1, p * 1.25) * Math.PI * 0.5);
+    const len = clamp(ef.r * dep * 1.05, WEAPON_LEN.spearman * 0.95 * depRaw, WEAPON_LEN.spearman * 1.3 * depRaw), lunge = Math.sin(Math.min(1, p * 1.25) * Math.PI * 0.5);
     for (let ghost = 2; ghost >= 0; ghost--) {
       const gx = -len * 0.42 + lunge * len * 0.38 - ghost * len * 0.16;
-      drawWeapon('spearman', gx, ghost * 3 * dep, len, 0, ghost ? 0.34 : 1, ghost ? null : pal.main);
+      drawWeapon('spearman', gx, ghost * 3 * depRaw, len, 0, ghost ? 0.34 : 1);
     }
-  } else if (ef.kind === 'swordfall') { // 천검: 검날 두 면 + 가드/손잡이
-    const fall = clamp(ef.t / (ef.life - 0.08), 0, 1), sc = (ef.big ? 2.1 : 1) * dep;
+  } else if (ef.kind === 'swordfall') { // 대검 이미지 자체만 떨어짐 (궤적선/링 없음)
+    const fall = clamp(ef.t / (ef.life - 0.08), 0, 1);
     const sx = x + 70 * (1 - fall), sy = ef.y - 330 * (1 - fall);
-    ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#06030f';
-    ctx.beginPath(); ctx.ellipse(x, ef.y + 6, (14 + fall * 40) * sc, (5 + fall * 12) * sc, 0, 0, 7); ctx.fill(); ctx.restore();
     ctx.translate(sx, sy); ctx.rotate(0.42);
-    ctx.globalAlpha = 1;
-    [[7 * sc, pal.deep, 0.55], [0, pal.main, 0.75], [-6 * sc, pal.light, 0.6]].forEach(([dx, col, a]) => {
-      ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = 8 * sc;
-      ctx.beginPath(); ctx.moveTo(dx, -118 * sc); ctx.lineTo(dx - 24 * sc, -228 * sc); ctx.stroke();
-    });
-    // 검사가 실제로 쥔 파란 대검 이미지 (검끝이 아래)
-    drawWeapon('swordsman', 0, -70 * sc, 175 * sc, Math.PI / 2, 1, pal.main);
-    if (fall > 0.92) groundRing(-sx + x, ef.y - sy + 8, (ef.big ? 150 : 62) * dep, (1 - p) * 0.85, 5 * dep);
-  } else if (ef.kind === 'vortex') { // 회전 창격: 토러스 소용돌이 (뒷호/앞호 교대)
-    ctx.translate(x, bodyCenterY(ef.y));
-    for (let i = 0; i < 4; i++) {
-      const rr = ef.r * dep * (0.35 + p * 0.65) * (1 - i * 0.14), a0 = G.time * 13 + i * 1.7, yy = (i - 1.5) * 17 * dep;
-      ctx.globalAlpha = 0.80; ctx.strokeStyle = pal.deep; ctx.lineWidth = (14 - i * 2.5) * dep;  // 회전 창격 = 반반투명
-      ctx.beginPath(); ctx.ellipse(0, yy + 7 * dep, rr, rr * 0.42, 0, a0, a0 + 3.8); ctx.stroke();
-      const vg = ctx.createLinearGradient(-rr, yy, rr, yy);
-      vg.addColorStop(0, pal.deep); vg.addColorStop(0.35, pal.main); vg.addColorStop(0.6, pal.core);
-      vg.addColorStop(0.85, pal.alt); vg.addColorStop(1, pal.accent);
-      ctx.globalAlpha = 0.88; ctx.strokeStyle = vg;
-      ctx.beginPath(); ctx.ellipse(0, yy, rr, rr * 0.42, 0, a0, a0 + 3.8); ctx.stroke();
-      ctx.globalAlpha = 0.96; ctx.strokeStyle = pal.core; ctx.lineWidth = (5 - i) * dep;
-      ctx.beginPath(); ctx.ellipse(0, yy - 5 * dep, rr * 0.99, rr * 0.42, 0, a0 + 0.2, a0 + 3.4); ctx.stroke();
-    }
-    groundGlow(0, 58 * dep, ef.r * dep * p * 0.9, (1 - p) * 0.5);
+    drawWeapon('swordsman', 0, -40 * depRaw, (ef.big ? 105 : 78) * depRaw, Math.PI / 2, 1);
+  } else if (ef.kind === 'vortex') {
+    // 그라데이션 소용돌이 제거됨 — 회전 창격은 spearSpin의 실제 은창 회전으로만 표시
   } else if (ef.kind === 'ice') { // 빙결 폭발: 실제 얼음 결정 에셋이 솟아오름
     groundGlow(x, ef.y + 8, ef.r * dep * p * 0.9, (1 - p) * 0.55);
     const grow = Math.sin(Math.min(1, p * 1.7) * Math.PI / 2);
@@ -3026,93 +2960,23 @@ function drawEffect(ef, cam) {
         ctx.fillStyle = pal.core; ctx.beginPath(); ctx.arc(px2 - 1.4, py2 - 1.6, 1.9, 0, 7); ctx.fill();
       }
     }
-  } else if (ef.kind === 'muzzle') { // 머즐: 실제 쌍권총 이미지에서 섬광이 터짐
+  } else if (ef.kind === 'muzzle') { // 실제 쌍권총 이미지 자체만 (단일색상 섬광 도형 없음)
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
-    drawWeapon('gunner', -118 * dep, 2 * dep, 165 * dep, ef.fx === 'bomb' ? -0.85 : -0.05, 1, pal.main);
-    if (ef.fx === 'pierce') {
-      const L = ef.r * dep * 2.6;
-      ctx.globalAlpha = 1; ctx.fillStyle = pal.deep;
-      ctx.beginPath(); ctx.moveTo(0, -5 * dep); ctx.lineTo(L, 0); ctx.lineTo(0, 5 * dep); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = pal.core;
-      ctx.beginPath(); ctx.moveTo(0, -2.6 * dep); ctx.lineTo(L * 1.08, 0); ctx.lineTo(0, 2.6 * dep); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = pal.accent; ctx.lineWidth = 3.5 * dep;
-      ctx.beginPath(); ctx.ellipse(ef.r * dep * 0.55, 0, 7 * dep, ef.r * dep * 0.52, 0, 0, 7); ctx.stroke();
-    } else if (ef.fx === 'bomb') {
-      ctx.rotate(-0.85);   // 위로 쏘는 곡사
-      ctx.globalAlpha = 1; ctx.fillStyle = pal.main;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ef.r * dep * 1.5, -ef.r * dep * 0.30);
-      ctx.lineTo(ef.r * dep * 1.05, 0); ctx.lineTo(ef.r * dep * 1.5, ef.r * dep * 0.30); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = pal.core;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ef.r * dep * 0.95, -ef.r * dep * 0.16);
-      ctx.lineTo(ef.r * dep * 0.7, 0); ctx.lineTo(ef.r * dep * 0.95, ef.r * dep * 0.16); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#8d84a3'; ctx.lineWidth = 5 * dep;   // 연기 고리
-      ctx.beginPath(); ctx.ellipse(ef.r * dep * (1.1 + p * 0.9), 0, 8 * dep, ef.r * dep * (0.42 + p * 0.3), 0, 0, 7); ctx.stroke();
-    } else {  // 산탄: 넓게 벌어지는 부채꼴 화염 혀 5갈래
-      for (let i = -2; i <= 2; i++) { const aa = i * 0.30, L = ef.r * dep * (1.7 - Math.abs(i) * 0.22);
-        ctx.save(); ctx.rotate(aa);
-        ctx.globalAlpha = 1; ctx.fillStyle = i % 2 ? pal.main : pal.light;
-        ctx.beginPath(); ctx.moveTo(0, -ef.r * dep * 0.16);
-        ctx.quadraticCurveTo(L * 0.6, -ef.r * dep * 0.24, L, 0);
-        ctx.quadraticCurveTo(L * 0.6, ef.r * dep * 0.24, 0, ef.r * dep * 0.16);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = pal.core;
-        ctx.beginPath(); ctx.moveTo(0, -ef.r * dep * 0.07); ctx.lineTo(L * 0.62, 0); ctx.lineTo(0, ef.r * dep * 0.07); ctx.closePath(); ctx.fill();
-        ctx.restore(); }
-    }
-  } else if (ef.kind === 'cast') { // 시전 서명: 직업마다 다른 형태 (공통 충격파 링 교체)
-    const cy2 = bodyCenterY(ef.y), R = ef.r * dep * (0.55 + p * 0.6), a = 1 - p * 0.55;
+    drawWeapon('gunner', -WEAPON_LEN.gunner * 0.92 * depRaw, 2 * depRaw, WEAPON_LEN.gunner * depRaw,
+      ef.fx === 'bomb' ? -0.85 : -0.05, 1);
+  } else if (ef.kind === 'cast') { // 시전: 전 직업 실제 무기 이미지 자체만 (룬진/깃털/탄피/조준선/그라데이션 없음)
+    const cy2 = bodyCenterY(ef.y), a = 1 - p * 0.35;
+    const jobId = ef.fx || 'swordsman';
     ctx.translate(x, cy2); ctx.scale(ef.dir || 1, 1);
-    const poly = (pts, col, al, dx = 0, dy = 0) => { ctx.globalAlpha = al;
-      const xs = pts.map(q => q[0] + dx), ys = pts.map(q => q[1] + dy);
-      const pg = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
-      pg.addColorStop(0, pal.deep); pg.addColorStop(0.38, col); pg.addColorStop(0.72, pal.alt); pg.addColorStop(1, pal.core);
-      ctx.fillStyle = pg; ctx.beginPath();
-      pts.forEach(([px2, py2], i) => i ? ctx.lineTo(px2 + dx, py2 + dy) : ctx.moveTo(px2 + dx, py2 + dy)); ctx.closePath(); ctx.fill(); };
-    if (ef.fx === 'swordsman') {          // 실제 파란 대검 두 자루가 교차
-      [-0.72, 0.72].forEach((rot, i) => {
-        drawWeapon('swordsman', -R * 0.35, 0, R * 1.95, rot + (p - 0.5) * 0.5 * (i ? -1 : 1), a, pal.main);
-      });
-    } else if (ef.fx === 'spearman') {    // 실제 은창 세 자루가 전방으로 모임 (반반투명)
-      for (let i = -1; i <= 1; i++) { const yy = i * R * 0.42, xx = -R * 0.75 + p * R * 0.5;
-        drawWeapon('spearman', xx, yy, R * 1.85, i * 0.10, 0.88, pal.main); }
-    } else if (ef.fx === 'mage') {        // 실제 파란 구슬 지팡이를 치켜듦 + 바닥 룬진
-      drawWeapon('mage', R * 0.42, R * 0.55, R * 1.85, -Math.PI / 2 + Math.sin(p * Math.PI) * 0.35, a, pal.main);
-      ctx.translate(0, R * 0.72); ctx.scale(1, 0.36);
-      for (let ring = 0; ring < 2; ring++) { ctx.globalAlpha = a * (ring ? 0.65 : 0.95);
-        ctx.strokeStyle = ring ? pal.accent : pal.main; ctx.lineWidth = (ring ? 4 : 7) * dep;
-        ctx.beginPath(); ctx.arc(0, 0, R * (ring ? 0.72 : 1.0), 0, 7); ctx.stroke(); }
-      ctx.globalAlpha = a; ctx.strokeStyle = pal.light; ctx.lineWidth = 5 * dep;
-      [0, Math.PI].forEach(off => { ctx.beginPath();
-        for (let i = 0; i <= 3; i++) { const aa = off + G.time * 2.4 + i * Math.PI * 2 / 3;
-          const px2 = Math.cos(aa) * R * 0.9, py2 = Math.sin(aa) * R * 0.9;
-          i ? ctx.lineTo(px2, py2) : ctx.moveTo(px2, py2); } ctx.stroke(); });
-      for (let i = 0; i < 12; i++) { const aa = i / 12 * Math.PI * 2 - G.time * 1.6;
-        ctx.fillStyle = i % 2 ? pal.core : pal.accent;
-        ctx.fillRect(Math.cos(aa) * R * 0.86 - 3 * dep, Math.sin(aa) * R * 0.86 - 3 * dep, 6 * dep, 6 * dep); }
-    } else if (ef.fx === 'healer') {      // 실제 황금 성물 지팡이를 치켜듦 + 후광/깃털 (반투명)
-      drawWeapon('healer', R * 0.42, R * 0.62, R * 1.8, -Math.PI / 2 + Math.sin(p * Math.PI) * 0.3, a, pal.main);
-      ctx.globalAlpha = a * 0.85; ctx.strokeStyle = pal.light; ctx.lineWidth = 6 * dep;
-      ctx.beginPath(); ctx.ellipse(0, -R * 0.95, R * 0.42, R * 0.15, 0, 0, 7); ctx.stroke();
-      ctx.strokeStyle = pal.core; ctx.lineWidth = 2.5 * dep;
-      ctx.beginPath(); ctx.ellipse(0, -R * 1.02, R * 0.40, R * 0.14, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-      [-1, 1].forEach(side => { for (let i = 0; i < 4; i++) {
-        const fx2 = side * (R * 0.35 + i * R * 0.20), fy2 = -R * 0.25 + i * R * 0.17, fl = R * (0.75 - i * 0.1);
-        const feather = [[fx2, fy2], [fx2 + side * fl, fy2 - R * 0.30], [fx2 + side * fl * 0.82, fy2 + R * 0.05], [fx2 + side * R * 0.12, fy2 + R * 0.16]];
-        poly(feather, pal.deep, a * 0.55, 0, R * 0.06); poly(feather, i % 2 ? pal.light : pal.core, a * 0.8); } });
-    } else {                              // 거너: 실제 쌍권총 이미지 + 탄피 배출 + 조준 십자선
-      drawWeapon('gunner', R * 0.05, -R * 0.28, R * 1.25, -0.06 - Math.sin(p * Math.PI) * 0.10, a, pal.main);
-      for (let i = 0; i < 5; i++) { const t2 = clamp(p * 1.3 - i * 0.1, 0, 1);
-        const ex2 = R * 0.3 - t2 * R * 0.85, ey2 = -R * 0.45 - Math.sin(t2 * Math.PI) * R * 0.55 + t2 * R * 0.8;
-        ctx.save(); ctx.translate(ex2, ey2); ctx.rotate(t2 * 9 + i);
-        ctx.globalAlpha = 1; ctx.fillStyle = '#8a6a2a'; ctx.fillRect(-7 * dep, -3.5 * dep, 14 * dep, 7 * dep);
-        ctx.fillStyle = '#ffd76a'; ctx.fillRect(-7 * dep, -3.5 * dep, 9 * dep, 3 * dep); ctx.restore(); }
-      ctx.globalAlpha = a; ctx.strokeStyle = pal.accent; ctx.lineWidth = 3 * dep;
-      const cx3 = R * 0.95, cy3 = -R * 0.2, cr = R * 0.34 * (1.25 - p * 0.4);
-      ctx.beginPath(); ctx.arc(cx3, cy3, cr, 0, 7); ctx.stroke();
-      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { ctx.beginPath();
-        ctx.moveTo(cx3 + dx * cr * 0.55, cy3 + dy * cr * 0.55);
-        ctx.lineTo(cx3 + dx * cr * 1.35, cy3 + dy * cr * 1.35); ctx.stroke(); });
-    }
+    const len = WEAPON_LEN[jobId] * depRaw;
+    if (jobId === 'swordsman')
+      drawWeapon(jobId, -18 * depRaw, 0, len, -0.4 - Math.sin(p * Math.PI) * 0.9, a);
+    else if (jobId === 'spearman')
+      drawWeapon(jobId, -52 * depRaw + p * 30 * depRaw, 0, len, 0, 0.92);
+    else if (jobId === 'mage' || jobId === 'healer')
+      drawWeapon(jobId, 24 * depRaw, 30 * depRaw, len, -Math.PI / 2 + Math.sin(p * Math.PI) * 0.3, a);
+    else
+      drawWeapon(jobId, -8 * depRaw, -14 * depRaw, len, -0.06 - Math.sin(p * Math.PI) * 0.10, a);
   } else if (ef.kind === 'hitfx') { // 판정 결과: 스킬마다 다른 명중 자국 (공통 파편 폭발 교체)
     const cy2 = bodyCenterY(ef.y), R = ef.r * dep * (0.6 + p * 0.55), a = 1 - p * 0.6;
     ctx.translate(x, cy2); ctx.scale(ef.dir || 1, 1);
@@ -3123,17 +2987,15 @@ function drawEffect(ef, cam) {
       ctx.fillStyle = pg; ctx.beginPath();
       pts.forEach(([px2, py2], i) => i ? ctx.lineTo(px2 + dx, py2 + dy) : ctx.moveTo(px2 + dx, py2 + dy)); ctx.closePath(); ctx.fill(); };
     const cutBlade = (rot, al, k = 1) => {   // 명중 자국도 실제 대검 이미지로 베인 모습
-      drawWeapon('swordsman', -R * 0.55 * k, 0, R * 2.0 * k, rot, al, pal.main); };
+      drawWeapon('swordsman', -R * 0.55 * k, 0, clamp(R * 2.0 * k, WEAPON_LEN.swordsman * 0.7 * depRaw, WEAPON_LEN.swordsman * 1.15 * depRaw), rot, al); };
     if (ef.fx === 'cut') cutBlade(-0.65 + p * 0.5, 0.85);                    // 검사 베기 (반투명 검기+실제 검)
     else if (ef.fx === 'xcut') { cutBlade(-0.72, 0.9, 1.15); cutBlade(0.72, 0.9, 1.15); } // 난무 마무리 X자
     else if (ef.fx === 'pierce') {                                          // 창 관통: 실제 은창이 뚫고 지나감 (불투명)
-      drawWeapon('spearman', -R * 0.85, 0, R * 2.3, 0, 1, pal.main);
-      [0.42, 0.28, 0.15].forEach((k, i) => { ctx.globalAlpha = 1 - i * 0.15; ctx.strokeStyle = i ? pal.main : pal.core;
-        ctx.lineWidth = 4 * dep; ctx.beginPath(); ctx.ellipse(R * 0.18, 0, R * k * 0.62, R * k, 0, 0, 7); ctx.stroke(); });
+      drawWeapon('spearman', -R * 0.85, 0, clamp(R * 2.3, WEAPON_LEN.spearman * 0.8 * depRaw, WEAPON_LEN.spearman * 1.15 * depRaw), 0, 1);
     } else if (ef.fx === 'spiral') {                                        // 회전 창격: 실제 은창이 나선으로 회전 (반반투명)
       for (let ghost = 2; ghost >= 0; ghost--) {
         const aa = p * 5.2 - ghost * 0.55;
-        drawWeapon('spearman', Math.cos(aa) * R * 0.2, Math.sin(aa) * R * 0.16, R * 1.9, aa, ghost ? 0.36 : 0.9, pal.main);
+        drawWeapon('spearman', Math.cos(aa) * R * 0.2, Math.sin(aa) * R * 0.16, clamp(R * 1.9, WEAPON_LEN.spearman * 0.8 * depRaw, WEAPON_LEN.spearman * 1.15 * depRaw), aa, ghost ? 0.36 : 0.9);
       }
     } else if (ef.fx === 'flame' || ef.fx === 'arcane') {                   // 화염: 불꽃 혀 / 비전: 룬 다이아 파열
       for (let i = -2; i <= 2; i++) { const bx = i * R * 0.34, hh = R * (1.25 - Math.abs(i) * 0.22) * (0.6 + p * 0.6);
@@ -3186,24 +3048,16 @@ function drawEffect(ef, cam) {
       if (ef.fx === 'craterHit') { ctx.globalAlpha = 1; ctx.strokeStyle = pal.core; ctx.lineWidth = 4 * dep;
         ctx.beginPath(); ctx.moveTo(-R * 0.7, R * 0.55); ctx.lineTo(-R * 0.2, R * 0.25); ctx.lineTo(R * 0.25, R * 0.5); ctx.lineTo(R * 0.75, R * 0.2); ctx.stroke(); }
     }
-  } else if (ef.kind === 'scar' || ef.kind === 'xscar') { // 바닥 검흔: 초승달 한 줄 / X자 두 줄+검 파편
-    const R = ef.r * dep, a = 1 - p * 0.7;
-    ctx.translate(x, ef.y + 6); ctx.scale(ef.dir || 1, 0.36);
-    const scarLine = rot => { ctx.save(); ctx.rotate(rot);
-      ctx.globalAlpha = a * 0.85; ctx.fillStyle = '#0a0618';
-      ctx.beginPath(); ctx.ellipse(R * 0.05, R * 0.06, R * 0.95, R * 0.16, 0, 0, 7); ctx.fill();
-      const gr = ctx.createLinearGradient(-R, 0, R, 0);
-      gr.addColorStop(0, pal.deep); gr.addColorStop(0.3, pal.alt); gr.addColorStop(0.5, pal.gold); gr.addColorStop(0.72, pal.core); gr.addColorStop(1, pal.deep);
-      ctx.globalAlpha = a; ctx.fillStyle = gr;
-      ctx.beginPath(); ctx.ellipse(0, 0, R * 0.95, R * 0.11, 0, 0, 7); ctx.fill();
-      ctx.restore(); };
-    if (ef.kind === 'scar') scarLine(-0.18);
-    else { scarLine(-0.62); scarLine(0.62);
-      ctx.scale(1, 1 / 0.36);
-      for (let i = 0; i < 6; i++) { const px2 = (seeded(i * 13) - 0.5) * R * 1.5, py2 = -p * R * 0.35 - seeded(i * 7) * R * 0.2;
-        ctx.save(); ctx.translate(px2, py2); ctx.rotate(seeded(i * 3) * 3 + p * 4);
-        ctx.restore();
-        drawWeapon('swordsman', px2, py2, R * 0.34, seeded(i * 3) * 3 + p * 4, 0.9, pal.main); } }
+  } else if (ef.kind === 'scar' || ef.kind === 'xscar') {
+    // 그라데이션 바닥 검흔 제거됨. 난무 마무리는 작은 대검 이미지 파편만 남김
+    if (ef.kind === 'xscar') {
+      const R = ef.r * dep;
+      ctx.translate(x, ef.y + 6); ctx.scale(ef.dir || 1, 1);
+      for (let i = 0; i < 6; i++) {
+        const px2 = (seeded(i * 13) - 0.5) * R * 1.5, py2 = -p * R * 0.35 - seeded(i * 7) * R * 0.2;
+        drawWeapon('swordsman', px2, py2, WEAPON_LEN.swordsman * 0.62 * depRaw, seeded(i * 3) * 3 + p * 4, 0.9);
+      }
+    }
   } else if (ef.kind === 'spearSpin') { // 회전 창격: 실제 은창 이미지가 몸 주위를 돈다 (도형 창 금지, 반반투명)
     const cy2 = bodyCenterY(ef.y), R = ef.r * dep;
     ctx.translate(x, cy2);
@@ -3212,22 +3066,14 @@ function drawEffect(ef, cam) {
       const hx = Math.cos(aa) * R * 0.82, hy = Math.sin(aa) * R * 0.40;
       const ang = Math.atan2(hy, hx);
       drawWeapon('spearman', hx - Math.cos(ang) * R * 0.55, hy - Math.sin(ang) * R * 0.55,
-        R * 1.55, ang, ghost ? 0.36 : 0.9, ghost ? null : pal.main);
+        clamp(R * 1.55, WEAPON_LEN.spearman * 0.95 * depRaw, WEAPON_LEN.spearman * 1.25 * depRaw), ang, ghost ? 0.34 : 0.92);
     }
-  } else if (ef.kind === 'dashTrail') { // 돌진 베기: 몸 잔상 리본 3줄 (초승달 파도 교체)
+  } else if (ef.kind === 'dashTrail') { // 돌진 베기: 대검 이미지 자체만 (그라데이션 리본 없음)
     const cy2 = bodyCenterY(ef.y), R = ef.r * dep;
     ctx.translate(x, cy2); ctx.scale(ef.dir || 1, 1);
-    for (let i = 0; i < 3; i++) { const yy = (i - 1) * R * 0.30, len = R * (1.15 - Math.abs(i - 1) * 0.28) * (0.5 + p * 0.7);
-      const gr = ctx.createLinearGradient(-len * 0.2, 0, len, 0);
-      gr.addColorStop(0, pal.deep); gr.addColorStop(0.35, pal.alt); gr.addColorStop(0.62, pal.main); gr.addColorStop(0.85, pal.light); gr.addColorStop(1, pal.gold);
-      ctx.globalAlpha = 0.62 - Math.abs(i - 1) * 0.14; ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.moveTo(-len * 0.25, yy - R * 0.10);
-      ctx.quadraticCurveTo(len * 0.55, yy - R * 0.20, len, yy);
-      ctx.quadraticCurveTo(len * 0.55, yy + R * 0.20, -len * 0.25, yy + R * 0.10);
-      ctx.quadraticCurveTo(len * 0.2, yy, -len * 0.25, yy - R * 0.10);
-      ctx.fill();
-      if (i === 1) drawWeapon('swordsman', len * 0.45, yy, R * 1.05, 0.12, 0.95, pal.main); } // 앞끝은 실제 대검 이미지
+    for (let ghost = 2; ghost >= 0; ghost--)
+      drawWeapon('swordsman', R * (0.1 + p * 0.55) - ghost * 30 * depRaw, 0,
+        WEAPON_LEN.swordsman * depRaw, 0.12 - ghost * 0.16, ghost ? 0.26 : 0.96);
   } else if (ef.kind === 'flameBurst') { // 화염구 착탄: 불꽃 혀가 솟고 퍼짐 (구체 폭발 교체, 불투명)
     const R = ef.r * dep * (0.55 + p * 0.65);
     groundGlow(x, ef.y + 8, R * 0.9, (1 - p) * 0.5);
@@ -3251,13 +3097,10 @@ function drawEffect(ef, cam) {
     ctx.beginPath(); ctx.ellipse(x, ef.y + 6, R * 0.85, R * 0.30, 0, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();
     if (ef.kind === 'spearStick') {       // 땅에 박혀 흔들리는 실제 은창 이미지 + 방사 균열
       const wob = Math.sin(p * 22) * (1 - p) * 0.16, dir = ef.dir || 1;
-      ctx.globalAlpha = 0.9; ctx.strokeStyle = pal.deep; ctx.lineWidth = 3.5 * dep;
-      for (let i = 0; i < 6; i++) { const aa = i / 6 * Math.PI * 2;
-        ctx.beginPath(); ctx.moveTo(x, ef.y + 6);
-        ctx.lineTo(x + Math.cos(aa) * R * 0.95, ef.y + 6 + Math.sin(aa) * R * 0.34); ctx.stroke(); }
-      const tipAng = Math.atan2(R * 1.05, dir * R * 0.62) + wob * dir;
-      drawWeapon('spearman', x - Math.cos(tipAng) * R * 1.05, ef.y + 6 - Math.sin(tipAng) * R * 1.05,
-        R * 2.1, tipAng, 0.92, pal.main);
+      const stickLen = WEAPON_LEN.spearman * 1.1 * depRaw;
+      const tipAng = Math.atan2(stickLen * 0.5, dir * stickLen * 0.3) + wob * dir;
+      drawWeapon('spearman', x - Math.cos(tipAng) * stickLen * 0.5, ef.y + 6 - Math.sin(tipAng) * stickLen * 0.5,
+        stickLen, tipAng, 0.92);
     } else if (ef.kind === 'crater') {    // 메테오: 용암 균열+바위 테두리
       ctx.globalAlpha = 1; ctx.strokeStyle = pal.core; ctx.lineWidth = 4.5 * dep; ctx.lineCap = 'round';
       for (let i = 0; i < 5; i++) { const aa = i / 5 * Math.PI * 2 + 0.5;
@@ -3281,14 +3124,16 @@ function drawEffect(ef, cam) {
         ctx.save(); ctx.translate(x + Math.cos(aa) * rr, ef.y - Math.abs(Math.sin(aa)) * R * 0.55 * p);
         ctx.rotate(aa + p * 6); ctx.fillRect(-7 * dep, -2.5 * dep, 14 * dep, 5 * dep); ctx.restore(); }
     }
-  } else if (ef.kind === 'weaponPose') { // 실제 무기 이미지를 손에서 휘두름/치켜듦/조준
+  } else if (ef.kind === 'weaponPose') { // 일반공격: 실제 무기 이미지를 쥔 크기와 동일하게 고정 (커지지 않음)
     ctx.translate(x, ef.y); ctx.scale(ef.dir || 1, 1);
     const swing = Math.sin(Math.min(1, p * 1.3) * Math.PI);
-    if (ef.fx === 'mage') drawWeapon('mage', 26 * dep, 34 * dep, 205 * dep, -Math.PI / 2 + swing * 0.55, 1, pal.main);
-    else if (ef.fx === 'healer') drawWeapon('healer', 26 * dep, 40 * dep, 195 * dep, -Math.PI / 2 + swing * 0.45, 1, pal.main);
-    else if (ef.fx === 'gunner') drawWeapon('gunner', -34 * dep, -6 * dep, 155 * dep, -0.05 - swing * 0.13, 1, pal.main);
-    else if (ef.fx === 'spearman') drawWeapon('spearman', -40 * dep, 0, 260 * dep, swing * 0.2, 1, pal.main);
-    else drawWeapon('swordsman', -30 * dep, 0, 230 * dep, -1.1 + swing * 1.9, 1, pal.main);
+    const jobId = ef.fx || 'swordsman';
+    const len = WEAPON_LEN[jobId] * depRaw;
+    if (jobId === 'mage') drawWeapon(jobId, 26 * depRaw, 34 * depRaw, len, -Math.PI / 2 + swing * 0.55, 1);
+    else if (jobId === 'healer') drawWeapon(jobId, 26 * depRaw, 40 * depRaw, len, -Math.PI / 2 + swing * 0.45, 1);
+    else if (jobId === 'gunner') drawWeapon(jobId, -10 * depRaw, -6 * depRaw, len, -0.05 - swing * 0.13, 1);
+    else if (jobId === 'spearman') drawWeapon(jobId, -52 * depRaw, 0, len, swing * 0.2, 1);
+    else drawWeapon(jobId, -24 * depRaw, 0, len, -1.1 + swing * 1.9, 1);
   } else if (ef.kind === 'telegraph') {
     // 공격범위/터지는 영역만 반투명 (스킬 본체는 불투명·화려하게) — 바닥이 비치는 경고 원
     ctx.globalCompositeOperation = 'source-over';
@@ -3546,7 +3391,7 @@ function onRemoteAction(msg) {
   if (a.type === 'start' && !G.party.host) { toast('파티장이 게임을 시작합니다!'); startGame(a.stageIdx); return; }
   if (a.type === 'attack' || a.type === 'skill') {
     const job = JOBS.find(j => j.id === (r && r.job)) || JOBS[0];
-    G.effects.push({ kind: 'slash', x: a.x + a.dir * 60, y: a.y - 46, dir: a.dir, t: 0, life: 0.2,
+    G.effects.push({ kind: 'slash', fx: job.id, x: a.x + a.dir * 60, y: a.y - 46, dir: a.dir, t: 0, life: 0.2,
       color: job.palette.R, r: a.type === 'skill' ? 110 : 70, big: a.type === 'skill' });
     if (r) { r.atkAnim = 0.25; r.dir = a.dir; r.anim = { kind: a.type === 'skill' ? 'skill' : 'atk', t: 0.45, dur: 0.45, step: 0, skillType: job.skills[a.skill || 0] ? job.skills[a.skill || 0].type : 'melee' }; }
   } else if (a.type === 'heal' && G.player && !G.player.dead) {
