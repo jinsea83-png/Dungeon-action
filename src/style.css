@@ -628,3 +628,10 @@ input:focus{border-color:#ffd76a}
 .shop-price{margin-top:4px;background:linear-gradient(180deg,#ffb84d,#e07a1f);color:#2c1c05;font-weight:900;
   border-radius:8px;padding:4px 14px;font-size:14px}
 .revive-btn{background:linear-gradient(180deg,#7ae0ff,#1f6fd9);border-color:#d9f4ff;color:#06283d}
+
+/* 직업 선택 제목/시작 버튼: 얇고 단정한 글씨 */
+#job-head .game-title{font-size:34px;font-weight:600;letter-spacing:1.5px;line-height:1.15;
+  background:linear-gradient(180deg,#fff6cf,#f3cf7a 58%,#d9a94f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 1px rgba(46,29,5,.75)) drop-shadow(0 3px 7px rgba(0,0,0,.45))}
+#job-detail .job-start{font-weight:600;letter-spacing:.4px;text-shadow:0 1px 0 rgba(255,242,184,.45)}
