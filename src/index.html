@@ -27,6 +27,7 @@
       </div>
       <div id="top-right">
         <button class="icon-btn inv-btn" id="btn-inv" title="인벤토리 (I) — 장비 착용">🎒<span>가방</span><i id="inv-badge" class="hidden">!</i></button>
+        <button class="icon-btn" id="btn-settings-hud" title="설정">⚙️</button>
         <button class="icon-btn" id="btn-sound" title="사운드">🔊</button>
         <button class="icon-btn" id="btn-full" title="전체화면">⛶</button>
         <button class="icon-btn" id="btn-exit" title="나가기">✕</button>
@@ -52,6 +53,7 @@
       <img id="title-bg" src="assets/splash.jpg" alt="">
       <div id="title-loading"><div id="title-loading-fill"></div></div>
       <div id="title-start">▶ 화면을 눌러 시작</div>
+      <button class="icon-btn settings-gear" id="btn-settings-title" title="설정">⚙️</button>
       <div id="title-foot">검사 · 창술사 · 마법사 · 힐러 · 거너 — 8던전 × 5스테이지, 총 40스테이지</div>
     </div>
 
@@ -75,7 +77,7 @@
           <span id="lobby-profile-txt"><b id="lobby-myname">용기사</b><small id="lobby-mylv">Lv.1</small>
           <span id="lobby-expbar"><i id="lobby-expfill"></i></span></span></div>
         <span class="lobby-tab on">📍 스테이지 선택</span>
-        <button class="lobby-action shop" id="btn-lobby-shop">🛒 상점</button><button class="lobby-action inv" id="btn-lobby-inv">🎒 가방 <small id="lobby-inv-count"></small></button>
+        <button class="lobby-action" id="btn-settings-lobby">⚙️ 설정</button><button class="lobby-action shop" id="btn-lobby-shop">🛒 상점</button><button class="lobby-action inv" id="btn-lobby-inv">🎒 가방 <small id="lobby-inv-count"></small></button>
         <span id="lobby-dungeon-name"></span>
         <span class="lobby-currency" id="lobby-gems">💎 0</span><span class="lobby-currency" id="lobby-gold">🪙 0</span>
         <span class="lobby-currency" id="lobby-progress">⭐ 0/40</span>
@@ -156,11 +158,36 @@
                 <button class="gold-btn big gacha10" id="btn-gacha-10">10회 뽑기<br><small>💎 270 · 영웅 이상 1개 보장</small></button>
               </div></div>
             <div id="gacha-result" class="hidden"></div>
+            <div id="gacha-reveal" class="hidden" role="dialog" aria-label="뽑기 결과">
+              <div id="gacha-reveal-rays"></div>
+              <div id="gacha-reveal-particles"></div>
+              <div id="gacha-reveal-title">✨ 소환 중…</div>
+              <div id="gacha-reveal-orb">🎰</div>
+              <div id="gacha-reveal-cards"></div>
+              <div id="gacha-reveal-summary"></div>
+              <button class="gold-btn big" id="btn-gacha-reveal-ok">결과 확인</button>
+            </div>
           </section>
           <section class="shop-sec"><h3>💎 보석 충전 <small class="test-pay">테스트 결제 (실결제 미연동)</small></h3>
             <div id="gem-packs" class="shop-grid"></div></section>
           <section class="shop-sec"><h3>🎁 패키지 · 편의</h3>
             <div id="shop-items" class="shop-grid"></div></section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Settings / Language ===== -->
+    <div id="screen-settings" class="screen overlay hidden">
+      <div class="panel narrow settings-panel">
+        <div class="panel-head"><h2>⚙️ 설정</h2><button class="icon-btn" id="btn-settings-close">✕</button></div>
+        <h3>언어</h3>
+        <p class="settings-note">기본값은 단말기 언어를 자동으로 따릅니다.</p>
+        <div id="lang-options">
+          <button class="lang-btn" data-lang="auto">자동 (단말기 언어)</button>
+          <button class="lang-btn" data-lang="ko">한국어</button>
+          <button class="lang-btn" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="ja">日本語</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
         </div>
       </div>
     </div>

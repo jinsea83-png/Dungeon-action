@@ -31,7 +31,7 @@ const BALANCE = {
     const a = [55, 28, 12, 4, 1], b = [24, 32, 26, 13, 5], t = s / 39;
     return a.map((v, i) => v + (b[i] - v) * t);
   },
-  rarityMult: [1, 1.35, 1.8, 2.4, 3.2],
+  rarityMult: [1, 1.45, 2.05, 2.9, 4.0],  // 등급마다 주스탯이 확실히 벌어짐
   itemWeaponAtk: (s, r) => Math.round((6 + s * 3.2) * BALANCE.rarityMult[r]),
   itemArmorHp: (s, r) => Math.round((30 + s * 13) * BALANCE.rarityMult[r]),
   itemArmorDef: (s, r) => Math.round((1 + s * 0.55) * BALANCE.rarityMult[r]),
@@ -193,6 +193,27 @@ const STAGES = buildStages();
 
 /* ---------- 아이템 ---------- */
 const RARITIES = ['일반', '고급', '희귀', '영웅', '전설'];
+/* 세트 아이템: 던전별 3부위(무기·방어구·장신구). 2개/3개 착용 시 특수효과 발동.
+   bonus: atkPct/hpPct/mpPct/speedPct=비율, atk/hp/def/crit=고정, critDmg=치명타 배율 추가,
+          lifesteal=피해 흡혈 비율, damageReduction=받는 피해 감소, slowChance=피격 시 둔화 확률 */
+const ITEM_SETS = [
+  { id:'forest', name:'숲의 파수꾼', color:'#7ae07a', bonus:{ 2:{hpPct:.08,crit:4}, 3:{atkPct:.10,speedPct:.05,lifesteal:.03} },
+    desc:{ 2:'최대 HP +8% · 치명타 +4%', 3:'공격력 +10% · 이동속도 +5% · 피해의 3% 흡혈' } },
+  { id:'cave', name:'수정 수호자', color:'#7ae0ff', bonus:{ 2:{def:6,mpPct:.12}, 3:{hpPct:.10,crit:6,damageReduction:.08} },
+    desc:{ 2:'방어력 +6 · 최대 MP +12%', 3:'최대 HP +10% · 치명타 +6% · 받는 피해 -8%' } },
+  { id:'volcano', name:'용암 군주', color:'#ff8a3c', bonus:{ 2:{atkPct:.08,crit:4}, 3:{atkPct:.12,critDmg:.25} },
+    desc:{ 2:'공격력 +8% · 치명타 +4%', 3:'공격력 +12% · 치명타 피해 +25%' } },
+  { id:'snow', name:'서리 기사', color:'#b8f2ff', bonus:{ 2:{def:8,hpPct:.06}, 3:{atkPct:.08,slowChance:.18,speedPct:.04} },
+    desc:{ 2:'방어력 +8 · 최대 HP +6%', 3:'공격력 +8% · 공격 시 18% 둔화 · 이동속도 +4%' } },
+  { id:'desert', name:'태양 사제', color:'#ffd76a', bonus:{ 2:{mpPct:.15,atkPct:.05}, 3:{crit:8,lifesteal:.04} },
+    desc:{ 2:'최대 MP +15% · 공격력 +5%', 3:'치명타 +8% · 피해의 4% 흡혈' } },
+  { id:'deepsea', name:'심해 여왕', color:'#4de0c9', bonus:{ 2:{hpPct:.10,def:5}, 3:{atkPct:.08,damageReduction:.08} },
+    desc:{ 2:'최대 HP +10% · 방어력 +5', 3:'공격력 +8% · 받는 피해 -8%' } },
+  { id:'sky', name:'폭풍 선장', color:'#8cb8ea', bonus:{ 2:{speedPct:.08,crit:5}, 3:{atkPct:.10,speedPct:.05,critDmg:.15} },
+    desc:{ 2:'이동속도 +8% · 치명타 +5%', 3:'공격력 +10% · 이동속도 +5% · 치명타 피해 +15%' } },
+  { id:'demon', name:'마왕', color:'#c77aff', bonus:{ 2:{atkPct:.10,hpPct:.08}, 3:{atkPct:.15,crit:10,critDmg:.30} },
+    desc:{ 2:'공격력 +10% · 최대 HP +8%', 3:'공격력 +15% · 치명타 +10% · 치명타 피해 +30%' } },
+];
 const ITEM_SLOTS = {
   weapon: { name:'무기', names:['검','창','지팡이','둔기','총','도끼','활','단검'] },
   armor:  { name:'방어구', names:['갑옷','로브','가죽옷','판금갑옷','망토','투구'] },
@@ -201,5 +222,5 @@ const ITEM_SLOTS = {
 };
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, RARITIES, ITEM_SLOTS };
+  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, RARITIES, ITEM_SETS, ITEM_SLOTS };
 }
