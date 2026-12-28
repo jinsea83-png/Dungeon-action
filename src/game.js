@@ -99,7 +99,7 @@ const HQ_SRC = {
   'hero-swordsman':'assets/hq/hero-swordsman.webp','hero-spearman':'assets/hq/hero-spearman.webp',
   'hero-mage':'assets/hq/hero-mage.webp','hero-healer':'assets/hq/hero-healer.webp','hero-gunner':'assets/hq/hero-gunner.webp',
   'mob-slime':'assets/hq/mob-slime.webp','mob-goblin':'assets/hq/mob-goblin.webp','mob-wolf':'assets/hq/mob-wolf.webp',
-  'mob-bat':'assets/hq/mob-bat.webp','mob-treant':'assets/hq/mob-treant.webp','mob-crystalgolem':'assets/hq/mob-crystalgolem.webp','mob-magmaimp':'assets/hq/mob-magmaimp.webp','mob-yeti':'assets/hq/mob-yeti.webp','mob-mummy':'assets/hq/mob-mummy.webp','mob-octopus':'assets/hq/mob-octopus.webp','mob-harpy':'assets/hq/mob-harpy.webp','mob-demonimp':'assets/hq/mob-demonimp.webp','mob-skeleton':'assets/hq/mob-skeleton.webp','mob-cultist':'assets/hq/mob-cultist.webp','mob-brute':'assets/hq/mob-brute.webp',
+  'mob-bat':'assets/hq/mob-bat.webp','mob-treant':'assets/hq/mob-treant.webp','mob-crystalgolem':'assets/hq/mob-crystalgolem.webp','mob-magmaimp':'assets/hq/mob-magmaimp.webp','mob-yeti':'assets/hq/mob-yeti.webp','mob-mummy':'assets/hq/mob-mummy.webp','mob-octopus':'assets/hq/mob-octopus.webp','mob-harpy':'assets/hq/mob-harpy.webp','mob-demonimp':'assets/hq/mob-demonimp.webp','mob-skeleton':'assets/hq/mob-skeleton.webp','mob-cultist':'assets/hq/mob-cultist.webp','mob-wraith':'assets/hq/mob-cultist.webp','mob-brute':'assets/hq/mob-brute.webp',
   'bg-forest':'assets/hq/bg-forest.jpg','bg-cave':'assets/hq/bg-cave.jpg','bg-volcano':'assets/hq/bg-volcano.jpg','bg-snow':'assets/hq/bg-snow.jpg',
   'bg-desert':'assets/hq/bg-desert.jpg','bg-deepsea':'assets/hq/bg-deepsea.jpg','bg-sky':'assets/hq/bg-sky.jpg','bg-demon':'assets/hq/bg-demon.jpg',
   'icon-slash':'assets/hq/icon-slash.png','icon-dash':'assets/hq/icon-dash.png','icon-fire':'assets/hq/icon-fire.png',
@@ -417,7 +417,7 @@ function itemThumb(it) {
       g.strokeStyle='rgba(138,90,18,.75)'; g.lineWidth=1.2; g.beginPath(); g.arc(28,28,12.5,0,7); g.stroke();
       g.fillStyle='#8a5a12'; g.font='900 15px sans-serif'; g.textAlign='center'; g.fillText('G',28,33.5); break; }
     case '버프-atk': case '버프-def': case '버프-speed': {
-      const bc = { '버프-atk':'#ff5c3c', '버프-def':'#38b6ff', '버프-speed':'#3fd95e' }[kind];
+      const bc = { '버프-atk':'#ff3b30', '버프-def':'#2f7bff', '버프-speed':'#ffd21f' }[kind];
       const bg3=g.createRadialGradient(21,19,2,28,28,19);
       bg3.addColorStop(0,'#ffffff'); bg3.addColorStop(.35,shade(bc,45)); bg3.addColorStop(.75,bc); bg3.addColorStop(1,shade(bc,-55));
       g.fillStyle=bg3; g.beginPath(); g.arc(28,28,16,0,7); g.fill();
@@ -1962,9 +1962,9 @@ function updateWaveHud() {
 /* ================= 전투 ================= */
 function dropBuffPct(p, kind) { const b = p && p.dropBuffs && p.dropBuffs[kind]; return b && b.t > 0 ? b.pct / 100 : 0; }
 function playerAtk() { const st = calcStats(G.job, G.player.ch); return st.atk * (1 + G.player.buffAtk + dropBuffPct(G.player, 'atk')); }
-const BUFF_DROP = { atk: { icon:'⚔', name:'공격력 버프', label:'공격력', color:'#ff5c3c' },
-                    def: { icon:'🛡', name:'방어력 버프', label:'방어력', color:'#38b6ff' },
-                    speed:{ icon:'💨', name:'이동속도 버프', label:'이동속도', color:'#3fd95e' } };
+const BUFF_DROP = { atk: { icon:'⚔', name:'공격력 버프', label:'공격력', color:'#ff3b30' },   // 붉은색
+                    def: { icon:'🛡', name:'방어력 버프', label:'방어력', color:'#2f7bff' },   // 파란색
+                    speed:{ icon:'💨', name:'이동속도 버프', label:'이동속도', color:'#ffd21f' } }; // 노란색
 function makeBuffDrop() {
   const kind = pick(Object.keys(BUFF_DROP)), pct = randi(20, 30);   // 10초간 20~30% 상승
   return { uid: ++itemSeq, slot: 'buff', buffType: kind, pct, rarity: 2, tier: G.stage ? G.stage.index : 0,
@@ -1973,6 +1973,7 @@ function makeBuffDrop() {
 function applyBuffDrop(item) {
   const p = G.player; if (!p) return;
   p.dropBuffs = p.dropBuffs || {};
+  // 종류별 독립 키(atk/def/speed): 다른 종류는 서로 지우지 않고 동시/중복 적용, 같은 종류만 %·시간 갱신
   const prev = p.dropBuffs[item.buffType];
   p.dropBuffs[item.buffType] = { pct: Math.max(prev && prev.t > 0 ? prev.pct : 0, item.pct), t: 10 };
   const bd = BUFF_DROP[item.buffType];
@@ -2993,6 +2994,14 @@ function render() {
     });
     // 드롭
     G.drops.forEach(dr => {
+      if (dr.item.slot === 'buff') {   // 버프: 원/썸네일 없이 종류 색 반투명 이펙트만 (공격 붉은/방어 파란/이속 노란)
+        const bd = BUFF_DROP[dr.item.buffType], bob2 = Math.sin(G.time * 5 + dr.x) * 3;
+        drawBuffWisps(dr.x - cam, dr.y + 4, 64, bd.color, dr.item.buffType, dr.x);
+        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = bd.color;
+        const bl = `${bd.icon} ${bd.label} +${dr.item.pct}%`;
+        ctx.strokeText(bl, dr.x - cam, dr.y - 58 + bob2); ctx.fillText(bl, dr.x - cam, dr.y - 58 + bob2);
+        return; }
       const bob = Math.sin(G.time * 5 + dr.x) * 4;
       const cols = ['#cfcfcf', '#7ae07a', '#5cb8ff', '#c77aff', '#ffb84d'];
       const dx = dr.x - cam, pulse = 0.5 + 0.5 * Math.sin(G.time * 6 + dr.x);
@@ -3012,11 +3021,7 @@ function render() {
       ctx.strokeStyle = cols[dr.item.rarity] + 'aa'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(dx, dr.y + 4, 15 + pulse * 5, (15 + pulse * 5) * 0.36, 0, 0, 7); ctx.stroke();
       ctx.drawImage(itemThumb(dr.item), dx - 17, dr.y - 36 + bob, 34, 34);   // shadowBlur 제거(빛기둥/링 글로우 유지)
-      if (dr.item.slot === 'buff') { ctx.fillStyle = BUFF_DROP[dr.item.buffType].color; ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-        const bl = `${BUFF_DROP[dr.item.buffType].icon} ${BUFF_DROP[dr.item.buffType].label} +${dr.item.pct}%`;
-        ctx.strokeText(bl, dr.x - cam, dr.y - 40 + bob); ctx.fillText(bl, dr.x - cam, dr.y - 40 + bob); }
-      else if (dr.item.rarity >= 2) { ctx.fillStyle = cols[dr.item.rarity]; ctx.font = 'bold 11px sans-serif';
+      if (dr.item.rarity >= 2) { ctx.fillStyle = cols[dr.item.rarity]; ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center'; ctx.fillText(trText(RARITIES[dr.item.rarity]), dr.x - cam, dr.y - 36 + bob); }
     });
     // 엔티티 (y 정렬)
@@ -4028,6 +4033,7 @@ RIGS['mob-treant'] = RIGS['mob-brute']; RIGS['mob-crystalgolem'] = RIGS['mob-bru
 RIGS['mob-magmaimp'] = RIGS['mob-goblin']; RIGS['mob-yeti'] = RIGS['mob-brute'];
 RIGS['mob-mummy'] = RIGS['mob-skeleton']; RIGS['mob-octopus'] = RIGS['mob-slime'];
 RIGS['mob-harpy'] = RIGS['mob-bat']; RIGS['mob-demonimp'] = RIGS['mob-bat'];
+RIGS['mob-wraith'] = RIGS['mob-cultist'];   // 마력 망령: 술사 스프라이트/리그로 명확한 적으로 렌더링 (원 표시만 나오던 버그 수정)
 const rigCache = {};
 function polyPath(g, poly, W, H, shrink) {
   let cx = 0, cy = 0; poly.forEach(p => { cx += p[0]; cy += p[1]; });
@@ -4360,7 +4366,7 @@ function enemyPose(e) {
     if (e.atkAnim > 0) { const s = 1 - e.atkAnim / 0.3; p.lunge = Math.sin(s * Math.PI) * 42; p.lean += 0.45 * Math.sin(s * Math.PI); }
     return p;
   }
-  const robe = e.type === 'cultist';
+  const robe = e.type === 'cultist' || e.type === 'wraith';
   walkPose(p, e, robe);
   if (e.type === 'wolf') {            // 네발 트로트 + 꼬리
     const ph = (e.walkT || 0) * 1.7, blend = e.moveBlend || 0;
@@ -4376,7 +4382,7 @@ function enemyPose(e) {
     return p;
   }
   /* 인간형 적: 무기를 가슴 높이로 들어 든 기본 자세 */
-  p.armF = (e.type === 'cultist' ? -0.20 : 0.62) + p.armF * 0.3; p.armFy = 4;   // 무기 든 자세 (칼/단검/둔기 끝 전방, 지팡이는 세움)
+  p.armF = (e.type === 'cultist' || e.type === 'wraith' ? -0.20 : 0.62) + p.armF * 0.3; p.armFy = 4;   // 무기 든 자세 (칼/단검/둔기 끝 전방, 지팡이는 세움)
   if (e.hurtT > 0) { const k = e.hurtT / 0.22; p.lean -= 0.26 * k; p.head -= 0.22 * k; p.armF += 0.6 * k; }
   if (e.chargeTele > 0) { p.lean -= 0.22; p.legF = -0.6; p.legB = 0.55; p.bob += Math.sin(G.time * 40) * 1.5; }
   if (e.chargeT > 0) { p.lean += 0.5; p.armF = 0.35; p.legF = -0.85; p.legB = 0.7; }
@@ -4681,33 +4687,77 @@ function drawWeaponShape(weapon, color) {
   const jobId = { sword: 'swordsman', spear: 'spearman', staff: 'mage', mace: 'healer', gun: 'gunner' }[weapon];
   if (jobId) drawWeapon(jobId, 0, 0, weapon === 'gun' ? 72 : 96, weapon === 'staff' || weapon === 'mace' ? -Math.PI / 2 : 0, 1, color);
 }
+
+/* 버프 반투명 이펙트 (원/링 금지): 공격=붉은 불꽃결, 방어=파란 방패막, 이속=노란 속도결.
+   종류마다 형태·색이 달라 여러 버프가 겹쳐도 각각 구분된다. (x,groundY)=발밑, h=높이 */
+function drawBuffWisps(x, groundY, h, color, kind, seed = 0) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const t = G.time;
+  if (kind === 'def') {   // 파란 반투명 방패막
+    const w = h * 0.46, top = groundY - h, sway = Math.sin(t * 3 + seed) * 2;
+    ctx.globalAlpha = 0.20; ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x - w, top + h * 0.10 + sway);
+    ctx.quadraticCurveTo(x, top - h * 0.06 + sway, x + w, top + h * 0.10 + sway);
+    ctx.quadraticCurveTo(x + w * 0.92, groundY - h * 0.34, x, groundY + 2);
+    ctx.quadraticCurveTo(x - w * 0.92, groundY - h * 0.34, x - w, top + h * 0.10 + sway);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = shade(color, 70); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x, top + h * 0.04 + sway); ctx.lineTo(x, groundY - h * 0.10); ctx.stroke();
+  } else if (kind === 'speed') {   // 노란 반투명 속도결 (비스듬한 리본)
+    for (let i = 0; i < 6; i++) {
+      const ph = (t * 1.6 + i / 6 + (seed % 1)) % 1;
+      const yy = groundY - ph * h, xx = x + Math.sin(i * 2.4 + seed) * h * 0.20 - ph * h * 0.12;
+      const len = h * (0.34 + 0.22 * Math.sin(i * 1.7 + seed) ** 2);
+      ctx.globalAlpha = 0.42 * (1 - ph * 0.55); ctx.strokeStyle = i % 2 ? shade(color, 45) : color;
+      ctx.lineWidth = 3.2 - ph * 1.4;
+      ctx.beginPath(); ctx.moveTo(xx - len * 0.5, yy + len * 0.28);
+      ctx.quadraticCurveTo(xx, yy, xx + len * 0.5, yy - len * 0.28); ctx.stroke();
+    }
+  } else {   // 공격(붉은) 등: 솟아오르는 반투명 불꽃결
+    for (let i = -2; i <= 2; i++) {
+      const ph = 0.5 + 0.5 * Math.sin(t * 5.2 + i * 1.35 + seed);
+      const bx = x + i * h * 0.16, bw = h * (0.13 - Math.abs(i) * 0.018);
+      const fh = h * (0.62 + 0.38 * ph) * (1 - Math.abs(i) * 0.13);
+      const sway = Math.sin(t * 4.4 + i * 2.1 + seed) * h * 0.07;
+      ctx.globalAlpha = 0.30 + 0.16 * ph; ctx.fillStyle = i % 2 ? shade(color, 38) : color;
+      ctx.beginPath();
+      ctx.moveTo(bx - bw, groundY);
+      ctx.quadraticCurveTo(bx - bw * 0.7, groundY - fh * 0.55, bx + sway, groundY - fh);
+      ctx.quadraticCurveTo(bx + bw * 0.7, groundY - fh * 0.55, bx + bw, groundY);
+      ctx.quadraticCurveTo(bx, groundY - fh * 0.10, bx - bw, groundY);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function drawPlayer(cam) {
   const p = G.player;
+  const activeBuffs = p.dropBuffs ? ['atk', 'def', 'speed'].filter(k => p.dropBuffs[k] && p.dropBuffs[k].t > 0) : [];
+  // 버프 오라: 원/링 없이 종류 색 반투명 이펙트. 다른 종류는 좌/중/우로 겹쳐 동시 표시
+  const buffOffset = { atk: -24, def: 0, speed: 24 };
+  activeBuffs.forEach(k => drawBuffWisps(p.x - cam + buffOffset[k] * depthAt(p.y), p.y + 2,
+    118 * depthAt(p.y), BUFF_DROP[k].color, k, k.length * 1.7));
+  if (p.buffT > 0) drawBuffWisps(p.x - cam, p.y + 2, 124 * depthAt(p.y), '#ffd76a', 'atk', 3.1);   // 힐러 축복도 반투명 오라로
   (p.ghosts || []).forEach(g => { ctx.globalAlpha = 0.30 * (1 - g.t / 0.28);
     drawPuppet('hero-' + G.job.id, g.x - cam, g.y, ANCHOR.heroH*depthAt(g.y), g.dir, heroPose(G.job.id, p), { colors: charColors(G.job.id) }); });
   ctx.globalAlpha = 1;
   if (p.hurtT > 0 && Math.floor(G.time * 18) % 2 === 0) ctx.globalAlpha = 0.45;
   drawHero(p.x - cam, p.y, G.job.id, p.dir, p.walkT, p.atkAnim, null, undefined, p);
   ctx.globalAlpha = 1;
-  const activeBuffs = p.dropBuffs ? Object.keys(p.dropBuffs).filter(k => p.dropBuffs[k].t > 0) : [];
-  if (activeBuffs.length) {   // 버프 남은 시간 표시 (머리 위)
-    const label = activeBuffs.map(k => `${BUFF_DROP[k].icon}+${p.dropBuffs[k].pct}% ${Math.ceil(p.dropBuffs[k].t)}초`).join('  ');
-    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-    const tw = ctx.measureText(label).width + 18, tx = p.x - cam, ty = headY(p.y) - 30;
+  if (activeBuffs.length) {   // 버프 남은 시간 표시 (머리 위, 종류별 색 글자)
+    ctx.font = 'bold 13px sans-serif';
+    const segs = activeBuffs.map(k => ({ k, txt: `${BUFF_DROP[k].icon}+${p.dropBuffs[k].pct}% ${Math.ceil(p.dropBuffs[k].t)}초` }));
+    const gap = 14, tw = segs.reduce((a, sg) => a + ctx.measureText(sg.txt).width, 0) + gap * (segs.length - 1) + 18;
+    const tx = p.x - cam, ty = headY(p.y) - 30;
     ctx.fillStyle = 'rgba(8,6,24,.72)'; ctx.beginPath(); ctx.rect(tx - tw / 2, ty - 15, tw, 21); ctx.fill();
-    ctx.strokeStyle = BUFF_DROP[activeBuffs[0]].color; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillText(label, tx, ty); }
-  if (p.buffT > 0 || activeBuffs.length) { const bx = p.x - cam, by2 = bodyCenterY(p.y), bd = depthAt(p.y);
-    ctx.globalAlpha = 1; ctx.strokeStyle = '#c98a2b'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.ellipse(bx, by2 + 3, 39, 55 * bd, 0, 0, 7); ctx.stroke();
-    ctx.strokeStyle = '#ffe98a'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(bx, by2, 38, 54 * bd, 0, 0, 7); ctx.stroke();
-    ctx.strokeStyle = '#fff2b8'; ctx.lineWidth = 2; ctx.setLineDash([9, 13]); ctx.lineDashOffset = -G.time * 55;
-    ctx.beginPath(); ctx.ellipse(bx, by2, 44, 60 * bd, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    for (let i = 0; i < 6; i++) { const a = G.time * 2.6 + i * Math.PI / 3;
-      ctx.fillStyle = i % 2 ? '#ffd76a' : '#fff2b8';
-      ctx.beginPath(); ctx.arc(bx + Math.cos(a) * 42, by2 + Math.sin(a) * 58 * bd, 2.8, 0, 7); ctx.fill(); }
-    ctx.globalAlpha = 1; }
+    ctx.textAlign = 'left';
+    let cx = tx - tw / 2 + 9;
+    segs.forEach(sg => { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)';
+      ctx.strokeText(sg.txt, cx, ty); ctx.fillStyle = BUFF_DROP[sg.k].color; ctx.fillText(sg.txt, cx, ty);
+      cx += ctx.measureText(sg.txt).width + gap; });
+    ctx.textAlign = 'center'; }
 }
 function drawEnemy(e, cam) {
   const x = e.x - cam; if (x < -140 || x > 1100) return;
@@ -4722,13 +4772,8 @@ function drawEnemy(e, cam) {
   ctx.save();
   if (e.hp <= 0) ctx.globalAlpha = clamp(1 - (e.deathT || 0) / 0.7, 0, 1);
   // 적마다 shadowBlur를 걸면 폰에서 프레임이 떨어져 제거 (바닥 그림자 drawShadow로 충분)
-  if (e.physImmune && e.hp > 0) ctx.globalAlpha = 0.86;   // 반투명한 망령 질감
+  // 마력 망령: 원/링 표시 없이 적 본체를 불투명하게 명확히 그린다 (보라 톤 + 이름/HP바로 구분)
   drawPuppet('mob-'+(e.type==='boss'?'brute':e.type), x + wind, e.y + flyBob, h, e.face !== undefined ? e.face : e.dir, enemyPose(e), { color: e.color });
-  if (e.physImmune && e.hp > 0) {   // 보라 오라 링으로 물리 면역임을 한눈에
-    ctx.globalAlpha = 0.65 + 0.3 * Math.sin(G.time * 5); ctx.strokeStyle = '#b78cff'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.ellipse(x, e.y + 2, w * 0.52, 13, 0, 0, 7); ctx.stroke();
-    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#e6d4ff'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.ellipse(x, e.y - h / 2 + flyBob, w * 0.46, h * 0.52, 0, 0, 7); ctx.stroke(); }
   ctx.restore();
   if (e.flash > 0 && e.hp > 0) { ctx.globalAlpha = e.flash / 0.12 * 0.38; ctx.fillStyle = fxPal(e.color).core;
     ctx.beginPath(); ctx.ellipse(x, e.y-h/2+flyBob, w/2, h/2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
