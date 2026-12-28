@@ -551,7 +551,8 @@ const AudioSys = {
 /* ================= 상태 / 저장 ================= */
 const SAVE_KEY = 'dungeon-action-save-v1';
 let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto',
-  materials: { ore: 0, crystal: 0, core: 0 }, special: { date: '', used: {} } };
+  materials: { ore: 0, crystal: 0, core: 0 }, special: { date: '', used: {} },
+  stamina: { cur: STAMINA_MAX, adDate: '' } };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* ================= 언어 설정 (한국어/영어/일본어/중국어, 기본=단말기 언어 자동) ================= */
@@ -765,6 +766,68 @@ const I18N_DICT = {
 '인벤토리 (I) — 장비 착용':['Inventory (I) — Equip gear','インベントリ (I) — 装備','背包 (I) — 装备'],
 '캐릭터 이름 (비우면':['Character name (blank = ','キャラクター名（空欄=','角色名（留空='],
 '대시 (쿨':['Dash (CD ','ダッシュ（クール','冲刺（冷却'],
+'스태미나':['Stamina','スタミナ','体力'],'스태미나 — 눌러서 초기화':['Stamina — tap to refill','スタミナ — タップで回復','体力 — 点击恢复'],
+'던전 입장마다':['Each dungeon entry costs ','ダンジョン入場ごとに','每次进入地牢消耗'],'소비':['','消費',''],
+'일반 스테이지·특수 던전 공통':['normal & special dungeons','通常・特殊共通','普通与特殊地牢通用'],
+'광고 보고 전체 초기화':['Watch ad — full refill','広告を見て全回復','看广告全恢复'],
+'오늘 1회 남음':['1 left today','今日あと1回','今日剩余1次'],
+'오늘 광고 초기화 사용 완료':['Ad refill used today','今日の広告回復は使用済み','今日广告恢复已用'],
+'테스트 광고':['Test Ad','テスト広告','测试广告'],'실광고 미연동':['no real ad SDK','実広告未連携','未接入真实广告'],
+'광고가 끝나면 스태미나가 가득 찹니다.':['Stamina refills fully when the ad ends.','広告終了でスタミナ全回復。','广告结束后体力全满。'],
+'스태미나 전체 초기화':['Full Stamina Refill','スタミナ全回復','体力全恢复'],
+'광고 취소 (보상 없음)':['Cancel ad (no reward)','広告キャンセル（報酬なし）','取消广告（无奖励）'],
+'으로 전체 초기화':[' full refill','で全回復','全恢复'],
+'보석 충전하러 가기':['Buy Gems','ジェム購入へ','去充值宝石'],
+'이미 가득 찼어요':['Already full','すでに満タン','已经满了'],
+'입장에':['Entry needs ','入場に','进入需要'],'필요해요':['','必要',''],
+'부족해요':[' short','不足','不足'],
+'오늘은 광고 초기화를 먼저 사용하세요':['Use the ad refill first today','今日はまず広告回復を使ってください','今天请先使用广告恢复'],
+'내일 자정에 광고 초기화 1회가 다시 열려요':['Ad refill returns at midnight','明日0時に広告回復が戻ります','明天零点广告恢复刷新'],
+'보석 잔액':['Gem balance','ジェム残高','宝石余额'],
+'초기화 완료! 다시 입장해 주세요':['Refilled! Please enter again','回復完了！もう一度入場してください','恢复完成！请重新进入'],
+'광고를 취소했어요. 오늘 광고 초기화 기회는 그대로예요.':['Ad cancelled. Your ad refill is still available.','広告をキャンセル。今日の広告回復は残っています。','已取消广告。今日广告恢复仍可用。'],
+'스태미나 초기화':['Stamina refill','スタミナ回復','体力恢复'],
+'입장 스태미나':['Entry stamina','入場スタミナ','进入体力'],
+'고목 아치문':['Old Tree Arch','古木のアーチ門','古树拱门'],
+'덩굴 고목 군락':['Vine Old Trees','蔓の古木群','藤蔓古树群'],
+'가시덩굴 함정':['Thorn Vine Trap','茨の罠','荆棘陷阱'],
+'고목 제단':['Old Tree Altar','古木の祭壇','古树祭坛'],
+'고블린 왕좌':['Goblin Throne','ゴブリンの玉座','哥布林王座'],
+'광산 입구 아치':['Mine Entrance Arch','鉱山入口アーチ','矿洞入口拱门'],
+'수정 기둥 군락':['Crystal Pillars','水晶柱群','水晶柱群'],
+'낙석 함정 장치':['Falling Rock Trap','落石罠装置','落石陷阱'],
+'거대 수정 제단':['Giant Crystal Altar','巨大水晶祭壇','巨型水晶祭坛'],
+'수정 골렘 왕좌':['Crystal Golem Throne','水晶ゴーレム玉座','水晶魔像王座'],
+'용암 다리 입구':['Lava Bridge Gate','溶岩橋入口','熔岩桥入口'],
+'현무암 기둥 숲':['Basalt Pillar Forest','玄武岩柱の森','玄武岩柱林'],
+'분출 함정 장치':['Eruption Trap','噴出罠装置','喷发陷阱'],
+'흑요석 제단':['Obsidian Altar','黒曜石祭壇','黑曜石祭坛'],
+'화산 군주 왕좌':['Volcano Lord Throne','火山君主玉座','火山君主王座'],
+'요새 성문':['Fortress Gate','要塞の城門','要塞城门'],
+'얼음 기둥·망루':['Ice Pillars & Watchtower','氷柱・物見櫓','冰柱·瞭望塔'],
+'얼음 가시 함정':['Ice Spike Trap','氷棘の罠','冰刺陷阱'],
+'서리 기사 제단':['Frost Knight Altar','霜騎士祭壇','寒霜骑士祭坛'],
+'서리 왕좌':['Frost Throne','霜の玉座','寒霜王座'],
+'유적 오벨리스크 문':['Obelisk Gate','オベリスク門','方尖碑门'],
+'피라미드·기둥 군락':['Pyramid & Pillars','ピラミッド・柱群','金字塔·柱群'],
+'모래 가시 함정':['Sand Spike Trap','砂棘の罠','沙刺陷阱'],
+'태양 제단':['Sun Altar','太陽祭壇','太阳祭坛'],
+'파라오 왕좌':['Pharaoh Throne','ファラオ玉座','法老王座'],
+'산호 신전 아치':['Coral Temple Arch','珊瑚神殿アーチ','珊瑚神殿拱门'],
+'산호 기둥 군락':['Coral Pillars','珊瑚柱群','珊瑚柱群'],
+'조개·닻 함정':['Shell & Anchor Trap','貝・錨の罠','贝壳·锚陷阱'],
+'심해 진주 제단':['Deep Pearl Altar','深海真珠祭壇','深海珍珠祭坛'],
+'심해 여왕 왕좌':['Deep Queen Throne','深海女王玉座','深海女王王座'],
+'구름 다리 입구':['Cloud Bridge Gate','雲橋入口','云桥入口'],
+'떠섬·돛대 군락':['Sky Isles & Masts','浮島・マスト群','浮岛·桅杆群'],
+'번개 쇠사슬 함정':['Lightning Chain Trap','雷鎖の罠','闪电锁链陷阱'],
+'폭풍 제단':['Storm Altar','嵐祭壇','风暴祭坛'],
+'해적 선장 왕좌':['Pirate Captain Throne','海賊船長玉座','海盗船长王座'],
+'마왕성 성문':['Demon Castle Gate','魔王城の城門','魔王城城门'],
+'성탑·스테인드글라스':['Towers & Stained Glass','城塔・ステンドグラス','城塔·彩窗'],
+'철창 함정 장치':['Iron Cage Trap','鉄格子罠装置','铁笼陷阱'],
+'악마 제단':['Demon Altar','悪魔祭壇','恶魔祭坛'],
+'마왕 왕좌':['Demon King Throne','魔王玉座','魔王王座'],
 };
 const LANGS = ['ko','en','ja','zh'];
 function deviceLang() {
@@ -862,7 +925,119 @@ if (!save.materials || typeof save.materials !== 'object') save.materials = { or
 MATERIALS.forEach(m => { if (typeof save.materials[m.id] !== 'number') save.materials[m.id] = 0; });
 if (!save.special || typeof save.special !== 'object') save.special = { date: '', used: {} };
 if (!save.special.used || typeof save.special.used !== 'object') save.special.used = {};
+/* 스태미나 마이그레이션: 기존 세이브는 가득 찬 상태로 시작 */
+if (!save.stamina || typeof save.stamina !== 'object') save.stamina = { cur: STAMINA_MAX, adDate: '' };
+if (typeof save.stamina.cur !== 'number' || !isFinite(save.stamina.cur)) save.stamina.cur = STAMINA_MAX;
+save.stamina.cur = clamp(Math.round(save.stamina.cur), 0, STAMINA_MAX);
+if (typeof save.stamina.adDate !== 'string') save.stamina.adDate = '';
 persist();
+/* ================= 스태미나 (입장 소비 · 광고 하루 1회 초기화 → 이후 보석) =================
+   초기화 순서 고정: 그날 첫 초기화는 광고(하루 1회), 광고를 쓴 뒤부터는 보석.
+   광고를 취소하면 기회는 차감되지 않는다. 자연 회복 없음. */
+function staminaToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function staminaCur() { return clamp(Math.round(save.stamina.cur), 0, STAMINA_MAX); }
+function staminaAdAvailable() { return save.stamina.adDate !== staminaToday(); }
+let staminaNeed = 0, adTimer = null;
+function updateStaminaUI() {
+  const cur = staminaCur(), pct = cur / STAMINA_MAX * 100;
+  [['lobby-stamina', 'lobby-stamina-num', 'lobby-stamina-fill'],
+   ['shop-stamina', 'shop-stamina-num', null]].forEach(([pill, num, fill]) => {
+    const el = $(pill); if (!el) return;
+    el.classList.toggle('low', cur < STAMINA_COST);
+    const n = $(num); if (n) n.textContent = `${cur}/${STAMINA_MAX}`;
+    const f = fill && $(fill); if (f) f.style.width = pct + '%';
+  });
+  const solo = $('btn-start-solo'), party = $('btn-start-party');
+  if (solo) solo.innerHTML = `⚔ 게임 시작<br><small style="font-size:14px">⚡ ${STAMINA_COST}</small>`;
+  if (party) party.textContent = `▶ 파티로 시작 · ⚡ ${STAMINA_COST}`;
+}
+function renderStamina() {
+  const cur = staminaCur(), full = cur >= STAMINA_MAX, adOk = staminaAdAvailable();
+  $('stamina-fill').style.width = (cur / STAMINA_MAX * 100) + '%';
+  $('stamina-bar').classList.toggle('full', full);
+  $('stamina-num').textContent = `⚡ ${cur}/${STAMINA_MAX}`;
+  $('stamina-desc').innerHTML =
+    `던전 입장마다 <b style="color:#8fe38f">⚡ ${STAMINA_COST}</b> 소비 (일반 스테이지·특수 던전 공통)<br>` +
+    `초기화하면 <b>⚡ ${STAMINA_MAX}</b>까지 가득 차요.`;
+  $('stamina-msg').textContent = full ? '이미 가득 찼어요'
+    : staminaNeed > cur ? `입장에 ⚡ ${staminaNeed} 필요해요. 현재 ⚡ ${cur}라 ⚡ ${staminaNeed - cur} 부족해요.` : '';
+  const adBtn = $('btn-stamina-ad');
+  adBtn.textContent = adOk ? `📺 광고 보고 전체 초기화 (오늘 1회 남음)` : '📺 오늘 광고 초기화 사용 완료';
+  adBtn.disabled = full || !adOk;
+  $('stamina-ad-note').textContent = adOk
+    ? `테스트 광고 ${STAMINA_AD_SECONDS}초 · 실광고 미연동 · 하루 1회만 가능해요.`
+    : '내일 자정에 광고 초기화 1회가 다시 열려요.';
+  const paidBtn = $('btn-stamina-paid');
+  paidBtn.textContent = `💎 ${STAMINA_REFILL_GEMS}으로 전체 초기화`;
+  paidBtn.disabled = full || adOk || save.gems < STAMINA_REFILL_GEMS;
+  $('stamina-paid-note').textContent = adOk
+    ? `오늘은 광고 초기화를 먼저 사용하세요. (보석 잔액 💎 ${fmt(save.gems)})`
+    : save.gems < STAMINA_REFILL_GEMS
+      ? `보석이 ${STAMINA_REFILL_GEMS - save.gems}개 부족해요. (보석 잔액 💎 ${fmt(save.gems)})`
+      : `광고 초기화 이후에는 보석으로 초기화해요. (보석 잔액 💎 ${fmt(save.gems)})`;
+  $('btn-stamina-shop').classList.toggle('hidden', full || adOk || save.gems >= STAMINA_REFILL_GEMS);
+  updateStaminaUI();
+}
+function openStamina(need) {
+  staminaNeed = need || 0;
+  renderStamina();
+  $('screen-stamina').classList.remove('hidden');
+}
+function closeStamina() { $('screen-stamina').classList.add('hidden'); staminaNeed = 0; }
+function afterStaminaRefill(msg) {
+  save.stamina.cur = STAMINA_MAX;
+  persist(); AudioSys.sfx('levelup');
+  renderStamina(); updateLobbyTop();
+  if (!$('screen-special').classList.contains('hidden')) renderSpecial();
+  if (!$('screen-shop').classList.contains('hidden')) renderShop();
+  if (G.screen === 'lobby') buildStageCards();
+  toast(msg, 3000);
+}
+function startStaminaAd() {
+  if (!staminaAdAvailable() || staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
+  AudioSys.init();
+  $('screen-ad').classList.remove('hidden');
+  const t0 = Date.now(), total = STAMINA_AD_SECONDS * 1000;
+  const tick = () => {
+    const left = Math.max(0, total - (Date.now() - t0));
+    $('ad-fill').style.width = ((total - left) / total * 100) + '%';
+    $('ad-count').textContent = `${Math.ceil(left / 1000)}초`;
+    if (left <= 0) {
+      clearInterval(adTimer); adTimer = null;
+      $('screen-ad').classList.add('hidden');
+      save.stamina.adDate = staminaToday();   // 광고를 끝까지 본 경우에만 오늘 기회 차감
+      afterStaminaRefill('📺 광고 시청 완료! ⚡ 스태미나 초기화 완료! 다시 입장해 주세요.');
+    }
+  };
+  tick();
+  clearInterval(adTimer); adTimer = setInterval(tick, 100);
+}
+function cancelStaminaAd() {
+  clearInterval(adTimer); adTimer = null;
+  $('screen-ad').classList.add('hidden');
+  renderStamina();
+  toast('광고를 취소했어요. 오늘 광고 초기화 기회는 그대로예요.', 3000);
+}
+function paidStaminaRefill() {
+  if (staminaAdAvailable() || staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
+  if (save.gems < STAMINA_REFILL_GEMS) { renderStamina(); return; }
+  save.gems -= STAMINA_REFILL_GEMS;
+  afterStaminaRefill(`💎 ${STAMINA_REFILL_GEMS} 사용! ⚡ 스태미나 초기화 완료! 다시 입장해 주세요. (잔액 💎 ${fmt(save.gems)})`);
+}
+/* 입장 직전에만 호출: 부족하면 팝업을 열고 false (다른 재화·횟수는 차감하지 않음) */
+function spendStamina() {
+  if (staminaCur() < STAMINA_COST) { openStamina(STAMINA_COST); return false; }
+  save.stamina.cur = staminaCur() - STAMINA_COST;
+  persist(); updateStaminaUI();
+  return true;
+}
+function checkStamina() {   // 파티 시작처럼 '보내기 전' 확인용 (차감 없음)
+  if (staminaCur() < STAMINA_COST) { openStamina(STAMINA_COST); return false; }
+  return true;
+}
 /* 스테이지별 난이도: cleared[stageIdx]=클리어한 최고 난이도(0노멀/1하드/2헬), 없으면 -1.
    노멀은 스테이지 해금으로, 하드는 그 스테이지 노멀 클리어, 헬은 하드 클리어로 열린다. */
 function clearedDiff(stageIdx) { const v = save.cleared[stageIdx]; return v === undefined ? -1 : v; }
@@ -1171,7 +1346,7 @@ const DUNGEON_CONCEPTS = {
 };
 const SUB_CONCEPTS = ['🚪 입구 — 첫 교전', '🌑 깊은 곳 — 매복 주의', '⚔ 함정 지대 — 중간보스', '🔥 최심부 — 정예 출현', '👹 보스전 — 최종 결전'];
 function gotoLobby() {
-  closeSpecial(); closeForge();
+  closeSpecial(); closeForge(); closeStamina();
   G.screen = 'lobby'; show('screen-lobby');
   G.diff = clamp(save.diff || 0, 0, 2);
   if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
@@ -1245,6 +1420,8 @@ function stageThumb(d, k) {
     g.beginPath(); g.arc(rnd() * W, rnd() * H * 0.78, 0.8 + rnd() * 1.9, 0, 7); g.fill();
   }
   g.globalAlpha = 1;
+  // 4.5) 세부 스테이지 구조물 (인게임과 같은 구성: 성문→기둥군→함정→제단→왕좌)
+  try { g.globalAlpha = 0.96; g.drawImage(landmarkCanvas(d, k), -26, H - 158, 188, 158); g.globalAlpha = 1; } catch (e) {}
   // 5) 대표 몬스터: 뒤로 갈수록 크고 오른쪽으로 (보스는 크게 + 보스색 후광)
   const mh = [66, 76, 98, 88, 128][k];
   const mw = mh * mob.naturalWidth / mob.naturalHeight;
@@ -1286,6 +1463,7 @@ function updateLobbyTop() {
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
   $('lobby-gold').textContent = `🪙 ${fmt(ch.gold)}`;
   $('lobby-gems').textContent = `💎 ${fmt(save.gems)}`;
+  updateStaminaUI();
   $('lobby-inv-count').textContent = `${ch.inventory.length}/${invCap()}`;
   const diffClears = Object.values(save.cleared || {}).reduce((a, v) => a + v + 1, 0);
   $('lobby-progress').textContent = `⭐ ${Math.min(save.unlocked, 39) + 1}/40 · 🏆 ${diffClears}/120`;
@@ -1350,7 +1528,7 @@ function buildStageCards() {
       `<div class="card-foot"><div class="card-foot-txt"><b>${d.icon} ${d.name}</b><small>Lv.${st.recLevel} 권장</small></div>` +
       `<span class="card-shield">${k + 1}</span></div>` +
       diffBadge +
-      `<div class="card-meta">${SUB_CONCEPTS[k]}<br>👹 ${Math.round(st.mobCount * curDiff().mobMult)}마리${st.bossStage ? ' + 보스' : st.sub === 2 ? ' + 중간보스' : ''} · 🎁 EXP ${fmt(st.clearExp * curDiff().expMult)} · 🪙 ${fmt(st.clearGold * curDiff().goldMult)}</div>`;
+      `<div class="card-meta">${SUB_CONCEPTS[k]} · 🏛 ${LANDMARK_NAMES[d.id][k]}<br>👹 ${Math.round(st.mobCount * curDiff().mobMult)}마리${st.bossStage ? ' + 보스' : st.sub === 2 ? ' + 중간보스' : ''} · 🎁 EXP ${fmt(st.clearExp * curDiff().expMult)} · 🪙 ${fmt(st.clearGold * curDiff().goldMult)}</div>`;
     card.onclick = () => { if (locked) { toast('이전 스테이지를 먼저 클리어하세요'); return; }
       AudioSys.sfx('click'); G.stageIdx = st.index;
       if (!diffUnlocked(st.index, G.diff)) G.diff = maxUnlockedDiff(st.index);
@@ -1363,13 +1541,16 @@ function buildStageCards() {
   $('stage-detail').innerHTML =
     `<div class="detail-banner" style="--accent:${dd.accent}">${dd.icon} <b>${st.shortName} ${dd.name}</b> <span>${'★'.repeat(st.sub + 1)}</span>` +
     concept.chips.map(c => `<em>${c}</em>`).join('') + `</div>` +
-    `<b>${st.name}</b> · <span style="color:${df.color}">${df.icon} ${df.name}</span> · ${SUB_CONCEPTS[st.sub]} · 권장 Lv.${st.recLevel + df.recAdd}<br>${dd.desc}<br>` +
+    `<b>${st.name}</b> · <span style="color:${df.color}">${df.icon} ${df.name}</span> · ${SUB_CONCEPTS[st.sub]} · 🏛 ${LANDMARK_NAMES[dd.id][st.sub]} · 권장 Lv.${st.recLevel + df.recAdd}<br>${dd.desc}<br>` +
     `등장: ${dd.monsters.map(m => m[1]).join(', ')}${st.bossStage ? ` · 👹 <b>${dd.boss.name}</b> HP ${fmt(st.bossHp * df.hpMult)}` : st.sub === 2 ? ` · ⚔ 중간보스 ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
     `🎁 클리어 보상 EXP <b>${fmt(st.clearExp * df.expMult)}</b> · 🪙 <b>${fmt(st.clearGold * df.goldMult)}</b> · 랜덤 아이템 (등급 ${RARITIES.map((r, i) => `${r} ${rw[i].toFixed(0)}%`).join('/')}${df.itemBonus ? ` · 고등급 확률 +${Math.round(df.itemBonus * 100)}%` : ''})` +
+    `<br>⚡ 입장 스태미나 <b style="color:#8fe38f">${STAMINA_COST}</b> 소비 · 현재 <b>${staminaCur()}/${STAMINA_MAX}</b>` +
     (G.diff < 2 ? `<br>🔓 ${df.name} 클리어 시 <b style="color:${DIFFS[G.diff + 1].color}">${DIFFS[G.diff + 1].name}</b> 난이도 오픈` : '');
 }
 /* ================= 게임 시작 ================= */
 function startGame(stageIdx, diff) {
+  if (!spendStamina()) return;   // 던전 입장마다 스태미나 소비 (부족하면 초기화 팝업)
+  closeStamina();
   if (diff !== undefined) G.diff = clamp(diff, 0, 2);
   if (!diffUnlocked(stageIdx, G.diff)) G.diff = maxUnlockedDiff(stageIdx);
   const df = curDiff(), base = STAGES[stageIdx];
@@ -1851,10 +2032,10 @@ function stageClear() {
   $('btn-result-next').style.display = st.special || st.index < 39 ? '' : 'none';
   if (st.special) {
     const left = specialLeft(st.special);
-    $('btn-result-next').textContent = left > 0 ? `✨ 한 번 더 (${left}회 남음) ▶` : '✨ 특수 던전 목록 ▶';
+    $('btn-result-next').textContent = left > 0 ? `✨ 한 번 더 (${left}회 남음) · ⚡ ${STAMINA_COST} ▶` : '✨ 특수 던전 목록 ▶';
   } else if (st.index < 39) {
     const nd = diffUnlocked(st.index + 1, G.diff) ? G.diff : maxUnlockedDiff(st.index + 1);
-    $('btn-result-next').textContent = `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} (${DIFFS[nd].name}) ▶`;
+    $('btn-result-next').textContent = `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} (${DIFFS[nd].name}) · ⚡ ${STAMINA_COST} ▶`;
   }
   setTimeout(() => { G.screen = 'result'; show('screen-result'); }, 700);
 }
@@ -1897,7 +2078,7 @@ function closeSpecial() { $('screen-special').classList.add('hidden'); }
 function renderSpecial() {
   const idx = specialScaleIdx(), df = curDiff();
   $('special-note').innerHTML =
-    `하루 각 <b>${SPECIAL_DAILY_LIMIT}회</b> 입장 (입장 시 차감 · 자정 초기화) · 로비 난이도 <b style="color:${df.color}">${df.icon} ${df.name}</b> 적용 · 권장 Lv.${BALANCE.recLevel(idx) + df.recAdd}<br>` +
+    `하루 각 <b>${SPECIAL_DAILY_LIMIT}회</b> 입장 (입장 시 차감 · 자정 초기화) · 입장마다 <b style="color:#8fe38f">⚡ 스태미나 ${STAMINA_COST}</b> 소비 (현재 ${staminaCur()}/${STAMINA_MAX}) · 로비 난이도 <b style="color:${df.color}">${df.icon} ${df.name}</b> 적용 · 권장 Lv.${BALANCE.recLevel(idx) + df.recAdd}<br>` +
     `보유 소재: ${MATERIALS.map(m => `${m.icon} ${m.name} <b>${fmt(save.materials[m.id] || 0)}</b>`).join(' · ')} — 소재는 <b>⚒ 대장간</b>에서 장비 제작·강화에 써요.`;
   const wrap = $('special-cards'); wrap.innerHTML = '';
   SPECIAL_DUNGEONS.forEach(sp => {
@@ -1913,9 +2094,9 @@ function renderSpecial() {
     card.innerHTML =
       `<div class="sp-icon">${sp.icon}</div><h3>${sp.name}</h3>` +
       `<p>${sp.desc}</p><div class="sp-reward">${sp.reward}<br><b>${rewardLine}</b></div>` +
-      `<div class="sp-left">오늘 남은 입장 <b>${left}/${SPECIAL_DAILY_LIMIT}</b></div>` +
+      `<div class="sp-left">오늘 남은 입장 <b>${left}/${SPECIAL_DAILY_LIMIT}</b> · ⚡ 스태미나 ${STAMINA_COST} (현재 ${staminaCur()})</div>` +
       (left > 0
-        ? `<button class="gold-btn big sp-enter">⚔ 입장하기</button>`
+        ? `<button class="gold-btn big sp-enter">⚔ 입장하기 · ⚡ ${STAMINA_COST}</button>`
         : `<button class="gold-btn big sp-refill">💎 ${SPECIAL_REFILL_GEMS}개로 1회 충전</button>`);
     const btn = card.querySelector('button');
     btn.onclick = () => {
@@ -1942,9 +2123,11 @@ function startSpecial(id, opts = {}) {
   if (G.party.roomId && !G.party.host && !opts.fromParty) { toast('👑 파티장만 특수 던전을 시작할 수 있어요'); return; }
   const left = specialLeft(id);
   let rewardMult = 1;
+  if (left <= 0 && !opts.fromParty) { toast(`오늘 ${sp.name} 입장 횟수를 다 썼어요. 💎 ${SPECIAL_REFILL_GEMS}개로 충전할 수 있어요.`); renderSpecial(); return; }
+  if (!spendStamina()) return;   // 스태미나 부족 시 입장 횟수는 차감하지 않음
+  closeStamina();
   if (left > 0) { save.special.used[id] = specialUsed(id) + 1; }
-  else if (opts.fromParty) { rewardMult = 0.5; }
-  else { toast(`오늘 ${sp.name} 입장 횟수를 다 썼어요. 💎 ${SPECIAL_REFILL_GEMS}개로 충전할 수 있어요.`); renderSpecial(); return; }
+  else { rewardMult = 0.5; }
   persist();
   if (G.party.roomId && G.party.host && !opts.fromParty)
     sendPartyAction({ type: 'start', special: id, diff: G.diff });
@@ -2593,20 +2776,256 @@ function render() {
   }
   ctx.restore();
 }
+/* ================= 세부 스테이지 구조물 (한 던전, 단계마다 다른 구성) =================
+   같은 던전 배경 이미지·팔레트·분위기는 유지하되, 구조물은 단계마다 교체한다:
+   1 입구=성문/아치 · 2 깊은 곳=기둥·탑 군락 · 3 함정 지대=함정 장치 ·
+   4 최심부=제단·석상 · 5 보스전=왕좌·투기장. 테마 장식(덩굴/수정/용암/얼음/
+   태양/산호/구름/뿔)이 던전 정체성을, 꼭대기 보석 개수(단계+1)가 진행도를 보여준다.
+   구조물은 던전×단계로 1회만 오프스크린에 구워 캐시한다(프레임 비용 절감). */
+const LANDMARK_NAMES = {
+  forest: ['고목 아치문', '덩굴 고목 군락', '가시덩굴 함정', '고목 제단', '고블린 왕좌'],
+  cave: ['광산 입구 아치', '수정 기둥 군락', '낙석 함정 장치', '거대 수정 제단', '수정 골렘 왕좌'],
+  volcano: ['용암 다리 입구', '현무암 기둥 숲', '분출 함정 장치', '흑요석 제단', '화산 군주 왕좌'],
+  snow: ['요새 성문', '얼음 기둥·망루', '얼음 가시 함정', '서리 기사 제단', '서리 왕좌'],
+  desert: ['유적 오벨리스크 문', '피라미드·기둥 군락', '모래 가시 함정', '태양 제단', '파라오 왕좌'],
+  deepsea: ['산호 신전 아치', '산호 기둥 군락', '조개·닻 함정', '심해 진주 제단', '심해 여왕 왕좌'],
+  sky: ['구름 다리 입구', '떠섬·돛대 군락', '번개 쇠사슬 함정', '폭풍 제단', '해적 선장 왕좌'],
+  demon: ['마왕성 성문', '성탑·스테인드글라스', '철창 함정 장치', '악마 제단', '마왕 왕좌'],
+};
+const _landmarkCache = {};
+function landmarkCanvas(d, sub) {
+  const key = d.id + '-' + sub;
+  if (_landmarkCache[key]) return _landmarkCache[key];
+  const c = document.createElement('canvas'); c.width = 380; c.height = 320;
+  drawLandmark(c.getContext('2d'), d, sub, 190, 312, 340, 292);
+  _landmarkCache[key] = c;
+  return c;
+}
+function drawLandmark(g, d, sub, cx, baseY, W, H) {
+  const stone = shade2(d.mid, 14), stoneD = shade2(d.far, 6), stoneL = shade2(d.mid, 46);
+  const acc = d.accent, glow = d.glow, bossCol = d.boss.color;
+  const u = W / 340;   // 단위 스케일
+  g.save(); g.translate(cx, baseY); g.scale(u, u);
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.fill(); };
+  const ell = (x, y, rx, ry, col, a) => { g.save(); if (a !== undefined) g.globalAlpha = a;
+    g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.restore(); };
+  // 바닥 그림자 + 단상
+  ell(0, 2, 158, 13, 'rgba(0,0,0,.45)');
+  poly([[-150, 0], [-128, -16], [128, -16], [150, 0]], stoneD);
+  R(-128, -20, 256, 6, stoneL);
+  // 기둥 (받침+몸통 홈+머리장식)
+  const pillar = (x, h, w, col) => {
+    R(x - w * 0.72, -14, w * 1.44, 14, stoneD);
+    const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    gr.addColorStop(0, stoneD); gr.addColorStop(0.38, col || stoneL); gr.addColorStop(1, stoneD);
+    g.fillStyle = gr; g.fillRect(x - w / 2, -h, w, h - 12);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2;
+    [-0.24, 0, 0.24].forEach(k => { g.beginPath(); g.moveTo(x + w * k, -h + 8); g.lineTo(x + w * k, -22); g.stroke(); });
+    R(x - w * 0.74, -h - 12, w * 1.48, 13, stoneD); R(x - w * 0.74, -h - 12, w * 1.48, 4, stoneL);
+  };
+  const banner = (x, y, w, h, col) => {
+    R(x - 2, y - 6, 4, 10, stoneD);
+    poly([[x - w / 2, y], [x + w / 2, y], [x + w / 2, y + h], [x, y + h - 14], [x - w / 2, y + h]], col);
+    ell(x, y + h * 0.38, w * 0.2, w * 0.2, glow, 0.95);
+    g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 2; g.strokeRect(x - w / 2, y, w, h - 12);
+  };
+  const chain = (x1, y1, x2, y2) => {
+    g.strokeStyle = '#9aa3b8'; g.lineWidth = 3; g.setLineDash([6, 5]);
+    g.beginPath(); g.moveTo(x1, y1);
+    g.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + 26, x2, y2); g.stroke(); g.setLineDash([]);
+  };
+  const spikes = (x, w, h, col) => { const n = Math.max(3, Math.round(w / 22));
+    for (let i = 0; i < n; i++) { const sx = x - w / 2 + w * (i + 0.5) / n;
+      poly([[sx - 9, -12], [sx, -12 - h * (0.75 + seeded(i * 7 + sub) * 0.45)], [sx + 9, -12]], col || stoneL); } };
+  const torch = (x, y, s) => {
+    R(x - 3, y, 6, 26 * s, stoneD);
+    const gr = g.createRadialGradient(x, y - 12 * s, 1, x, y - 12 * s, 30 * s);
+    gr.addColorStop(0, 'rgba(255,240,190,.98)'); gr.addColorStop(0.35, glow + 'cc'); gr.addColorStop(1, glow + '00');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y - 12 * s, 30 * s, 0, 7); g.fill();
+    poly([[x - 8 * s, y], [x, y - 30 * s], [x + 8 * s, y]], '#ffb84d');
+    poly([[x - 4 * s, y], [x, y - 19 * s], [x + 4 * s, y]], '#fff2b8');
+  };
+  // 테마 장식: 구조물 위에 던전 정체성을 입힌다
+  const decorate = (topY) => {
+    switch (d.theme) {
+      case 'forest':   // 덩굴 + 잎 + 버섯
+        g.strokeStyle = '#2c7434'; g.lineWidth = 5; g.lineCap = 'round';
+        [-120, -40, 55, 125].forEach((x, i) => { g.beginPath(); g.moveTo(x, topY + 6);
+          g.quadraticCurveTo(x + (i % 2 ? 16 : -16), topY + 70, x + (i % 2 ? -8 : 10), topY + 118 + i * 9); g.stroke();
+          for (let lf = 0; lf < 5; lf++) ell(x + (lf % 2 ? 11 : -11), topY + 26 + lf * 22, 10, 5.5, lf % 2 ? '#4da34a' : '#2c7434'); });
+        [-142, 138].forEach(x => { R(x - 3, -26, 6, 14, '#e8dcc0');
+          g.fillStyle = '#c94d3c'; g.beginPath(); g.ellipse(x, -27, 15, 9, 0, Math.PI, 0); g.fill();
+          ell(x - 5, -31, 2.6, 2, '#fff'); ell(x + 5, -29, 2.2, 1.8, '#fff'); });
+        break;
+      case 'cave':     // 수정 + 종유석
+        [[-118, 64], [-64, 96], [70, 84], [124, 56]].forEach(([x, h]) => {
+          poly([[x - 15, -14], [x, -14 - h], [x + 15, -14]], acc);
+          poly([[x - 5, -14], [x, -14 - h], [x + 5, -14]], 'rgba(255,255,255,.55)'); });
+        [-90, 0, 92].forEach(x => poly([[x - 13, topY - 26], [x + 13, topY - 26], [x, topY + 34]], stoneD));
+        break;
+      case 'volcano':  // 용암 균열 + 화로
+        g.strokeStyle = '#ff7a2b'; g.lineWidth = 4; g.lineCap = 'round';
+        [[-96, -150], [20, -190], [104, -130]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y);
+          g.lineTo(x + 12, y + 44); g.lineTo(x - 6, y + 92); g.lineTo(x + 8, -18); g.stroke(); });
+        [-138, 138].forEach(x => torch(x, -34, 1.15));
+        break;
+      case 'snow':     // 눈 모자 + 고드름
+        ell(0, topY - 4, 128, 13, 'rgba(240,248,255,.95)');
+        [-110, -55, 0, 58, 112].forEach((x, i) => poly([[x - 7, topY + 2], [x + 7, topY + 2], [x, topY + 30 + (i % 3) * 12]], 'rgba(184,242,255,.9)'));
+        ell(-128, -14, 34, 9, 'rgba(240,248,255,.9)'); ell(128, -14, 34, 9, 'rgba(240,248,255,.9)');
+        break;
+      case 'desert':   // 태양 원반 + 상형문자 줄
+        ell(0, topY - 34, 27, 27, '#ffd76a'); ell(0, topY - 34, 19, 19, '#ffb84d');
+        g.strokeStyle = '#ffd76a'; g.lineWidth = 4;
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4;
+          g.beginPath(); g.moveTo(Math.cos(a) * 31, topY - 34 + Math.sin(a) * 31);
+          g.lineTo(Math.cos(a) * 41, topY - 34 + Math.sin(a) * 41); g.stroke(); }
+        g.fillStyle = 'rgba(255,215,106,.8)';
+        [-120, -80, 80, 120].forEach(x => { for (let r2 = 0; r2 < 4; r2++) g.fillRect(x - 8, -150 + r2 * 30, 16, 5); });
+        break;
+      case 'deepsea':  // 산호 + 조개 + 거품
+        [-128, 128].forEach(x => { g.strokeStyle = '#ff8ab8'; g.lineWidth = 7; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(x, -14); g.quadraticCurveTo(x - 14, -58, x - 26, -86); g.stroke();
+          g.beginPath(); g.moveTo(x, -14); g.quadraticCurveTo(x + 12, -66, x + 24, -98); g.stroke();
+          ell(x - 26, -88, 7, 7, '#ffb8d4'); ell(x + 24, -100, 7, 7, '#ffb8d4'); });
+        for (let i = 0; i < 9; i++) { g.strokeStyle = 'rgba(184,242,255,.75)'; g.lineWidth = 2;
+          g.beginPath(); g.arc(-130 + seeded(i * 13 + sub) * 260, -60 - seeded(i * 7) * 170, 4 + seeded(i * 3) * 6, 0, 7); g.stroke(); }
+        break;
+      case 'sky':      // 구름 + 밧줄 + 깃발
+        [-118, 0, 118].forEach((x, i) => { ell(x, -8, 52, 15, 'rgba(255,255,255,.92)');
+          ell(x - 26, -16, 30, 13, 'rgba(255,255,255,.92)'); ell(x + 28, -15, 32, 12, 'rgba(240,248,255,.9)'); });
+        chain(-130, topY + 10, 130, topY + 10);
+        poly([[0, topY - 44], [44, topY - 34], [0, topY - 22]], bossCol); R(-2, topY - 46, 4, 52, stoneD);
+        break;
+      case 'demon':    // 뿔 + 촛대 + 스테인드글라스
+        [-1, 1].forEach(dir => { g.strokeStyle = stoneL; g.lineWidth = 11; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(dir * 92, topY + 8);
+          g.quadraticCurveTo(dir * 138, topY - 34, dir * 128, topY - 78); g.stroke(); });
+        [-138, 138].forEach(x => torch(x, -40, 0.95));
+        poly([[0, -196], [24, -158], [0, -116], [-24, -158]], acc);
+        poly([[0, -182], [13, -158], [0, -132], [-13, -158]], glow);
+        break;
+    }
+  };
+  // 단계별 본체 구조
+  if (sub === 0) {           // 입구: 아치문 + 표지판/등불
+    pillar(-104, 196, 34); pillar(104, 196, 34);
+    g.fillStyle = stone; g.beginPath();
+    g.moveTo(-132, -196); g.quadraticCurveTo(0, -268, 132, -196);
+    g.lineTo(132, -168); g.quadraticCurveTo(0, -232, -132, -168); g.closePath(); g.fill();
+    g.strokeStyle = acc; g.lineWidth = 4; g.beginPath();
+    g.moveTo(-132, -196); g.quadraticCurveTo(0, -268, 132, -196); g.stroke();
+    banner(0, -214, 44, 64, bossCol);
+    torch(-140, -64, 1); torch(140, -64, 1);
+    R(122, -96, 7, 82, stoneD); poly([[118, -96], [168, -86], [118, -72]], '#8a6a3c');
+    decorate(-196);
+  } else if (sub === 1) {    // 깊은 곳: 높이가 다른 기둥·탑 군락 + 연결 다리/사슬
+    pillar(-126, 168, 30); pillar(-58, 238, 36); pillar(22, 196, 32); pillar(96, 256, 38); pillar(142, 142, 26);
+    R(-76, -196, 150, 12, stoneD); R(-76, -196, 150, 4, stoneL);
+    chain(-58, -238, 96, -256); chain(-126, -168, -58, -238);
+    banner(-58, -226, 36, 54, acc); banner(96, -244, 36, 54, bossCol);
+    decorate(-226);
+  } else if (sub === 2) {    // 함정 지대: 함정 프레임 + 매달린 위험물 + 가시 + 우리
+    pillar(-122, 224, 32); pillar(122, 224, 32);
+    R(-140, -248, 280, 20, stoneD); R(-140, -248, 280, 6, '#ff5c3c');
+    for (let i = 0; i < 7; i++) poly([[-126 + i * 42, -248], [-108 + i * 42, -248], [-117 + i * 42, -230]], i % 2 ? '#ffd76a' : '#2c1c05');
+    chain(-70, -228, -70, -168); chain(64, -228, 64, -150);
+    ell(-70, -138, 34, 32, stone); ell(-82, -150, 12, 9, stoneL, 0.8);          // 매달린 바위
+    poly([[34, -150], [94, -150], [64, -92]], stoneL);                            // 매달린 칼날/추
+    R(58, -158, 12, 12, stoneD);
+    spikes(0, 190, 44, '#c9d4ea');
+    g.strokeStyle = '#8a93a8'; g.lineWidth = 4;                                   // 철창
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(96 + i * 11, -118); g.lineTo(96 + i * 11, -14); g.stroke(); }
+    R(92, -122, 52, 7, '#8a93a8'); R(92, -20, 52, 7, '#8a93a8');
+    banner(0, -226, 40, 52, '#c92b3a');
+    decorate(-228);
+  } else if (sub === 3) {    // 최심부: 계단 제단 + 중앙 기념물 + 양옆 석상/화로
+    poly([[-148, -12], [-116, -44], [116, -44], [148, -12]], stoneD);
+    poly([[-116, -44], [-88, -72], [88, -72], [116, -44]], stone);
+    R(-88, -78, 176, 8, stoneL);
+    pillar(-104, 150, 28); pillar(104, 150, 28);
+    poly([[0, -252], [42, -168], [26, -78], [-26, -78], [-42, -168]], stone);     // 중앙 오벨리스크/석상 몸통
+    ell(0, -262, 21, 24, stoneL);                                                  // 석상 머리
+    poly([[-30, -238], [30, -238], [0, -196]], acc);                               // 가슴 문장
+    ell(0, -222, 10, 10, glow);
+    [-1, 1].forEach(dir => { poly([[dir * 34, -196], [dir * 74, -148], [dir * 62, -82], [dir * 30, -92]], stoneD); });  // 팔/날개
+    torch(-140, -58, 1.2); torch(140, -58, 1.2);
+    banner(-104, -150, 34, 58, acc); banner(104, -150, 34, 58, acc);
+    decorate(-210);
+  } else {                   // 보스전: 왕좌 + 뿔 아치 + 대형 배너 + 투기장 기둥
+    pillar(-138, 248, 36); pillar(138, 248, 36); pillar(-84, 196, 28); pillar(84, 196, 28);
+    g.strokeStyle = stoneL; g.lineWidth = 17; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-138, -248); g.quadraticCurveTo(0, -330, 138, -248); g.stroke();
+    g.strokeStyle = bossCol; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(-138, -248); g.quadraticCurveTo(0, -330, 138, -248); g.stroke();
+    poly([[-58, -16], [-58, -176], [-34, -150], [-18, -196], [0, -158], [18, -196], [34, -150], [58, -176], [58, -16]], stone);  // 왕좌 등받이
+    poly([[-44, -158], [44, -158], [36, -34], [-36, -34]], shade2(bossCol, -34));
+    R(-66, -52, 132, 22, stoneD); R(-66, -52, 132, 6, stoneL);
+    ell(0, -128, 17, 17, glow); ell(0, -128, 10, 10, bossCol);
+    banner(-138, -238, 46, 96, bossCol); banner(138, -238, 46, 96, bossCol);
+    torch(-104, -72, 1.3); torch(104, -72, 1.3);
+    spikes(-108, 62, 30, stoneL); spikes(108, 62, 30, stoneL);
+    decorate(-238);
+  }
+  // 진행도 보석: 단계+1개 (같은 던전 안에서 깊어질수록 늘어남)
+  for (let i = 0; i <= sub; i++) {
+    const gx = (i - sub / 2) * 24, gy = sub === 4 ? -292 : sub === 0 ? -252 : -272;
+    poly([[gx, gy - 9], [gx + 7, gy], [gx, gy + 9], [gx - 7, gy]], i === sub ? glow : acc);
+    ell(gx, gy, 2.4, 2.4, '#ffffff', 0.9);
+  }
+  g.restore();
+}
+function drawSubStructures(d, cam) {
+  const sub = G.stage ? clamp(G.stage.sub || 0, 0, 4) : 0;
+  const img = landmarkCanvas(d, sub);
+  const step = 660, par = 0.55, off = cam * par;
+  const baseY = 358, h = [252, 268, 272, 282, 300][sub], w = h * 380 / 320;
+  for (let i = -1; i < 3; i++) {
+    const idx = Math.floor(off / step) + i;
+    const x = i * step - (off % step) + 170 + seeded(idx * 19 + G.dungeonTab * 7 + sub * 131) * 90;
+    const sc = 0.92 + seeded(idx * 29 + sub * 17) * 0.16;
+    ctx.save();
+    ctx.globalAlpha = 0.94;
+    if (idx % 2) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    ctx.drawImage(img, x - w * sc / 2, baseY - h * sc, w * sc, h * sc);
+    ctx.restore();
+    // 구조물 글로우 (깊어질수록 강하게, 보스전은 보스색)
+    const gr = ctx.createRadialGradient(x, baseY - h * 0.55, 8, x, baseY - h * 0.55, w * 0.52);
+    const col = sub === 4 ? d.boss.color : d.accent;
+    gr.addColorStop(0, col + ['1f', '29', '33', '42', '59'][sub]); gr.addColorStop(1, col + '00');
+    ctx.fillStyle = gr; ctx.fillRect(x - w * 0.52, baseY - h * 1.05, w * 1.04, h * 1.05);
+  }
+}
 function drawBackground(d, cam) {
   const bg = hqImg('bg-'+d.id);
+  // 세부 스테이지: 같은 던전 배경·톤은 유지하고, 깊어질수록 크롭이 안쪽으로
+  // 당겨지며 어두워지고 구조물(성문→기둥군→함정→제단→왕좌)이 교체된다.
+  const sub = G.stage ? clamp(G.stage.sub || 0, 0, 4) : 0;
   if (bg) {
-    // 원경(느리게, 확대) → 중경(시안 배경 그대로) 2겹 패럴랙스
+    // 원경(느리게, 확대) → 중경 2겹 패럴랙스
     const offFar = -((cam*0.16)%1152);
     const bgFar = filteredBg('bg-'+d.id, 'brightness(.92) saturate(1.18) contrast(1.05)') || bg;
     ctx.save(); ctx.globalAlpha = 0.92;
     ctx.drawImage(bgFar, offFar, -70, 1152, 648); ctx.drawImage(bgFar, offFar+1152, -70, 1152, 648);
     ctx.restore();
     const off = -((cam*0.42)%960);
-    const bgMid = filteredBg('bg-'+d.id, 'saturate(1.16) contrast(1.05)') || bg;
-    ctx.drawImage(bgMid, off, 0, 960, 540); ctx.drawImage(bgMid, off+960, 0, 960, 540);
-    // 중경 실루엣 + 뒷줄 프롭 (스테이지 구성)
-    ctx.save(); ctx.globalAlpha = 0.30; drawSilhouette(d, cam * 0.62, 'rgba(6,4,18,.9)', 352, 0.62); ctx.restore();
+    const subFilter = ['brightness(1.05) saturate(1.12) contrast(1.03)', 'brightness(.99) saturate(1.16) contrast(1.05)',
+      'brightness(.94) saturate(1.20) contrast(1.07)', 'brightness(.88) saturate(1.24) contrast(1.09)',
+      'brightness(.82) saturate(1.28) contrast(1.12)'][sub];
+    const bgMid = filteredBg('bg-'+d.id, subFilter) || bg;
+    const zoom = [1, 1.09, 1.18, 1.27, 1.36][sub];
+    const sw = bgMid.width / zoom, sh = bgMid.height / zoom;
+    const sx = (bgMid.width - sw) * [0.08, 0.30, 0.50, 0.70, 0.88][sub];
+    const sy = (bgMid.height - sh) * [0.18, 0.36, 0.52, 0.68, 0.84][sub];
+    ctx.drawImage(bgMid, sx, sy, sw, sh, off, 0, 960, 540);
+    ctx.drawImage(bgMid, sx, sy, sw, sh, off + 960, 0, 960, 540);
+    // 깊이 어둠 (입구는 밝게, 보스전은 가장 어둡게 — 같은 던전 톤 안에서)
+    if (sub > 0) { ctx.fillStyle = `rgba(4,2,14,${[0, .05, .09, .14, .19][sub]})`; ctx.fillRect(0, 0, 960, 540); }
+    // 세부 스테이지 구조물 + 중경 실루엣 + 뒷줄 프롭
+    drawSubStructures(d, cam);
+    ctx.save(); ctx.globalAlpha = 0.24 + sub * 0.035; drawSilhouette(d, cam * 0.62, 'rgba(6,4,18,.9)', 352, 0.62); ctx.restore();
     drawStageProps(d, cam, 0);
     // 바닥 가독성 + 비네트
     let gr = ctx.createLinearGradient(0,330,0,540);
@@ -2690,7 +3109,9 @@ function drawBackground(d, cam) {
   }
   ctx.globalAlpha = 1;
   drawSilhouette(d, cam * 0.3, d.far, 330, 1);
+  drawSubStructures(d, cam);
   drawSilhouette(d, cam * 0.6, d.mid, 368, 0.72);
+  drawStageProps(d, cam, 0);
   // 바닥
   ctx.fillStyle = d.ground; ctx.fillRect(0, 368, 960, 172);
   const tile = 64, off = -(cam % tile);
@@ -2842,10 +3263,11 @@ function drawForegroundPlant(x, baseY, h, theme, seed) {
 }
 function drawSilhouette(d, off, color, baseY, s) {
   ctx.fillStyle = color;
-  const step = 150;
-  for (let i = -1; i < 9; i++) {
-    const idx = Math.floor(off / step) + i, x = i * step - (off % step) + seeded(idx * 3 + G.dungeonTab) * 50;
-    const h = (120 + seeded(idx * 7) * 130) * s;
+  const sub = G.stage ? clamp(G.stage.sub || 0, 0, 4) : 0;
+  const step = [168, 156, 146, 138, 130][sub];   // 깊어질수록 촘촘하게
+  for (let i = -1; i < 10; i++) {
+    const idx = Math.floor(off / step) + i, x = i * step - (off % step) + seeded(idx * 3 + G.dungeonTab * 31 + sub * 977) * 50;
+    const h = (120 + seeded(idx * 7 + sub * 131) * 130) * s * (0.88 + sub * 0.09);   // 깊어질수록 크게
     switch (d.theme) {
       case 'forest': case 'snow': // 나무 (상세: 줄기·가지·잎 뭉치)
         drawTreeDetailed(x + 32, baseY, h, 104 * s, d.theme, idx * 7 + G.dungeonTab, false);
@@ -2908,12 +3330,13 @@ function drawGoArrow(x) {
 
 /* 스테이지 구성 프롭: 던전 테마별 오브젝트를 뒷줄(layer0)/앞줄(layer1)에 배치 */
 function drawStageProps(d, cam, layer) {
-  const step = layer ? 300 : 215, par = layer ? 1.35 : 0.78, off = cam * par;
-  const baseY = layer ? 556 : 348, sc = layer ? 1.55 : 0.72;
-  for (let i = -1; i < 7; i++) {
+  const sub = G.stage ? clamp(G.stage.sub || 0, 0, 4) : 0;
+  const step = layer ? 300 : [248, 222, 202, 186, 172][sub], par = layer ? 1.35 : 0.78, off = cam * par;
+  const baseY = layer ? 556 : 348, sc = (layer ? 1.55 : 0.72) * (0.86 + sub * 0.09);
+  for (let i = -1; i < 8; i++) {
     const idx = Math.floor(off / step) + i;
-    const x = i * step - (off % step) + seeded(idx * 17 + G.dungeonTab * 31 + layer * 7) * 90;
-    const h = (86 + seeded(idx * 23 + layer) * 74) * sc, w = h * 0.62;
+    const x = i * step - (off % step) + seeded(idx * 17 + G.dungeonTab * 31 + layer * 7 + sub * 613) * 90;
+    const h = (86 + seeded(idx * 23 + layer + sub * 71) * 74) * sc, w = h * 0.62;
     ctx.save(); ctx.translate(x, baseY);
     if (layer) { ctx.globalAlpha = 0.78; }   // 앞줄 프롭마다 ctx.filter는 비싸서 제거(투명도로 깊이감 유지)
     else ctx.globalAlpha = 0.92;
@@ -2954,6 +3377,23 @@ function drawStageProps(d, cam, layer) {
       default:
         ctx.fillStyle = rock;
         ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(0, -h); ctx.lineTo(w / 2, 0); ctx.fill();
+    }
+    // 단계 표식: 함정 지대부터 가시, 최심부부터 빛나는 룬석, 보스전 배너 깃대
+    if (!layer && sub >= 2 && seeded(idx * 41 + sub) > 0.35) {
+      ctx.fillStyle = '#c9d4ea'; ctx.globalAlpha = 0.9;
+      for (let sp2 = 0; sp2 < 4; sp2++) { const sx2 = -w * 0.42 + sp2 * w * 0.28;
+        ctx.beginPath(); ctx.moveTo(sx2 - 6, 0); ctx.lineTo(sx2, -26 - seeded(idx + sp2) * 16); ctx.lineTo(sx2 + 6, 0); ctx.fill(); }
+    }
+    if (!layer && sub >= 3 && seeded(idx * 53 + sub) > 0.45) {
+      ctx.fillStyle = acc; ctx.globalAlpha = 0.65 + 0.3 * Math.sin(G.time * 3 + idx);
+      ctx.beginPath(); ctx.moveTo(w * 0.34, -34); ctx.lineTo(w * 0.42, -18); ctx.lineTo(w * 0.34, -2); ctx.lineTo(w * 0.26, -18);
+      ctx.closePath(); ctx.fill(); ctx.globalAlpha = 0.92;
+    }
+    if (!layer && sub === 4 && seeded(idx * 67) > 0.4) {
+      ctx.fillStyle = shade2(d.far, 4); ctx.fillRect(-w * 0.52, -h * 1.18, 5, h * 1.18);
+      ctx.fillStyle = d.boss.color;
+      ctx.beginPath(); ctx.moveTo(-w * 0.52 + 5, -h * 1.18); ctx.lineTo(-w * 0.52 + 34, -h * 1.08);
+      ctx.lineTo(-w * 0.52 + 5, -h * 0.96); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -4595,7 +5035,7 @@ const GEM_PACKS = [
   { gems: 1200, price: '₩11,000', tag: '인기' },
   { gems: 3000, price: '₩27,000', tag: '최대 혜택' },
 ];
-let shopFrom = 'lobby', shopMsg = '', lastGacha = [], gachaRevealing = false, gachaRevealTimer = null;
+let shopFrom = 'lobby', shopMsg = '', lastGacha = [], gachaRevealing = false, gachaRevealTimer = null, staminaShopReturn = null;
 let gachaRevealRefresh = null, gachaPopupItems = null;   // 뽑기 결과는 팝업에서만 보여주고 닫으면 비운다
 function shopChar() { return G.job ? charSave(G.job.id) : null; }
 function openShop(from) {
@@ -4611,7 +5051,12 @@ function openShop(from) {
 function closeShop() {
   clearTimeout(gachaRevealTimer); gachaRevealing = false; lastGacha = []; gachaRevealRefresh = null;
   const reveal = $('gacha-reveal'); if (reveal) reveal.classList.add('hidden');
-  if (shopFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
+  if (shopFrom === 'stamina') {   // 결과/사망 화면에서 보석 충전하러 갔다가 원래 화면으로 복귀
+    const back = staminaShopReturn || 'screen-lobby'; staminaShopReturn = null;
+    if (back === 'screen-lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
+    else show(back);
+  }
+  else if (shopFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
   else if (shopFrom === 'inv') { show('screen-inv'); if (invFrom === 'game') $('hud').classList.remove('hidden'); renderInventory(); }
   else { G.paused = false; show(null); $('hud').classList.remove('hidden'); updateHud(); }
 }
@@ -4749,6 +5194,7 @@ function finishGachaReveal(items, best) {
 }
 function renderShop() {
   const ch = shopChar(); if (!ch) return;
+  updateStaminaUI();
   $('shop-gems').textContent = `💎 ${fmt(save.gems)}`;
   $('shop-gold').textContent = `🪙 ${fmt(ch.gold)}`;
   $('shop-msg').textContent = shopMsg;
@@ -4770,6 +5216,12 @@ function renderShop() {
   });
   // 패키지 · 편의
   const items = [
+    { ico: '⚡', name: '스태미나 초기화',
+      desc: `현재 ⚡ ${staminaCur()}/${STAMINA_MAX} · 던전 입장마다 ⚡ ${STAMINA_COST} 소비 · ` +
+        (staminaAdAvailable() ? '오늘 광고 초기화 1회 남음 (먼저 사용)' : '오늘 광고 사용 완료 · 이후 💎 ' + STAMINA_REFILL_GEMS),
+      price: staminaAdAvailable() ? '📺 광고' : `💎 ${STAMINA_REFILL_GEMS}`,
+      disabled: staminaCur() >= STAMINA_MAX,
+      buy() { openStamina(0); return '⚡ 스태미나 초기화 팝업을 열었어요.'; } },
     { ico: '🎁', name: '초보자 패키지', desc: '💎300 + 포션 5개 + 영웅 장비 1개', price: '₩3,300', once: save.starterPack,
       buy() { save.starterPack = true; save.gems += 300;
         for (let i = 0; i < 5; i++) addToInventory(makePotion(), ch);
@@ -5053,6 +5505,7 @@ function beginSoloOrParty(party) {
   AudioSys.init();
   syncNameFromInput();
   if (!diffUnlocked(G.stageIdx, G.diff)) { toast(`🔒 ${DIFFS[G.diff].name} 난이도는 이전 난이도를 클리어해야 열립니다`); return; }
+  if (!checkStamina()) return;   // 방장 스태미나 부족하면 파티원에게 시작 신호를 보내지 않음
   if (party && G.party.roomId) sendPartyAction({ type: 'start', stageIdx: G.stageIdx, diff: G.diff });
   startGame(G.stageIdx, G.diff);
 }
@@ -5062,6 +5515,20 @@ $('btn-inv').onclick = () => $('screen-inv').classList.contains('hidden') ? open
 $('btn-lobby-inv').onclick = () => { AudioSys.init(); openInventory('lobby'); };
 $('btn-lobby-shop').onclick = () => { AudioSys.init(); openShop('lobby'); };
 $('btn-lobby-special').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openSpecial(); };
+$('lobby-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openStamina(0); };
+$('shop-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openStamina(0); };
+$('btn-stamina-close').onclick = () => { AudioSys.sfx('click'); closeStamina(); };
+$('btn-stamina-ok').onclick = () => { AudioSys.sfx('click'); closeStamina(); };
+$('btn-stamina-ad').onclick = () => startStaminaAd();
+$('btn-stamina-paid').onclick = () => paidStaminaRefill();
+$('btn-stamina-shop').onclick = () => {
+  closeStamina(); closeSpecial(); closeForge();
+  if (!$('screen-result').classList.contains('hidden')) { staminaShopReturn = 'screen-result'; openShop('stamina'); }
+  else if (!$('screen-dead').classList.contains('hidden')) { staminaShopReturn = 'screen-dead'; openShop('stamina'); }
+  else openShop('lobby');
+};
+$('btn-ad-cancel').onclick = () => cancelStaminaAd();
+$('screen-stamina').addEventListener('pointerdown', e => { if (e.target.id === 'screen-stamina') closeStamina(); });
 $('btn-special-close').onclick = () => { AudioSys.sfx('click'); closeSpecial(); };
 $('btn-lobby-forge').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openForge(); };
 $('btn-inv-forge').onclick = () => { AudioSys.init(); closeInventory(); openForge(); };

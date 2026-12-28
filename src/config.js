@@ -239,6 +239,16 @@ const ITEM_SLOTS = {
    baseDungeon: 배경·BGM을 빌려 쓰는 일반 던전 인덱스 (몬스터 이름·색은 전용) */
 const SPECIAL_DAILY_LIMIT = 3;
 const SPECIAL_REFILL_GEMS = 10;   // 횟수 소진 시 보석으로 +1회 충전
+
+/* ---------- 스태미나 ----------
+   던전 입장(일반 스테이지·특수 던전 공통)마다 STAMINA_COST 소비.
+   초기화(가득 채우기)는 하루 첫 1회만 광고(테스트 광고 STAMINA_AD_SECONDS초),
+   그날 광고를 이미 썼으면 이후 초기화는 보석 STAMINA_REFILL_GEMS개.
+   자연 회복은 없음 — 잔량은 로비 상단·입장 버튼·팝업에 그대로 표시한다. */
+const STAMINA_MAX = 100;
+const STAMINA_COST = 10;
+const STAMINA_AD_SECONDS = 5;      // 테스트 광고 길이 (실광고 SDK 미연동)
+const STAMINA_REFILL_GEMS = 30;
 const MATERIALS = [
   { id:'ore',     name:'단단한 광석', icon:'🪨', color:'#9ad4f2', rarity:1 },
   { id:'crystal', name:'마력 결정',   icon:'🔮', color:'#c77aff', rarity:2 },

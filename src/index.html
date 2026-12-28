@@ -79,6 +79,7 @@
         <button class="lobby-action special" id="btn-lobby-special">✨ 특수 던전</button>
         <button class="lobby-action" id="btn-settings-lobby">⚙️ 설정</button><button class="lobby-action shop" id="btn-lobby-shop">🛒 상점</button><button class="lobby-action inv" id="btn-lobby-inv">🎒 가방 <small id="lobby-inv-count"></small></button>
         <span id="lobby-dungeon-name"></span>
+        <button class="lobby-currency stamina-pill" id="lobby-stamina" title="스태미나 — 눌러서 초기화">⚡ <b id="lobby-stamina-num">100/100</b><span class="stamina-mini"><i id="lobby-stamina-fill"></i></span></button>
         <span class="lobby-currency" id="lobby-gems">💎 0</span><span class="lobby-currency" id="lobby-gold">🪙 0</span>
         <span class="lobby-currency" id="lobby-progress">⭐ 0/40</span>
       </div>
@@ -146,7 +147,7 @@
     <div id="screen-shop" class="screen overlay hidden">
       <div class="panel shop-panel">
         <div class="panel-head"><h2>🛒 상점</h2>
-          <span class="row"><span class="lobby-currency" id="shop-gems">💎 0</span><span class="lobby-currency" id="shop-gold">🪙 0</span>
+          <span class="row"><button class="lobby-currency stamina-pill" id="shop-stamina" title="스태미나 — 눌러서 초기화">⚡ <b id="shop-stamina-num">100/100</b></button><span class="lobby-currency" id="shop-gems">💎 0</span><span class="lobby-currency" id="shop-gold">🪙 0</span>
           <button class="gold-btn inv-shortcut" id="btn-shop-inv">🎒 가방</button>
           <button class="icon-btn" id="btn-shop-close">✕</button></span></div>
         <div id="shop-msg"></div>
@@ -235,6 +236,35 @@
       </div>
     </div>
 
+    <!-- ===== Stamina refill popup (광고 하루 1회 → 이후 보석) ===== -->
+    <div id="screen-stamina" class="screen overlay hidden">
+      <div class="panel narrow stamina-panel">
+        <div class="panel-head"><h2>⚡ 스태미나</h2><button class="icon-btn" id="btn-stamina-close">✕</button></div>
+        <div id="stamina-bar"><i id="stamina-fill"></i><span id="stamina-num">100/100</span></div>
+        <p id="stamina-desc"></p>
+        <p id="stamina-msg"></p>
+        <button class="gold-btn big stamina-ad-btn" id="btn-stamina-ad">📺 광고 보고 전체 초기화</button>
+        <small class="stamina-note" id="stamina-ad-note"></small>
+        <button class="gold-btn big stamina-paid-btn" id="btn-stamina-paid">💎 30으로 전체 초기화</button>
+        <small class="stamina-note" id="stamina-paid-note"></small>
+        <button class="gold-btn ghost hidden" id="btn-stamina-shop">🛒 보석 충전하러 가기</button>
+        <button class="gold-btn" id="btn-stamina-ok">닫기</button>
+      </div>
+    </div>
+
+    <!-- ===== Test rewarded ad (실광고 SDK 미연동) ===== -->
+    <div id="screen-ad" class="screen overlay hidden">
+      <div class="panel narrow ad-panel">
+        <div class="ad-badge">📺 테스트 광고 <small>실광고 미연동</small></div>
+        <div id="ad-orb">⚡</div>
+        <h2 id="ad-title">스태미나 전체 초기화</h2>
+        <p id="ad-desc">광고가 끝나면 스태미나가 가득 찹니다.</p>
+        <div id="ad-bar"><i id="ad-fill"></i></div>
+        <p id="ad-count">5초</p>
+        <button class="gold-btn ghost" id="btn-ad-cancel">광고 취소 (보상 없음)</button>
+      </div>
+    </div>
+
     <!-- ===== Result modal ===== -->
     <div id="screen-result" class="screen overlay hidden">
       <div class="panel narrow">
@@ -255,7 +285,7 @@
         <div class="row center">
           <button class="gold-btn big revive-btn" id="btn-revive">💎 30 부활하기</button>
           <button class="gold-btn" id="btn-dead-lobby">로비로</button>
-          <button class="gold-btn big" id="btn-dead-retry">다시 도전</button>
+          <button class="gold-btn big" id="btn-dead-retry">다시 도전 · ⚡ 10</button>
         </div>
       </div>
     </div>
