@@ -588,7 +588,7 @@ const I18N_DICT = {
 '입장하기':['Enter','入場する','进入'],'오늘 남은 입장':['Entries left today','今日の残り入場','今日剩余次数'],
 '황금 코인':['Golden Coin','黄金コイン','黄金币'],'경험치 구슬':['EXP Orb','経験値オーブ','经验珠'],
 '강화하기':['Enhance','強化する','强化'],'바로 장착':['Equip Now','今すぐ装備','立即装备'],
-'🎒 가방':['🎒 Bag','🎒 バッグ','🎒 背包'],'🌍 월드':['🌍 World','🌍 ワールド','🌍 世界'],
+'🎒 가방':['🎒 Bag','🎒 バッグ','🎒 背包'],'🌍 월드':['🌍 World','🌍 ワールド','🌍 世界'],'🌍 월드 선택':['🌍 Select World','🌍 ワールド選択','🌍 选择世界'],'← 월드 선택':['← Worlds','← ワールド選択','← 世界选择'],'들어갈 월드를 골라주세요':['Choose a world to enter','入るワールドを選んでください','请选择要进入的世界'],'스테이지 선택':['Select Stage','ステージ選択','选择关卡'],'진행':['Progress','進行','进度'],'보스':['Boss','ボス','Boss'],'이전 월드를 먼저 클리어하세요':['Clear the previous world first','前のワールドを先にクリアしよう','请先通关上一个世界'],'현재 위치':['You are here','現在地','当前位置'],'클리어':['Cleared','クリア','已通关'],
 '👥 파티원':['👥 Party','👥 パーティ','👥 队员'],'💬 파티 로비':['💬 Party Lobby','💬 パーティロビー','💬 组队大厅'],
 '캐릭터 이름':['Character name','キャラクター名','角色名'],'방 만들기':['Create Room','部屋を作る','创建房间'],
 '방 코드':['Room code','部屋コード','房间代码'],'입장':['Join','入場','进入'],
@@ -1061,7 +1061,7 @@ function charSave(jobId) {
   return ch0;
 }
 const G = {
-  screen: 'title', job: null, dungeonTab: 0, stageIdx: 0, diff: 0,
+  screen: 'title', job: null, dungeonTab: 0, stageIdx: 0, diff: 0, lobbyView: 'world',
   player: null, enemies: [], projectiles: [], particles: [], texts: [], drops: [], effects: [], skillEvents: [],
   camX: 0, shake: 0, hitstop: 0, time: 0, stage: null, waveIdx: 0, gates: [], kills: 0, totalMobs: 0,
   combo: 0, comboTimer: 0, paused: false, cleared: false, bossRef: null,
@@ -1285,7 +1285,7 @@ function buildJobCards() {
       `<div class="role">${job.role}</div><div class="job-stars">${'★'.repeat(JOB_STARS[job.id])}${'☆'.repeat(5 - JOB_STARS[job.id])}</div>` +
       `<div class="lv">${ch ? 'Lv.' + ch.level : '새 캐릭터'}</div></div>`);
     card.onclick = () => { AudioSys.init(); AudioSys.sfx('click'); selectJob(job); };
-    card.ondblclick = () => { selectJob(job); gotoLobby(); };
+    card.ondblclick = () => { selectJob(job); gotoLobby('world'); };
     wrap.appendChild(card);
     const g = cv.getContext('2d');
     g.fillStyle = 'rgba(8,10,34,.4)'; g.beginPath(); g.ellipse(95, 196, 62, 11, 0, 0, 7); g.fill();
@@ -1314,7 +1314,7 @@ function selectJob(job, silent) {
         `</div></div>`;
     }).join('') +
     `</div><button class="gold-btn big job-start" id="btn-job-ok">⚔ 이 클래스로 시작 ▶</button>`;
-  $('btn-job-ok').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); gotoLobby(); };
+  $('btn-job-ok').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); gotoLobby('world'); };
   document.querySelectorAll('#job-detail .swatch').forEach(btn => {
     btn.onclick = () => {
       AudioSys.init(); AudioSys.sfx('click');
@@ -1345,8 +1345,9 @@ const DUNGEON_CONCEPTS = {
   demon:   { mood: '👹 어둠의 근원 · 마왕성', chips: ['마왕군', '어둠 술사', '지옥 늑대'] },
 };
 const SUB_CONCEPTS = ['🚪 입구 — 첫 교전', '🌑 깊은 곳 — 매복 주의', '⚔ 함정 지대 — 중간보스', '🔥 최심부 — 정예 출현', '👹 보스전 — 최종 결전'];
-function gotoLobby() {
+function gotoLobby(view) {
   closeSpecial(); closeForge(); closeStamina();
+  if (view === 'world' || view === 'stage') G.lobbyView = view;
   G.screen = 'lobby'; show('screen-lobby');
   G.diff = clamp(save.diff || 0, 0, 2);
   if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
@@ -1439,18 +1440,70 @@ function stageThumb(d, k) {
   _stageThumbCache[key] = url;
   return url;
 }
+/* 로비 2단계 구조: ① 월드 선택(한 화면에 월드만) → ② 그 월드 분위기에서 스테이지만.
+   뎁스는 한 단계 깊어지지만 한 번에 고를 것만 보여 가독성·조작성을 높인다. */
+function applyLobbyView() {
+  const scr = $('screen-lobby'); if (!scr) return;
+  const world = G.lobbyView !== 'stage';
+  scr.classList.toggle('world-view', world);
+  scr.classList.toggle('stage-view', !world);
+  const back = $('btn-lobby-back'); if (back) back.classList.toggle('hidden', world);
+  const d = DUNGEONS[G.dungeonTab], concept = DUNGEON_CONCEPTS[d.id];
+  const title = $('lobby-world'), sub = $('lobby-nav-sub');
+  if (world) {
+    if (title) title.textContent = '🌍 월드 선택';
+    if (sub) sub.textContent = '월드를 눌러주세요 👆';
+    scr.style.backgroundImage = `url(${hqSrc('stage-map-bg')})`;
+    scr.style.setProperty('--world-accent', '#ffd76a');
+  } else {
+    if (title) title.textContent = `${d.icon} ${d.name}`;
+    if (sub) sub.textContent = `${concept.mood}`;
+    scr.style.backgroundImage = `url(${hqSrc('bg-' + d.id)})`;   // 해당 월드 분위기 배경
+    scr.style.setProperty('--world-accent', d.accent);
+  }
+  const dn = $('lobby-dungeon-name');
+  if (dn) dn.textContent = world ? '' : `${d.icon} ${d.name} · Lv.${STAGES[G.dungeonTab * 5].recLevel}~${STAGES[G.dungeonTab * 5 + 4].recLevel}`;
+}
+function enterWorld(di) {
+  const d = DUNGEONS[di];
+  G.dungeonTab = di;
+  if (Math.floor(G.stageIdx / 5) !== di) {
+    // 그 월드에서 아직 안 깬 첫 스테이지(해금 범위 안), 다 깼으면 입구부터
+    let pick = di * 5;
+    for (let k = 0; k < 5; k++) {
+      const idx = di * 5 + k;
+      if (idx <= save.unlocked && clearedDiff(idx) < 0) { pick = idx; break; }
+    }
+    G.stageIdx = pick;
+  }
+  if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
+  G.lobbyView = 'stage';
+  buildDungeonTabs(); buildStageCards(); AudioSys.startBgm(d.bgm);
+}
 function buildDungeonTabs() {
   const wrap = $('dungeon-tabs'); wrap.innerHTML = '';
+  applyLobbyView();
   DUNGEONS.forEach((d, di) => {
     const locked = di * 5 > save.unlocked;
+    const clearedN = [0, 1, 2, 3, 4].filter(k => clearedDiff(di * 5 + k) >= 0).length;
+    const here = Math.floor(Math.min(save.unlocked, 39) / 5) === di && clearedN < 5;
+    const concept = DUNGEON_CONCEPTS[d.id];
     const b = document.createElement('button');
-    b.className = 'dungeon-tab' + (di === G.dungeonTab ? ' sel' : '') + (locked ? ' locked' : '');
+    b.className = 'world-card' + (di === G.dungeonTab ? ' sel' : '') + (locked ? ' locked' : '') + (here ? ' here' : '');
     b.style.setProperty('--accent', d.accent);
-    b.innerHTML = `<span class="node-thumb" style="background-image:url(${dungeonThumb(d)})">${locked ? '🔒' : ''}</span>` +
-      `<span class="node-name">${d.icon} ${d.name}<small>Lv.${STAGES[di * 5].recLevel}~${STAGES[di * 5 + 4].recLevel}</small></span>`;
-    b.onclick = () => { AudioSys.sfx('click'); G.dungeonTab = di; G.stageIdx = Math.min(di * 5, save.unlocked);
-      if (Math.floor(G.stageIdx / 5) !== di) G.stageIdx = di * 5;
-      buildDungeonTabs(); buildStageCards(); AudioSys.startBgm(d.bgm); };
+    b.innerHTML =
+      `<span class="world-thumb" style="background-image:url(${dungeonThumb(d)})">` +
+      `${locked ? '<span class="world-lock">🔒</span>' : ''}` +
+      `${here ? '<span class="world-here">🚩 현재 위치</span>' : ''}` +
+      `<span class="world-num">${di + 1}</span></span>` +
+      `<span class="world-body"><b>${d.icon} ${d.name}</b>` +
+      `<span class="world-row"><small class="world-lv">Lv.${STAGES[di * 5].recLevel}~${STAGES[di * 5 + 4].recLevel}</small>` +
+      `<span class="world-dots">${[0,1,2,3,4].map(k => `<i class="${k < clearedN ? 'on' : ''}"></i>`).join('')}</span>` +
+      `${clearedN === 5 ? '<small class="world-clear">✔</small>' : ''}</span></span>`;
+    b.onclick = () => {
+      if (locked) { AudioSys.sfx('click'); toast('🔒 이전 월드를 먼저 클리어하세요'); return; }
+      AudioSys.sfx('click'); enterWorld(di);
+    };
     wrap.appendChild(b);
   });
 }
@@ -1496,8 +1549,7 @@ function buildDiffSelect() {
     const b = document.createElement('button');
     b.className = 'diff-btn' + (di === G.diff ? ' sel' : '') + (locked ? ' locked' : '');
     b.style.setProperty('--diff', df.color);
-    b.innerHTML = `${locked ? '🔒 ' : df.icon + ' '}${df.name}${cleared ? ' ✔' : ''}` +
-      `<small>${locked ? `${DIFFS[di - 1].name} 클리어 시 오픈` : `적 HP ×${df.hpMult} · 보상 ×${df.expMult}`}</small>`;
+    b.innerHTML = `${locked ? '🔒 ' : df.icon + ' '}${df.name}${cleared ? ' ✔' : ''}`;
     b.onclick = () => {
       if (locked) { toast(`🔒 ${DIFFS[di - 1].name} 난이도를 먼저 클리어하세요`); return; }
       AudioSys.sfx('click'); G.diff = di; save.diff = di; persist(); buildStageCards();
@@ -1508,8 +1560,7 @@ function buildDiffSelect() {
 function buildStageCards() {
   const wrap = $('stage-cards'); wrap.innerHTML = '';
   const d = DUNGEONS[G.dungeonTab];
-  const dn = $('lobby-dungeon-name'); if (dn) dn.textContent = `${d.icon} ${d.name} · Lv.${STAGES[G.dungeonTab*5].recLevel}~${STAGES[G.dungeonTab*5+4].recLevel}`;
-  $('screen-lobby').style.backgroundImage = `url(${hqSrc('stage-map-bg')})`;   // 시안 월드맵 배경 고정
+  applyLobbyView();   // 월드 화면=월드맵, 스테이지 화면=해당 월드 배경
   updateLobbyTop(); buildPartySlots(); buildDiffSelect();
   for (let k = 0; k < 5; k++) {
     const st = STAGES[G.dungeonTab * 5 + k], locked = st.index > save.unlocked;
@@ -1528,7 +1579,7 @@ function buildStageCards() {
       `<div class="card-foot"><div class="card-foot-txt"><b>${d.icon} ${d.name}</b><small>Lv.${st.recLevel} 권장</small></div>` +
       `<span class="card-shield">${k + 1}</span></div>` +
       diffBadge +
-      `<div class="card-meta">${SUB_CONCEPTS[k]} · 🏛 ${LANDMARK_NAMES[d.id][k]}<br>👹 ${Math.round(st.mobCount * curDiff().mobMult)}마리${st.bossStage ? ' + 보스' : st.sub === 2 ? ' + 중간보스' : ''} · 🎁 EXP ${fmt(st.clearExp * curDiff().expMult)} · 🪙 ${fmt(st.clearGold * curDiff().goldMult)}</div>`;
+      `<div class="card-meta">👹 ${Math.round(st.mobCount * curDiff().mobMult)}${st.bossStage ? ' +👑' : st.sub === 2 ? ' +⚔' : ''} · ⭐ ${fmt(st.clearExp * curDiff().expMult)} · 🪙 ${fmt(st.clearGold * curDiff().goldMult)}</div>`;
     card.onclick = () => { if (locked) { toast('이전 스테이지를 먼저 클리어하세요'); return; }
       AudioSys.sfx('click'); G.stageIdx = st.index;
       if (!diffUnlocked(st.index, G.diff)) G.diff = maxUnlockedDiff(st.index);
@@ -1539,13 +1590,11 @@ function buildStageCards() {
   const rw = BALANCE.rarityWeights(st.index);
   const concept = DUNGEON_CONCEPTS[dd.id];
   $('stage-detail').innerHTML =
-    `<div class="detail-banner" style="--accent:${dd.accent}">${dd.icon} <b>${st.shortName} ${dd.name}</b> <span>${'★'.repeat(st.sub + 1)}</span>` +
-    concept.chips.map(c => `<em>${c}</em>`).join('') + `</div>` +
-    `<b>${st.name}</b> · <span style="color:${df.color}">${df.icon} ${df.name}</span> · ${SUB_CONCEPTS[st.sub]} · 🏛 ${LANDMARK_NAMES[dd.id][st.sub]} · 권장 Lv.${st.recLevel + df.recAdd}<br>${dd.desc}<br>` +
-    `등장: ${dd.monsters.map(m => m[1]).join(', ')}${st.bossStage ? ` · 👹 <b>${dd.boss.name}</b> HP ${fmt(st.bossHp * df.hpMult)}` : st.sub === 2 ? ` · ⚔ 중간보스 ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
-    `🎁 클리어 보상 EXP <b>${fmt(st.clearExp * df.expMult)}</b> · 🪙 <b>${fmt(st.clearGold * df.goldMult)}</b> · 랜덤 아이템 (등급 ${RARITIES.map((r, i) => `${r} ${rw[i].toFixed(0)}%`).join('/')}${df.itemBonus ? ` · 고등급 확률 +${Math.round(df.itemBonus * 100)}%` : ''})` +
-    `<br>⚡ 입장 스태미나 <b style="color:#8fe38f">${STAMINA_COST}</b> 소비 · 현재 <b>${staminaCur()}/${STAMINA_MAX}</b>` +
-    (G.diff < 2 ? `<br>🔓 ${df.name} 클리어 시 <b style="color:${DIFFS[G.diff + 1].color}">${DIFFS[G.diff + 1].name}</b> 난이도 오픈` : '');
+    `<div class="detail-banner" style="--accent:${dd.accent}">${dd.icon} <b>${st.name}</b> <span>${'★'.repeat(st.sub + 1)}</span></div>` +
+    `<span style="color:${df.color}">${df.icon} ${df.name}</span> · 권장 Lv.${st.recLevel + df.recAdd} · ⚡ ${STAMINA_COST}<br>` +
+    `👹 ${dd.monsters.map(m => m[1]).join(' · ')}${st.bossStage ? `<br>👑 <b>${dd.boss.name}</b>` : st.sub === 2 ? `<br>⚔ ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
+    `🎁 ⭐ <b>${fmt(st.clearExp * df.expMult)}</b> · 🪙 <b>${fmt(st.clearGold * df.goldMult)}</b> · 🎒 랜덤 장비` +
+    (G.diff < 2 ? ` · 🔓 ${DIFFS[G.diff + 1].icon} ${DIFFS[G.diff + 1].name}` : '');
 }
 /* ================= 게임 시작 ================= */
 function startGame(stageIdx, diff) {
@@ -5497,6 +5546,7 @@ $('screen-title').addEventListener('pointerdown', e => { if (e.target.closest('#
 $('btn-settings-close').onclick = closeSettings;
 document.querySelectorAll('#lang-options .lang-btn').forEach(b => b.onclick = () => { AudioSys.init(); AudioSys.sfx('click'); setLanguage(b.dataset.lang); });
 $('btn-back-job').onclick = () => { G.screen = 'job'; buildJobCards(); show('screen-job'); };
+$('btn-lobby-back').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); G.lobbyView = 'world'; buildDungeonTabs(); buildStageCards(); };
 $('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
 $('btn-create-room').onclick = () => { AudioSys.init(); createRoom(); };
 $('btn-join-room').onclick = () => { AudioSys.init(); joinRoom(); };

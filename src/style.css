@@ -813,3 +813,75 @@ input:focus{border-color:#ffd76a}
 #ad-bar{width:100%;height:14px;border-radius:8px;background:#101736;border:1.5px solid #554a7a;overflow:hidden}
 #ad-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd95e,#ffd76a)}
 #ad-count{margin:0;font-size:20px;font-weight:900;color:#fff}
+
+/* ===== 로비 2단계: ① 월드 선택만 한 화면 → ② 해당 월드 스테이지만 ===== */
+#lobby-nav{position:absolute;left:10px;right:10px;top:52px;z-index:7;display:flex;align-items:center;gap:10px}
+#btn-lobby-back{flex:none;padding:8px 16px;border-radius:10px;border:2px solid #ffd76a;cursor:pointer;
+  background:linear-gradient(180deg,#3a2a08,#241a04);color:#fff2b8;font:800 15px inherit;
+  box-shadow:0 4px 12px rgba(0,0,0,.55)}
+#btn-lobby-back:hover{filter:brightness(1.2)}
+#lobby-world{position:static;width:auto;padding:7px 18px;font-size:19px;border-radius:11px;
+  border-color:var(--world-accent,#ffd76a);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+#lobby-nav-sub{color:#fff;font-weight:800;font-size:13.5px;text-shadow:0 2px 5px #000;
+  background:rgba(7,13,38,.82);border:1.5px solid rgba(255,215,106,.55);border-radius:9px;padding:6px 12px}
+/* 월드 화면: 월드 카드 8개(4x2)만 크게. 스테이지/난이도/하단(파티·상세·시작)은 숨김 */
+#screen-lobby.world-view #stage-cards,#screen-lobby.world-view #diff-select,
+#screen-lobby.world-view #lobby-bottom{display:none}
+#screen-lobby.world-view #dungeon-tabs{position:absolute;left:14px;right:14px;top:104px;bottom:14px;width:auto;
+  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:12px;padding:0;margin:0}
+.world-card{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;cursor:pointer;
+  border:2.5px solid rgba(138,106,46,.9);border-radius:14px;background:#0a1230;color:#f3e9d2;font-family:inherit;
+  box-shadow:0 10px 24px rgba(0,0,0,.55);transition:transform .1s,filter .1s,border-color .1s}
+.world-card:hover{transform:translateY(-3px);filter:brightness(1.12);border-color:var(--accent,#ffd76a)}
+.world-card.sel{border-color:var(--accent,#ffd76a);box-shadow:0 0 0 2px var(--accent,#ffd76a),0 12px 28px rgba(0,0,0,.6)}
+.world-card.here{border-color:#ffd76a}
+.world-card.locked{cursor:default;filter:grayscale(.75) brightness(.72)}
+.world-card.locked:hover{transform:none;filter:grayscale(.75) brightness(.8)}
+.world-thumb{position:relative;flex:1;min-height:0;background-size:cover;background-position:center;
+  box-shadow:inset 0 -34px 34px rgba(4,6,24,.72)}
+.world-num{position:absolute;left:8px;top:7px;width:27px;height:27px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;background:rgba(7,13,38,.88);border:2px solid var(--accent,#ffd76a);
+  color:#fff;font-weight:900;font-size:14px}
+.world-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;
+  text-shadow:0 4px 14px #000}
+.world-here{position:absolute;right:8px;top:7px;background:#d97a1f;color:#fff;font-weight:900;font-size:11.5px;
+  border:1.5px solid #ffe9b8;border-radius:999px;padding:3px 9px;box-shadow:0 3px 9px rgba(0,0,0,.55)}
+.world-body{display:flex;flex-direction:column;gap:2px;padding:8px 12px 10px;background:linear-gradient(180deg,#101c3c,#080e26)}
+.world-body b{font-size:19px;color:#fff;line-height:1.15}
+.world-mood{font-size:12px;color:var(--accent,#cfc3ff);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.world-meta{font-size:11.5px;color:#cbbcf2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.world-prog{display:block;height:7px;border-radius:4px;background:#1c2447;overflow:hidden;margin-top:4px}
+.world-prog i{display:block;height:100%;background:linear-gradient(90deg,#3fd95e,var(--accent,#ffd76a))}
+.world-prog-txt{font-size:11px;color:#9ae6ff;font-weight:800}
+/* 스테이지 화면: 왼쪽 레일 제거, 그 월드 스테이지 5개만 크게 한 줄 + 난이도 */
+#screen-lobby.stage-view #dungeon-tabs{display:none}
+#screen-lobby.stage-view #diff-select{position:absolute;left:0;right:0;top:98px;z-index:6;margin:0}
+#screen-lobby.stage-view .diff-btn{padding:5px 10px;font-size:14px}
+#screen-lobby.stage-view #stage-cards{left:14px;right:14px;top:154px;height:230px}
+#screen-lobby.stage-view #stage-cards::before{top:50%}
+#screen-lobby.stage-view .stage-card{width:172px}
+#screen-lobby.stage-view .stage-card:nth-child(1){left:0;top:6px}
+#screen-lobby.stage-view .stage-card:nth-child(2){left:190px;top:36px}
+#screen-lobby.stage-view .stage-card:nth-child(3){left:380px;top:6px}
+#screen-lobby.stage-view .stage-card:nth-child(4){left:570px;top:36px}
+#screen-lobby.stage-view .stage-card:nth-child(5){left:760px;top:6px}
+#screen-lobby.stage-view .card-thumb{height:84px}
+#screen-lobby.stage-view .card-head{font-size:15.5px}
+#screen-lobby.stage-view .card-meta{font-size:10.5px}
+/* 대장간 버튼 글씨 얇게 (두꺼운 기본 버튼 굵기 완화) */
+#btn-lobby-forge,.forge-shortcut{font-weight:600;letter-spacing:.2px}
+#btn-lobby-forge small{font-weight:500}
+
+/* 메뉴 단순화: 텍스트 줄이고 아이콘·숫자 중심 */
+.world-body{gap:5px;padding:9px 12px 11px}
+.world-body b{font-size:21px}
+.world-row{display:flex;align-items:center;gap:10px}
+.world-lv{font-size:12.5px;font-weight:900;color:#9ae6ff;background:rgba(10,16,44,.9);
+  border:1.5px solid rgba(154,230,255,.55);border-radius:999px;padding:2px 10px}
+.world-dots{display:flex;gap:5px}
+.world-dots i{width:11px;height:11px;border-radius:50%;background:#2a3358;border:1.5px solid #4a5688}
+.world-dots i.on{background:#3fd95e;border-color:#b8ff7a;box-shadow:0 0 7px rgba(63,217,94,.8)}
+.world-clear{color:#3fd95e;font-weight:900;font-size:15px}
+#screen-lobby.stage-view .diff-btn{font-size:16px;padding:8px 22px}
+#screen-lobby.stage-view .card-meta{font-size:12.5px;font-weight:800;text-align:center;padding:5px 2px}
+#stage-detail{font-size:13.5px;line-height:1.65}
