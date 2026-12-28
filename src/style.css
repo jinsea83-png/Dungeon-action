@@ -548,3 +548,18 @@ input:focus{border-color:#ffd76a}
 .inv-thumb{width:88%;height:88%;pointer-events:none}
 .equip-thumb{width:34px;height:34px;flex:none}
 #detail-thumb{float:left;margin-right:10px}
+
+/* 인벤토리 비율 수정: 960x540 안에 패널 전체(장비 슬롯 3개 포함)가 들어오게 압축, 캐릭터 원본 비율 */
+#screen-inv .panel{width:92%;height:94%;max-height:94%;padding:12px 16px;display:flex;flex-direction:column}
+#screen-inv .panel h2{font-size:23px}
+#inv-body{flex:1;min-height:0;margin-top:6px;gap:16px}
+#inv-left{width:212px;flex:none;display:flex;flex-direction:column}
+#inv-portrait{width:108px;height:135px;margin:0 auto}
+#inv-stats{font-size:12.5px;line-height:1.52;margin:6px 2px}
+#equip-slots{gap:5px;margin-top:auto}
+.equip-slot{padding:3px 8px;font-size:12.5px;min-height:32px}
+.equip-thumb{width:26px;height:26px}
+#inv-right{display:flex;flex-direction:column;min-height:0}
+#inv-tools{margin-bottom:6px}
+#inv-grid{gap:4px}
+#item-detail{flex:1;min-height:64px;margin-top:8px;padding:8px 12px;font-size:13px;line-height:1.55}

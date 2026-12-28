@@ -562,6 +562,21 @@ input:focus{border-color:#ffd76a}
 .equip-thumb{width:34px;height:34px;flex:none}
 #detail-thumb{float:left;margin-right:10px}
 
+/* 인벤토리 비율 수정: 960x540 안에 패널 전체(장비 슬롯 3개 포함)가 들어오게 압축, 캐릭터 원본 비율 */
+#screen-inv .panel{width:92%;height:94%;max-height:94%;padding:12px 16px;display:flex;flex-direction:column}
+#screen-inv .panel h2{font-size:23px}
+#inv-body{flex:1;min-height:0;margin-top:6px;gap:16px}
+#inv-left{width:212px;flex:none;display:flex;flex-direction:column}
+#inv-portrait{width:108px;height:135px;margin:0 auto}
+#inv-stats{font-size:12.5px;line-height:1.52;margin:6px 2px}
+#equip-slots{gap:5px;margin-top:auto}
+.equip-slot{padding:3px 8px;font-size:12.5px;min-height:32px}
+.equip-thumb{width:26px;height:26px}
+#inv-right{display:flex;flex-direction:column;min-height:0}
+#inv-tools{margin-bottom:6px}
+#inv-grid{gap:4px}
+#item-detail{flex:1;min-height:64px;margin-top:8px;padding:8px 12px;font-size:13px;line-height:1.55}
+
 </style>
 </head>
 <body>
@@ -1010,12 +1025,17 @@ function fxPal(color){
   if(_fxPalCache[color]) return _fxPalCache[color];
   const [r,g,b]=hexRgb(color); let [h,sat,l]=rgbHsl(r,g,b);
   sat=clamp(Math.max(sat,0.55),0,1); l=clamp(l,0.34,0.62);   // 너무 옅은 스킬색도 색이 읽히게
+  // 단색 금지: 색상환을 크게 이동하는 다색 팔레트 (예: 파랑->시안->보라, 주황->노랑->붉은자홍, 청록->파랑->보라, 초록->민트->금색)
+  const warm = h < 75 || h > 330;                 // 따뜻한 색은 노랑/붉은자홍 쪽으로, 차가운 색은 보라 쪽으로 이동
+  const dirH = warm ? -1 : 1;
   const pal={
-    deep:  hslHex(h-8, clamp(sat*1.05,0,1), Math.max(0.10,l*0.42)),
+    deep:  hslHex(h - dirH*18, clamp(sat*1.08,0,1), Math.max(0.09,l*0.40)),
     main:  hslHex(h, sat, l),
-    light: hslHex(h+5, clamp(sat*0.95,0,1), Math.min(0.72,l+0.19)),
-    core:  hslHex(h+7, clamp(sat*0.84,0,1), Math.min(0.80,l+0.31)),
-    accent:hslHex(h + (h > 40 && h < 170 ? -30 : 28), clamp(sat,0,1), Math.min(0.64,l+0.06)),  // 따뜻한 색은 붉은 쪽으로
+    light: hslHex(h + dirH*16, clamp(sat*0.96,0,1), Math.min(0.72,l+0.19)),
+    core:  hslHex(h + dirH*30, clamp(sat*0.88,0,1), Math.min(0.82,l+0.32)),
+    alt:   hslHex(h + dirH*58, clamp(sat,0,1), Math.min(0.66,l+0.10)),   // 두 번째 색 (그라데이션 중간/끝)
+    accent:hslHex(h + dirH*96, clamp(sat,0,1), Math.min(0.64,l+0.06)),  // 대비색 포인트
+    gold:  '#ffd76a',
   };
   _fxPalCache[color]=pal; return pal;
 }
@@ -1080,12 +1100,14 @@ function itemThumb(it) {
   const poly = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
   const blade = (x1, y1, x2, y2, w) => { // 검날: 밝은 면 + 어두운 면
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * w, ny = dx / L * w;
-    poly([[x1 + nx, y1 + ny], [x2, y2], [x1 - nx, y1 - ny]]); g.fillStyle = '#e9eef7'; g.fill();
-    poly([[x1, y1], [x2, y2], [x1 - nx, y1 - ny]]); g.fillStyle = '#aeb9cc'; g.fill();
+    const bgd = g.createLinearGradient(x1, y1, x2, y2);   // 무기날: 강철->등급색->금색 그라데이션
+    bgd.addColorStop(0, '#8fa3bd'); bgd.addColorStop(0.45, '#eef3fb'); bgd.addColorStop(0.78, col); bgd.addColorStop(1, '#ffd76a');
+    poly([[x1 + nx, y1 + ny], [x2, y2], [x1 - nx, y1 - ny]]); g.fillStyle = bgd; g.fill();
+    poly([[x1, y1], [x2, y2], [x1 - nx, y1 - ny]]); g.fillStyle = 'rgba(70,85,115,.55)'; g.fill();
     g.strokeStyle = 'rgba(20,24,40,.55)'; g.lineWidth = 1; g.stroke();
   };
   const grip = (x1, y1, x2, y2) => { g.strokeStyle = '#6b4423'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  const gem = (x, y, r) => { poly([[x, y - r], [x + r * .8, y], [x, y + r], [x - r * .8, y]]); g.fillStyle = col; g.fill(); g.strokeStyle = '#fff8'; g.lineWidth = .8; g.stroke(); };
+  const gem = (x, y, r) => { poly([[x, y - r], [x + r * .8, y], [x, y + r], [x - r * .8, y]]); const gg2 = g.createRadialGradient(x - r*.3, y - r*.35, r*.1, x, y, r*1.2); gg2.addColorStop(0, '#ffffff'); gg2.addColorStop(0.4, lite); gg2.addColorStop(0.75, col); gg2.addColorStop(1, dark); g.fillStyle = gg2; g.fill(); g.strokeStyle = '#fff8'; g.lineWidth = .8; g.stroke(); };
   switch (kind) {
     case '검': blade(20, 36, 45, 9, 4.6); grip(20, 36, 11, 45); g.strokeStyle = '#ffd76a'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(15, 30); g.lineTo(26, 41); g.stroke(); gem(10, 46, 3.4); break;
     case '단검': blade(24, 34, 43, 15, 3.6); grip(24, 34, 15, 43); g.strokeStyle = '#ffd76a'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 29); g.lineTo(29, 38); g.stroke(); break;
@@ -1654,7 +1676,7 @@ function addText(x, y, str, color, size = 17) { G.texts.push({ x, y, str, color,
 const JOB_PARTICLE = { swordsman:'shard', spearman:'needle', mage:'diamond', healer:'cross', gunner:'spark' };
 function burst(x, y, color, n = 10, spd = 150, boost = false, shape) {
   n = Math.max(2, Math.round(n * (boost ? 2.0 : FX_SCALE))); spd *= boost ? 1.15 : 0.8;
-  const pal = fxPal(color), cols = [pal.main, pal.main, pal.light, pal.deep, pal.accent];
+  const pal = fxPal(color), cols = [pal.main, pal.alt, pal.light, pal.core, pal.accent, pal.gold, pal.deep];
   const shp = shape || G._fxShape || 'orb';   // 직업마다 파편 형태가 다름 (검사 샤드/창 바늘/마법 다이아/힐러 십자/거너 스파크)
   for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), v = rand(spd * 0.3, spd);
     G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 45, t: 0, life: rand(0.25, 0.6),
@@ -2333,8 +2355,8 @@ function render() {
       ctx.globalAlpha = 0.5; ctx.fillStyle = '#080418';   // 압출 그림자면
       ctx.beginPath(); ctx.ellipse(rr * 0.3, W * 0.55, L * 0.52, W * 0.55, 0, 0, 7); ctx.fill();
       const bg2 = ctx.createLinearGradient(0, -W, 0, W);
-      bg2.addColorStop(0, pal.core); bg2.addColorStop(0.35, pal.light);
-      bg2.addColorStop(0.65, pal.main); bg2.addColorStop(1, pal.deep);
+      bg2.addColorStop(0, pal.gold); bg2.addColorStop(0.28, pal.core); bg2.addColorStop(0.52, pal.light);
+      bg2.addColorStop(0.74, pal.main); bg2.addColorStop(0.9, pal.alt); bg2.addColorStop(1, pal.deep);
       ctx.globalAlpha = 1; ctx.fillStyle = bg2;
       ctx.beginPath();
       if (pr.fx === 'shotgun') {  // 펠릿: 울퉁불퉁한 구
@@ -2376,7 +2398,9 @@ function render() {
         ctx.closePath();
       };
       shapePath(rr * 0.45, rr * 0.55, 1); ctx.fillStyle = pal.deep; ctx.fill();       // 압출 그림자면
-      shapePath(0, 0, 1); ctx.fillStyle = pal.main; ctx.fill();                        // 메인면
+      const ptg = ctx.createLinearGradient(-rr * 2, -rr, rr * 2, rr);
+      ptg.addColorStop(0, pal.core); ptg.addColorStop(0.45, pal.main); ptg.addColorStop(0.78, pal.alt); ptg.addColorStop(1, pal.accent);
+      shapePath(0, 0, 1); ctx.fillStyle = ptg; ctx.fill();                             // 메인면 (다색 그라데이션)
       shapePath(-rr * 0.3, -rr * 0.38, 0.5); ctx.fillStyle = pal.core; ctx.fill();    // 하이라이트면
       ctx.restore();
     });
@@ -3566,12 +3590,16 @@ function drawEffect(ef, cam) {
       ctx.fillStyle = zi % 2 ? pal.deep : shade(pal.deep.startsWith('#') ? pal.deep : '#223', 18); ctx.fill();
     }
     bladePath(R, thick, thick * 0.10, thick * 0.22); ctx.fillStyle = pal.deep; ctx.fill();   // 그림자면
-    const gr = ctx.createLinearGradient(0, -R, 0, R);
-    gr.addColorStop(0, pal.core); gr.addColorStop(0.28, pal.light);
-    gr.addColorStop(0.58, pal.main); gr.addColorStop(1, pal.deep);
+    const gr = ctx.createLinearGradient(-R, -R, R, R);   // 다색 그라데이션: 코어->밝은색->메인->두 번째 색->그림자
+    gr.addColorStop(0, pal.core); gr.addColorStop(0.24, pal.light);
+    gr.addColorStop(0.50, pal.main); gr.addColorStop(0.76, pal.alt); gr.addColorStop(1, pal.deep);
     bladePath(R, thick, 0, 0); ctx.fillStyle = gr; ctx.fill();                                // 메인 면
-    bladePath(R - thick * 0.16, thick * 0.46, 0, 0); ctx.fillStyle = pal.light; ctx.fill();  // 밝은 날면 띠
-    bladePath(R + thick * 0.20, thick * 0.20, 0, 0); ctx.fillStyle = pal.core; ctx.fill();   // 바깥 코어 엣지 면
+    const gr2 = ctx.createLinearGradient(-R, 0, R, 0);
+    gr2.addColorStop(0, pal.alt); gr2.addColorStop(0.5, pal.core); gr2.addColorStop(1, pal.gold);
+    bladePath(R - thick * 0.16, thick * 0.46, 0, 0); ctx.fillStyle = gr2; ctx.fill();         // 밝은 날면 띠 (다색)
+    const gr3 = ctx.createLinearGradient(0, -R, 0, R);
+    gr3.addColorStop(0, pal.gold); gr3.addColorStop(0.5, pal.core); gr3.addColorStop(1, pal.accent);
+    bladePath(R + thick * 0.20, thick * 0.20, 0, 0); ctx.fillStyle = gr3; ctx.fill();         // 바깥 코어 엣지 면 (다색)
     // 바깥 날선 + 안쪽 액센트선 (면 위에 얹는 마감)
     ctx.globalAlpha = Math.min(1, alpha + 0.3);
     ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(3, thick * 0.14);
@@ -3583,15 +3611,15 @@ function drawEffect(ef, cam) {
     for (let i = 0; i < 5; i++) { const t = 0.14 + i * 0.18, a = a0 + (a1 - a0) * t;
       const rr = R + thick * (0.52 + 0.16 * prof(t)), sz = thick * (0.16 + 0.14 * prof(t));
       const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
-      ctx.fillStyle = i % 2 ? pal.accent : pal.core;
+      ctx.fillStyle = [pal.accent, pal.core, pal.gold, pal.alt, pal.light][i % 5];
       ctx.beginPath(); ctx.moveTo(px, py - sz); ctx.lineTo(px + sz * 0.55, py);
       ctx.lineTo(px, py + sz); ctx.lineTo(px - sz * 0.55, py); ctx.closePath(); ctx.fill(); }
   };
   /* 음영 구체 폭발 */
   const orbBlast = (cx, cy, R, alpha) => {
     const gr = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.42, R * 0.06, cx, cy, R);
-    gr.addColorStop(0, pal.core); gr.addColorStop(0.30, pal.light);
-    gr.addColorStop(0.60, pal.main); gr.addColorStop(0.86, pal.deep); gr.addColorStop(1, pal.deep);
+    gr.addColorStop(0, pal.gold); gr.addColorStop(0.18, pal.core); gr.addColorStop(0.40, pal.light);
+    gr.addColorStop(0.62, pal.main); gr.addColorStop(0.82, pal.alt); gr.addColorStop(1, pal.deep);
     ctx.globalAlpha = alpha; ctx.fillStyle = gr;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
     ctx.globalAlpha = Math.min(1, alpha + 0.25); ctx.strokeStyle = pal.accent; ctx.lineWidth = Math.max(2, R * 0.045);
@@ -3607,7 +3635,10 @@ function drawEffect(ef, cam) {
   const groundRing = (cx, cy, R, alpha, thick) => {
     ctx.globalAlpha = clamp(alpha, 0.25, 0.72); ctx.strokeStyle = pal.deep; ctx.lineWidth = thick;
     ctx.beginPath(); ctx.ellipse(cx, cy + thick * 0.5, R, R * 0.34, 0, Math.PI, 2 * Math.PI); ctx.stroke();
-    ctx.globalAlpha = clamp(alpha + 0.12, 0.3, 0.85); ctx.strokeStyle = pal.main; ctx.lineWidth = thick;
+    const rg = ctx.createLinearGradient(cx - R, cy, cx + R, cy);
+    rg.addColorStop(0, pal.deep); rg.addColorStop(0.3, pal.main); rg.addColorStop(0.55, pal.core);
+    rg.addColorStop(0.8, pal.alt); rg.addColorStop(1, pal.accent);
+    ctx.globalAlpha = clamp(alpha + 0.12, 0.3, 0.85); ctx.strokeStyle = rg; ctx.lineWidth = thick;
     ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.34, 0, 0, Math.PI); ctx.stroke();
     ctx.globalAlpha = clamp(alpha + 0.2, 0.35, 0.92); ctx.strokeStyle = pal.core; ctx.lineWidth = thick * 0.36;
     ctx.beginPath(); ctx.ellipse(cx, cy - thick * 0.32, R * 0.99, R * 0.34, 0, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
@@ -3616,13 +3647,34 @@ function drawEffect(ef, cam) {
     // 터졌을 때 바닥 영역은 반투명 (본체 이펙트는 불투명)
     ctx.globalAlpha = clamp(alpha, 0.18, 0.45); ctx.fillStyle = '#080418';
     ctx.beginPath(); ctx.ellipse(cx + R * 0.08, cy + R * 0.10, R, R * 0.26, 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = clamp(alpha + 0.08, 0.22, 0.52); ctx.fillStyle = pal.main;
+    const gg = ctx.createRadialGradient(cx, cy, 2, cx, cy, R);
+    gg.addColorStop(0, pal.core); gg.addColorStop(0.45, pal.main); gg.addColorStop(0.78, pal.alt); gg.addColorStop(1, pal.deep);
+    ctx.globalAlpha = clamp(alpha + 0.08, 0.22, 0.52); ctx.fillStyle = gg;
     ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.82, R * 0.21, 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = clamp(alpha + 0.14, 0.26, 0.60); ctx.fillStyle = pal.light;
+    ctx.globalAlpha = clamp(alpha + 0.14, 0.26, 0.60); ctx.fillStyle = pal.gold;
     ctx.beginPath(); ctx.ellipse(cx - R * 0.16, cy - R * 0.05, R * 0.42, R * 0.11, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
   };
 
+  /* 무기 모양+무기색: 검기(반투명)와 별개로 실제 검 실루엣(강철날 그라데이션/금 가드/갈색 손잡이)을 휘두름 */
+  const swordFx = (R, ang, alpha) => {
+    ctx.save(); ctx.rotate(ang); ctx.translate(R * 0.18, 0);
+    const L = R * 1.05, W = Math.max(7, R * 0.075);
+    ctx.globalAlpha = alpha;
+    const bgd = ctx.createLinearGradient(0, -W, L, W);
+    bgd.addColorStop(0, '#7e93b3'); bgd.addColorStop(0.35, '#eef3fb'); bgd.addColorStop(0.72, pal.light); bgd.addColorStop(1, pal.gold);
+    ctx.fillStyle = bgd; ctx.beginPath();                       // 검날
+    ctx.moveTo(0, -W); ctx.lineTo(L * 0.82, -W * 0.72); ctx.lineTo(L, 0); ctx.lineTo(L * 0.82, W * 0.72); ctx.lineTo(0, W);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(70,85,115,.5)'; ctx.beginPath();     // 날 음영면
+    ctx.moveTo(0, 0); ctx.lineTo(L, 0); ctx.lineTo(L * 0.82, W * 0.72); ctx.lineTo(0, W); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(1.6, W * 0.28);   // 날 중심선
+    ctx.beginPath(); ctx.moveTo(L * 0.06, 0); ctx.lineTo(L * 0.9, 0); ctx.stroke();
+    ctx.fillStyle = pal.gold; ctx.fillRect(-W * 0.55, -W * 2.1, W * 0.9, W * 4.2);  // 가드 (금색)
+    ctx.fillStyle = '#6b4423'; ctx.fillRect(-L * 0.20, -W * 0.62, L * 0.20, W * 1.24); // 손잡이 (갈색)
+    ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.arc(-L * 0.23, 0, W * 0.95, 0, 7); ctx.fill(); // 폼멜 보석
+    ctx.restore();
+  };
   if (ef.kind === 'slash') {
     const aMul = ef.dense ? 1.6 : 1;   // 창술사 회전 창격 베기는 반반투명(더 진하게), 검사 베기는 기존 반투명 유지
     const R = ef.r * dep * (0.5 + p * 0.62), thick = (ef.big ? 86 : 42) * dep;
@@ -3639,6 +3691,7 @@ function drawEffect(ef, cam) {
     crescent(R * 0.90, thick, -1.3 + p * 0.85, 0.95 + p * 0.85, Math.min(0.88, 0.52 * aMul)); // 메인 면 (베기 반투명 / 창술사 반반투명)
     crescent(R * 0.62, thick * 0.55, -1.18 + p * 0.85, 0.82 + p * 0.85, Math.min(0.75, 0.42 * aMul)); // 안쪽 보조
     crescent(R * 1.04, thick * 0.30, -1.22 + p * 0.85, 0.88 + p * 0.85, Math.min(0.82, 0.48 * aMul)); // 바깥 얇은 면
+    swordFx(R * 0.92, -1.05 + p * 1.9, 0.92);   // 무기 모양은 또렷하게, 검기만 반투명
     // 소용돌이 아크: 검기 안쪽을 감는 빛 띠
     for (let i = 0; i < 3; i++) {
       ctx.globalAlpha = Math.min(0.9, 0.55 * aMul); ctx.strokeStyle = i % 2 ? pal.accent : pal.core;
@@ -3698,7 +3751,7 @@ function drawEffect(ef, cam) {
     const trail = (x2, y2, wdt) => {
       [[wdt * 0.4, pal.deep, 0.7], [0, pal.main, 0.9], [-wdt * 0.36, pal.light, 0.75]].forEach(([dy, col, a]) => {
         const tg = ctx.createLinearGradient(x2, y2 + dy, hx, hy + dy);
-        tg.addColorStop(0, col); tg.addColorStop(1, col);
+        tg.addColorStop(0, pal.deep); tg.addColorStop(0.45, col); tg.addColorStop(0.8, pal.alt); tg.addColorStop(1, pal.core);
         ctx.globalAlpha = 1; ctx.strokeStyle = tg; ctx.lineWidth = wdt * 0.72;   // 떨어지는 것(메테오/폭탄)은 궤적까지 불투명
         ctx.beginPath(); ctx.moveTo(x2, y2 + dy); ctx.lineTo(hx, hy + dy * 0.4); ctx.stroke();
       });
@@ -3777,9 +3830,9 @@ function drawEffect(ef, cam) {
     // 원통 기둥: 가로 그라데이션(어둠-메인-코어-메인-어둠) + 나선 밴드 + 바닥 토러스
     const pw = ef.r * dep * (0.6 + p * 0.55), top = ef.y - 380, bot = ef.y + 4;
     const gr = ctx.createLinearGradient(x - pw, 0, x + pw, 0);
-    gr.addColorStop(0, pal.deep); gr.addColorStop(0.22, pal.deep);
-    gr.addColorStop(0.42, pal.main); gr.addColorStop(0.52, pal.core);
-    gr.addColorStop(0.64, pal.main); gr.addColorStop(0.84, pal.deep); gr.addColorStop(1, pal.deep);
+    gr.addColorStop(0, pal.deep); gr.addColorStop(0.20, pal.alt);
+    gr.addColorStop(0.40, pal.main); gr.addColorStop(0.52, pal.gold);
+    gr.addColorStop(0.64, pal.light); gr.addColorStop(0.84, pal.accent); gr.addColorStop(1, pal.deep);
     ctx.globalAlpha = 0.72; ctx.fillStyle = gr;   // 빛기둥 = 반투명
     ctx.beginPath();
     ctx.moveTo(x - pw, bot); ctx.lineTo(x - pw * 0.72, top + 40);
@@ -3802,6 +3855,7 @@ function drawEffect(ef, cam) {
     ctx.save(); ctx.translate(-26 * dep, 5 * dep); crescent(ef.r * dep * 0.86, 42 * dep, -1.25, 1.15, 0.34); ctx.restore();
     crescent(ef.r * dep * 0.92, 76 * dep, -1.25, 1.15, 0.58);   // 월광검도 베기 계열 = 반투명
     crescent(ef.r * dep * 0.60, 30 * dep, -1.15, 1.05, 0.45);
+    swordFx(ef.r * dep * 0.88, 0.15, 0.92);
     for (let i = 0; i < 10; i++) { const a = -1.15 + i * 0.26;
       const rr = ef.r * dep * (1.12 + (i % 3) * 0.09), sz = (9 - Math.abs(i - 4.5)) * dep + 4 * dep;
       ctx.globalAlpha = 0.8; ctx.fillStyle = i % 2 ? pal.accent : pal.core;
@@ -3814,7 +3868,14 @@ function drawEffect(ef, cam) {
     const cone = (dy, col, a) => { ctx.globalAlpha = 1; ctx.fillStyle = col;
       ctx.beginPath(); ctx.moveTo(0, dy - hw * 0.5); ctx.lineTo(len, dy); ctx.lineTo(0, dy + hw * 0.5);
       ctx.quadraticCurveTo(len * 0.45, dy, 0, dy - hw * 0.5); ctx.fill(); };
-    cone(hw * 0.42, pal.deep, 0.8); cone(0, pal.main, 0.95); cone(-hw * 0.30, pal.light, 0.85);
+    cone(hw * 0.42, pal.deep, 0.8);
+    const tg2 = ctx.createLinearGradient(0, -hw, len, hw);   // 창날: 강철-스킬색-금색 다색 그라데이션 (불투명)
+    tg2.addColorStop(0, '#dfe8f5'); tg2.addColorStop(0.35, pal.light); tg2.addColorStop(0.65, pal.main); tg2.addColorStop(1, pal.gold);
+    cone(0, tg2, 0.95); cone(-hw * 0.30, pal.core, 0.85);
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 5 * dep; ctx.lineCap = 'round';  // 창 자루 (무기색)
+    ctx.beginPath(); ctx.moveTo(-len * 0.55, hw * 0.55); ctx.lineTo(len * 0.18, hw * 0.10); ctx.stroke();
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 3 * dep;    // 술 장식
+    ctx.beginPath(); ctx.moveTo(len * 0.05, hw * 0.18); ctx.lineTo(-len * 0.12, hw * 1.15); ctx.stroke();
     ctx.globalAlpha = 1; ctx.strokeStyle = pal.core; ctx.lineWidth = 3.4 * dep;
     ctx.beginPath(); ctx.moveTo(len * 0.3, -hw * 0.34); ctx.lineTo(len, 0); ctx.lineTo(len * 0.3, hw * 0.34); ctx.stroke();
     ctx.globalAlpha = 1; ctx.strokeStyle = pal.accent; ctx.lineWidth = 2 * dep;
@@ -3843,7 +3904,10 @@ function drawEffect(ef, cam) {
       const rr = ef.r * dep * (0.35 + p * 0.65) * (1 - i * 0.14), a0 = G.time * 13 + i * 1.7, yy = (i - 1.5) * 17 * dep;
       ctx.globalAlpha = 0.80; ctx.strokeStyle = pal.deep; ctx.lineWidth = (14 - i * 2.5) * dep;  // 회전 창격 = 반반투명
       ctx.beginPath(); ctx.ellipse(0, yy + 7 * dep, rr, rr * 0.42, 0, a0, a0 + 3.8); ctx.stroke();
-      ctx.globalAlpha = 0.88; ctx.strokeStyle = i % 2 ? pal.light : pal.main;
+      const vg = ctx.createLinearGradient(-rr, yy, rr, yy);
+      vg.addColorStop(0, pal.deep); vg.addColorStop(0.35, pal.main); vg.addColorStop(0.6, pal.core);
+      vg.addColorStop(0.85, pal.alt); vg.addColorStop(1, pal.accent);
+      ctx.globalAlpha = 0.88; ctx.strokeStyle = vg;
       ctx.beginPath(); ctx.ellipse(0, yy, rr, rr * 0.42, 0, a0, a0 + 3.8); ctx.stroke();
       ctx.globalAlpha = 0.96; ctx.strokeStyle = pal.core; ctx.lineWidth = (5 - i) * dep;
       ctx.beginPath(); ctx.ellipse(0, yy - 5 * dep, rr * 0.99, rr * 0.42, 0, a0 + 0.2, a0 + 3.4); ctx.stroke();
@@ -3875,7 +3939,7 @@ function drawEffect(ef, cam) {
       const cx2 = x, cy2 = bodyCenterY(ef.y), ex2 = x + Math.sin(a) * len, ey2 = cy2 - Math.cos(a) * len * 0.82;
       const wdt = (i === 4 ? 17 : 8) * dep, pxn = Math.cos(a), pyn = Math.sin(a);
       const gr = ctx.createLinearGradient(cx2, cy2, ex2, ey2);
-      gr.addColorStop(0, pal.core); gr.addColorStop(0.5, pal.main); gr.addColorStop(1, pal.deep);
+      gr.addColorStop(0, pal.gold); gr.addColorStop(0.35, pal.core); gr.addColorStop(0.65, pal.main); gr.addColorStop(0.88, pal.alt); gr.addColorStop(1, pal.deep);
       ctx.globalAlpha = 1; ctx.fillStyle = gr;   // 신성 폭발 = 불투명
       ctx.beginPath();
       ctx.moveTo(cx2 + pxn * wdt, cy2 + pyn * wdt); ctx.lineTo(ex2, ey2); ctx.lineTo(cx2 - pxn * wdt, cy2 - pyn * wdt);
@@ -3883,7 +3947,7 @@ function drawEffect(ef, cam) {
     }
     ctx.globalAlpha = 1;
     const cg = ctx.createLinearGradient(x, headY(ef.y) - 92 * dep, x, headY(ef.y) + 58 * dep);
-    cg.addColorStop(0, pal.core); cg.addColorStop(0.55, pal.light); cg.addColorStop(1, pal.main);
+    cg.addColorStop(0, pal.gold); cg.addColorStop(0.4, pal.core); cg.addColorStop(0.72, pal.light); cg.addColorStop(1, pal.alt);
     ctx.fillStyle = cg;
     ctx.fillRect(x - 7 * dep, headY(ef.y) - 92 * dep, 14 * dep, 150 * dep);
     ctx.fillRect(x - 46 * dep, headY(ef.y) - 52 * dep, 92 * dep, 13 * dep);
@@ -3958,7 +4022,11 @@ function drawEffect(ef, cam) {
   } else if (ef.kind === 'cast') { // 시전 서명: 직업마다 다른 형태 (공통 충격파 링 교체)
     const cy2 = bodyCenterY(ef.y), R = ef.r * dep * (0.55 + p * 0.6), a = 1 - p * 0.55;
     ctx.translate(x, cy2); ctx.scale(ef.dir || 1, 1);
-    const poly = (pts, col, al, dx = 0, dy = 0) => { ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath();
+    const poly = (pts, col, al, dx = 0, dy = 0) => { ctx.globalAlpha = al;
+      const xs = pts.map(q => q[0] + dx), ys = pts.map(q => q[1] + dy);
+      const pg = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      pg.addColorStop(0, pal.deep); pg.addColorStop(0.38, col); pg.addColorStop(0.72, pal.alt); pg.addColorStop(1, pal.core);
+      ctx.fillStyle = pg; ctx.beginPath();
       pts.forEach(([px2, py2], i) => i ? ctx.lineTo(px2 + dx, py2 + dy) : ctx.moveTo(px2 + dx, py2 + dy)); ctx.closePath(); ctx.fill(); };
     if (ef.fx === 'swordsman') {          // 교차하는 두 검날 (압출 그림자면 포함)
       [-0.72, 0.72].forEach((rot, i) => { ctx.save(); ctx.rotate(rot + (p - 0.5) * 0.5 * (i ? -1 : 1));
@@ -4010,7 +4078,11 @@ function drawEffect(ef, cam) {
   } else if (ef.kind === 'hitfx') { // 판정 결과: 스킬마다 다른 명중 자국 (공통 파편 폭발 교체)
     const cy2 = bodyCenterY(ef.y), R = ef.r * dep * (0.6 + p * 0.55), a = 1 - p * 0.6;
     ctx.translate(x, cy2); ctx.scale(ef.dir || 1, 1);
-    const poly = (pts, col, al, dx = 0, dy = 0) => { ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath();
+    const poly = (pts, col, al, dx = 0, dy = 0) => { ctx.globalAlpha = al;
+      const xs = pts.map(q => q[0] + dx), ys = pts.map(q => q[1] + dy);
+      const pg = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      pg.addColorStop(0, pal.deep); pg.addColorStop(0.38, col); pg.addColorStop(0.72, pal.alt); pg.addColorStop(1, pal.core);
+      ctx.fillStyle = pg; ctx.beginPath();
       pts.forEach(([px2, py2], i) => i ? ctx.lineTo(px2 + dx, py2 + dy) : ctx.moveTo(px2 + dx, py2 + dy)); ctx.closePath(); ctx.fill(); };
     const cutBlade = (rot, al, k = 1) => { ctx.save(); ctx.rotate(rot);
       const blade = [[-R * k, -R * 0.13 * k], [R * 0.72 * k, -R * 0.20 * k], [R * 1.05 * k, 0], [R * 0.72 * k, R * 0.20 * k], [-R * k, R * 0.13 * k]];
@@ -4088,7 +4160,7 @@ function drawEffect(ef, cam) {
       ctx.globalAlpha = a * 0.85; ctx.fillStyle = '#0a0618';
       ctx.beginPath(); ctx.ellipse(R * 0.05, R * 0.06, R * 0.95, R * 0.16, 0, 0, 7); ctx.fill();
       const gr = ctx.createLinearGradient(-R, 0, R, 0);
-      gr.addColorStop(0, pal.deep); gr.addColorStop(0.5, pal.core); gr.addColorStop(1, pal.deep);
+      gr.addColorStop(0, pal.deep); gr.addColorStop(0.3, pal.alt); gr.addColorStop(0.5, pal.gold); gr.addColorStop(0.72, pal.core); gr.addColorStop(1, pal.deep);
       ctx.globalAlpha = a; ctx.fillStyle = gr;
       ctx.beginPath(); ctx.ellipse(0, 0, R * 0.95, R * 0.11, 0, 0, 7); ctx.fill();
       ctx.restore(); };
@@ -4130,7 +4202,7 @@ function drawEffect(ef, cam) {
     ctx.translate(x, cy2); ctx.scale(ef.dir || 1, 1);
     for (let i = 0; i < 3; i++) { const yy = (i - 1) * R * 0.30, len = R * (1.15 - Math.abs(i - 1) * 0.28) * (0.5 + p * 0.7);
       const gr = ctx.createLinearGradient(-len * 0.2, 0, len, 0);
-      gr.addColorStop(0, pal.deep); gr.addColorStop(0.55, pal.main); gr.addColorStop(1, pal.core);
+      gr.addColorStop(0, pal.deep); gr.addColorStop(0.35, pal.alt); gr.addColorStop(0.62, pal.main); gr.addColorStop(0.85, pal.light); gr.addColorStop(1, pal.gold);
       ctx.globalAlpha = 0.62 - Math.abs(i - 1) * 0.14; ctx.fillStyle = gr;
       ctx.beginPath();
       ctx.moveTo(-len * 0.25, yy - R * 0.10);
@@ -4145,7 +4217,10 @@ function drawEffect(ef, cam) {
     groundGlow(x, ef.y + 8, R * 0.9, (1 - p) * 0.5);
     for (let i = -3; i <= 3; i++) { const bx = x + i * R * 0.30, hh = R * (1.5 - Math.abs(i) * 0.24) * Math.sin(Math.min(1, p * 1.6) * Math.PI * 0.62);
       const sway = Math.sin(G.time * 16 + i * 2.2) * R * 0.08;
-      const tongue = (k, col) => { ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.beginPath();
+      const tongue = (k, col) => { ctx.globalAlpha = 1;
+        const fg = ctx.createLinearGradient(bx, ef.y + 6, bx + sway, ef.y - hh * k);
+        fg.addColorStop(0, pal.deep); fg.addColorStop(0.35, col); fg.addColorStop(0.72, pal.alt); fg.addColorStop(1, pal.gold);
+        ctx.fillStyle = fg; ctx.beginPath();
         ctx.moveTo(bx - R * 0.21 * k, ef.y + 6);
         ctx.quadraticCurveTo(bx - R * 0.16 * k, ef.y - hh * 0.5 * k, bx + sway * k, ef.y - hh * k);
         ctx.quadraticCurveTo(bx + R * 0.20 * k, ef.y - hh * 0.42 * k, bx + R * 0.21 * k, ef.y + 6);
@@ -4267,7 +4342,12 @@ function renderInventory() {
   const ch = G.player.ch, st = calcStats(G.job, ch);
   const cv = $('inv-portrait'), g = cv.getContext('2d');
   g.clearRect(0, 0, 144, 180);
-  drawRig3D(g, 'hero-' + G.job.id, 72, 176, 168, idlePose3D(1), { colors: charColors(G.job.id) });
+  const pim = hqImg('hero-' + G.job.id);
+  if (pim) { // 원본 비율 그대로 (늘어짐/관절 쪼개짐 없이 contain)
+    const sc = Math.min(132 / pim.naturalWidth, 168 / pim.naturalHeight);
+    const dw = pim.naturalWidth * sc, dh = pim.naturalHeight * sc;
+    g.drawImage(pim, (144 - dw) / 2, 176 - dh, dw, dh);
+  } else drawRig3D(g, 'hero-' + G.job.id, 72, 176, 168, idlePose3D(1), { colors: charColors(G.job.id) });
   $('inv-stats').innerHTML =
     `${G.player.name} · ${G.job.name} Lv.${ch.level}<br>` +
     `최대 HP <b>${fmt(st.maxHp)}</b><br>최대 MP <b>${fmt(st.maxMp)}</b><br>` +
