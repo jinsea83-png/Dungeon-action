@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>던전 액션 — 횡스크롤 파티 액션</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="rotate-wrap">
+  <div id="stage16x9">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <!-- ===== HUD ===== -->
+    <div id="hud" class="hidden">
+      <div id="party-frames"></div>
+      <div id="top-center">
+        <div id="stage-title">어둠의 숲</div>
+        <div id="objective">몬스터를 처치하세요!</div>
+        <div id="wave-bar"><div id="wave-fill"></div><span id="wave-text">0 / 0</span></div>
+        <div id="boss-bar" class="hidden"><div id="boss-name">보스</div><div id="boss-track"><div id="boss-fill"></div></div></div>
+      </div>
+      <div id="top-right">
+        <button class="icon-btn" id="btn-inv" title="인벤토리 (I)">🎒</button>
+        <button class="icon-btn" id="btn-sound" title="사운드">🔊</button>
+        <button class="icon-btn" id="btn-full" title="전체화면">⛶</button>
+        <button class="icon-btn" id="btn-exit" title="나가기">✕</button>
+      </div>
+      <div id="combo" class="hidden"><span id="combo-num">0</span><small>콤보</small></div>
+      <div id="exp-bar"><span id="exp-label">EXP Lv.1</span><div id="exp-track"><div id="exp-fill"></div></div><span id="exp-pct">0%</span><span id="gold-label">🪙 0</span></div>
+      <div id="toast"></div>
+
+      <!-- touch controls -->
+      <div id="joystick"><div id="joy-knob"></div></div>
+      <div id="touch-btns">
+        <button class="skill-btn" id="btn-skill2"><span class="sk-mp"></span><span class="sk-icon">✦</span><span class="sk-name">스킬2</span><span class="sk-cd"></span></button>
+        <button class="skill-btn" id="btn-skill3"><span class="sk-mp"></span><span class="sk-icon">★</span><span class="sk-name">궁극기</span><span class="sk-cd"></span></button>
+        <button class="skill-btn" id="btn-skill1"><span class="sk-mp"></span><span class="sk-icon">◆</span><span class="sk-name">스킬1</span><span class="sk-cd"></span></button>
+        <button class="skill-btn small" id="btn-dash"><span class="sk-icon">💨</span><span class="sk-name">대시</span></button>
+        <button class="skill-btn small" id="btn-potion"><span class="sk-icon">🧪</span><span class="sk-name">포션</span><span class="sk-count" id="potion-count">0</span></button>
+        <button class="skill-btn atk" id="btn-atk"><span class="sk-icon">⚔</span><span class="sk-name">공격</span></button>
+      </div>
+    </div>
+
+    <!-- ===== Splash / Title ===== -->
+    <div id="screen-title" class="screen">
+      <img id="title-bg" src="assets/splash.jpg" alt="">
+      <div id="title-logo">
+        <img id="title-icon" src="assets/icon.jpg" alt="">
+        <h1>던전 액션</h1>
+        <p>DUNGEON ACTION · 4인 파티 횡스크롤 액션</p>
+      </div>
+      <div id="title-start">▶ 화면을 눌러 시작</div>
+      <div id="title-foot">검사 · 창술사 · 마법사 · 힐러 · 거너 — 8던전 × 5스테이지, 총 40스테이지</div>
+    </div>
+
+    <!-- ===== Job select ===== -->
+    <div id="screen-job" class="screen hidden">
+      <div id="job-main">
+        <div id="job-left">
+          <div id="job-head"><h1 class="game-title">클래스 선택</h1><small>CHOOSE YOUR CLASS</small>
+            <span id="job-sub">⚔ 모험을 시작할 영웅을 선택하세요</span></div>
+          <div id="job-cards"></div>
+          <p class="hint">캐릭터는 게임 내에서도 변경할 수 있습니다. · 카드를 두 번 누르면 바로 시작</p>
+        </div>
+        <div id="job-detail"></div>
+      </div>
+    </div>
+
+    <!-- ===== Stage / party lobby ===== -->
+    <div id="screen-lobby" class="screen hidden">
+      <h2 class="screen-title">스테이지 선택</h2>
+      <div id="lobby-body">
+        <div id="stage-wrap">
+          <div id="dungeon-tabs"></div>
+          <div id="stage-cards"></div>
+          <div id="stage-detail"></div>
+          <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금 (테스트용)</button>
+        </div>
+        <div id="party-panel">
+          <h3>👥 파티 (최대 4인)</h3>
+          <div class="row"><input id="input-name" maxlength="10" placeholder="캐릭터 이름"></div>
+          <div class="row">
+            <button class="gold-btn" id="btn-create-room">방 만들기</button>
+            <input id="input-room-code" maxlength="6" placeholder="방 코드" style="text-transform:uppercase">
+            <button class="gold-btn" id="btn-join-room">입장</button>
+          </div>
+          <div id="room-info">서버 없이도 혼자 플레이할 수 있어요.</div>
+          <ul id="member-list"></ul>
+        </div>
+      </div>
+      <div class="row center">
+        <button class="gold-btn ghost" id="btn-back-job">← 직업 변경</button>
+        <button class="gold-btn big" id="btn-start-solo">▶ 혼자 시작</button>
+        <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
+      </div>
+      <p class="hint">이동: WASD/방향키 · ←/→ 두 번 = 대시 · 공격: J · 스킬: K / L / ; (또는 1·2·3) · 대시: Space · 인벤토리: I · 포션: Q</p>
+    </div>
+
+    <!-- ===== Inventory ===== -->
+    <div id="screen-inv" class="screen overlay hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>🎒 인벤토리</h2><button class="icon-btn" id="btn-inv-close">✕</button></div>
+        <div id="inv-body">
+          <div id="inv-left">
+            <canvas id="inv-portrait" width="144" height="180"></canvas>
+            <div id="inv-stats"></div>
+            <div id="equip-slots"></div>
+          </div>
+          <div id="inv-right">
+            <div id="inv-grid"></div>
+            <div id="item-detail">아이템을 선택하세요.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Result modal ===== -->
+    <div id="screen-result" class="screen overlay hidden">
+      <div class="panel narrow">
+        <h2 id="result-title">스테이지 클리어!</h2>
+        <div id="result-body"></div>
+        <div class="row center">
+          <button class="gold-btn" id="btn-result-lobby">로비로</button>
+          <button class="gold-btn big" id="btn-result-next">다음 스테이지 ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Death modal ===== -->
+    <div id="screen-dead" class="screen overlay hidden">
+      <div class="panel narrow">
+        <h2>💀 쓰러졌습니다…</h2>
+        <p id="dead-body">마을에서 정신을 차렸습니다.</p>
+        <div class="row center">
+          <button class="gold-btn" id="btn-dead-lobby">로비로</button>
+          <button class="gold-btn big" id="btn-dead-retry">다시 도전</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rotate-hint" class="hidden">📱 화면을 가로로 돌리면 더 크게 볼 수 있어요</div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

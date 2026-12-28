@@ -1,0 +1,205 @@
+/* ============================================================
+   던전 액션 — 데이터 주도 설정 (config.js)
+   직업 / 던전 / 밸런스를 추가·수정하려면 이 파일만 고치면 됩니다.
+   브라우저(index.html)와 Node(밸런스 검증) 양쪽에서 읽을 수 있습니다.
+   ============================================================ */
+'use strict';
+
+/* ---------- 밸런스 곡선 ----------
+   s = 전체 스테이지 인덱스 0..39 (던전 d=0..7, 하위 k=0..4, s=d*5+k)
+   설계 목표:
+   - 권장 레벨을 따라가면 일반 몬스터 1마리 처치 1~2.5초, 스테이지 2~3분
+   - 보스전 25~45초, 피격 1회 = 최대 HP의 3~8%
+   - 스테이지 1회 클리어(처치+보상)로 권장 레벨 기준 약 0.9레벨 상승
+--------------------------------------------------------------- */
+const BALANCE = {
+  maxLevel: 40,
+  expNeed: lv => Math.round(140 + lv * 70 + lv * lv * 7),          // 레벨업 필요 경험치
+  recLevel: s => Math.min(40, 1 + Math.floor(s * 0.9)),            // 스테이지 권장 레벨
+  enemyHp: s => Math.round(55 + s * 22 + s * s * 0.95),            // 일반 몬스터 기준 HP
+  enemyAtk: s => Math.round(7 + s * 2.0 + s * s * 0.06),          // 일반 몬스터 기준 공격력
+  enemyExp: s => Math.round(10 + s * 2.6 + s * s * 0.13),          // 몬스터 1마리 경험치
+  enemyGold: s => Math.round(4 + s * 1.8),
+  clearExp: s => Math.round(65 + s * 27),                           // 클리어 보상 경험치
+  clearGold: s => Math.round(60 + s * 22),
+  bossHpMult: 15, bossAtkMult: 1.8, bossExpMult: 12,
+  subMult: [0.85, 0.95, 1.05, 1.12, 1.18],                         // 하위 스테이지 난이도 배율(5번째 보스전 잡몹 포함, 보스는 별도 배율)
+  mobCount: k => [13, 16, 19, 22, 8][k],                            // 하위 스테이지별 몬스터 수(보스전은 잡몹)
+  dropChance: 0.14, potionChance: 0.07,
+  // 등급 확률: s=0 → s=39 로 선형 보간 [일반,고급,희귀,영웅,전설]
+  rarityWeights: s => {
+    const a = [55, 28, 12, 4, 1], b = [24, 32, 26, 13, 5], t = s / 39;
+    return a.map((v, i) => v + (b[i] - v) * t);
+  },
+  rarityMult: [1, 1.35, 1.8, 2.4, 3.2],
+  itemWeaponAtk: (s, r) => Math.round((6 + s * 3.2) * BALANCE.rarityMult[r]),
+  itemArmorHp: (s, r) => Math.round((30 + s * 13) * BALANCE.rarityMult[r]),
+  itemArmorDef: (s, r) => Math.round((1 + s * 0.55) * BALANCE.rarityMult[r]),
+  itemAccAtk: (s, r) => Math.round((2 + s * 1.1) * BALANCE.rarityMult[r]),
+};
+
+/* ---------- 직업 (추가하려면 항목 하나 + 스프라이트 팔레트만 추가) ----------
+   skill.type: melee / thrust(다단 찌르기) / barrage(다단 난무) / projectile / aoe /
+               rain / heal / buff / dash — fx: 스킬 이름에 맞는 전용 연출 키
+------------------------------------------------------------------------------- */
+const JOBS = [
+  { id:'swordsman', name:'검사', role:'근접 · 균형형', weapon:'sword', ranged:false,
+    hp:360, mp:120, atk:30, def:6, speed:238, atkRange:96, atkRate:0.34,
+    growth:{hp:42, mp:9, atk:4.6, def:0.55},
+    palette:{H:'#24365e',S:'#f2c79b',E:'#1a1a2e',A:'#33549e',G:'#ffd76a',P:'#26304d',B:'#4a3220',R:'#d92b3a'},
+    desc:'대검 콤보로 전방을 쓸어버리는 근접 딜러. <b>월광검</b>으로 넓게 베고 <b>돌진 베기</b>로 파고듭니다.',
+    skills:[
+      {name:'월광검', icon:'🌙', type:'melee', fx:'moon', mult:2.6, range:270, mp:18, cd:5, color:'#7ae0ff', sfx:'slashBig'},
+      {name:'돌진 베기', icon:'💨', type:'dash', fx:'dashslash', mult:2.2, mp:14, cd:6, color:'#ffd76a', sfx:'dash'},
+      {name:'천검난무', icon:'⚔', type:'barrage', fx:'swordstorm', hits:14, mult:5.2, radius:380, mp:45, cd:18, color:'#bfe9ff', sfx:'ult'},
+    ]},
+  { id:'spearman', name:'창술사', role:'근접 · 긴 리치', weapon:'spear', ranged:false,
+    hp:330, mp:130, atk:28, def:5, speed:252, atkRange:128, atkRate:0.38,
+    growth:{hp:38, mp:10, atk:4.4, def:0.5},
+    palette:{H:'#c9d4e8',S:'#f6d3ae',E:'#1a1a2e',A:'#1f7a72',G:'#ffd76a',P:'#2c3e50',B:'#3a2a1c',R:'#7ae0d9'},
+    desc:'긴 창으로 안전거리에서 찌르는 창술사. <b>연속 찌르기</b>와 하늘에서 떨어지는 <b>창의 비</b>가 특기입니다.',
+    skills:[
+      {name:'연속 찌르기', icon:'🔱', type:'thrust', fx:'thrust', hits:6, mult:3.0, range:300, mp:18, cd:5, color:'#7ae0d9', sfx:'thrust'},
+      {name:'회전 창격', icon:'🌀', type:'aoe', fx:'vortex', mult:2.4, radius:270, mp:20, cd:8, color:'#a8fff2', sfx:'spin'},
+      {name:'창의 비', icon:'☄', type:'rain', fx:'spear', mult:4.6, count:20, mp:48, cd:18, color:'#7ae0d9', sfx:'rain'},
+    ]},
+  { id:'mage', name:'마법사', role:'원거리 · 광역 마법', weapon:'staff', ranged:true,
+    hp:270, mp:220, atk:34, def:3, speed:228, atkRange:430, atkRate:0.46,
+    growth:{hp:31, mp:16, atk:5.0, def:0.35},
+    palette:{H:'#7a3ad9',S:'#f6d3ae',E:'#2a1052',A:'#5b2ea6',G:'#ffb84d',P:'#3c1f6e',B:'#2c1c4d',R:'#ff7a3c'},
+    desc:'화염구와 메테오로 화면을 지우는 광역 마법사. 체력은 낮지만 화력은 최강입니다.',
+    skills:[
+      {name:'화염구', icon:'🔥', type:'projectile', fx:'fireball', mult:2.8, count:1, pierce:true, mp:20, cd:4, color:'#ff8a3c', sfx:'fire'},
+      {name:'빙결 폭발', icon:'❄', type:'aoe', fx:'ice', mult:2.6, radius:310, slow:0.45, mp:26, cd:9, color:'#9ae6ff', sfx:'ice'},
+      {name:'메테오', icon:'☄', type:'rain', fx:'meteor', mult:5.6, count:18, mp:60, cd:20, color:'#ff6a3c', sfx:'meteor'},
+    ]},
+  { id:'healer', name:'힐러', role:'지원 · 회복', weapon:'mace', ranged:true,
+    hp:300, mp:240, atk:25, def:4, speed:232, atkRange:380, atkRate:0.44,
+    growth:{hp:35, mp:17, atk:3.9, def:0.45},
+    palette:{H:'#f2d06b',S:'#fbe0bd',E:'#4d3510',A:'#f3ead8',G:'#ffd76a',P:'#d9c9a8',B:'#8a6a3a',R:'#ff9ab8'},
+    desc:'파티의 생명줄. <b>치유의 빛</b>으로 자신과 파티원을 회복하고 <b>축복</b>으로 공격력을 올립니다.',
+    skills:[
+      {name:'치유의 빛', icon:'✚', type:'heal', fx:'heal', mult:3.2, mp:30, cd:8, color:'#8fe38f', sfx:'heal'},
+      {name:'축복', icon:'✨', type:'buff', fx:'bless', buffAtk:0.35, buffSpeed:0.15, dur:12, mp:25, cd:16, color:'#ffe98a', sfx:'buff'},
+      {name:'신성 폭발', icon:'☀', type:'aoe', fx:'holy', mult:4.4, radius:350, healSelf:0.25, mp:55, cd:18, color:'#fff2b8', sfx:'holy'},
+    ]},
+  { id:'gunner', name:'거너', role:'원거리 · 연사', weapon:'gun', ranged:true,
+    hp:310, mp:150, atk:27, def:4, speed:258, atkRange:470, atkRate:0.24,
+    growth:{hp:36, mp:11, atk:4.3, def:0.45},
+    palette:{H:'#d94f2b',S:'#f2c79b',E:'#1a1a2e',A:'#3f6e46',G:'#c9a86a',P:'#4d3a26',B:'#33241a',R:'#ffd76a'},
+    desc:'빠른 연사와 관통탄으로 적을 녹이는 거너. <b>집중 사격</b>과 <b>융단 폭격</b>으로 전장을 뒤집습니다.',
+    skills:[
+      {name:'관통탄', icon:'🎯', type:'projectile', fx:'pierce', mult:2.4, count:1, pierce:true, mp:16, cd:4, color:'#ffd76a', sfx:'shot'},
+      {name:'산탄 사격', icon:'💥', type:'projectile', fx:'shotgun', mult:1.5, count:5, spread:true, mp:24, cd:7, color:'#ffb84d', sfx:'shotgun'},
+      {name:'융단 폭격', icon:'🚀', type:'rain', fx:'bomb', mult:5.0, count:24, mp:55, cd:19, color:'#ff9a5c', sfx:'bomb'},
+    ]},
+];
+
+/* ---------- 몬스터 원형 (던전마다 이름·색만 바꿔 재사용) ---------- */
+const ENEMY_TYPES = {
+  slime:   { sprite:'slime',   hp:0.8, atk:0.7, speed:62,  scale:1.0, exp:0.9 },
+  goblin:  { sprite:'goblin',  hp:1.0, atk:1.0, speed:96,  scale:1.0, exp:1.0 },
+  wolf:    { sprite:'wolf',    hp:0.9, atk:1.1, speed:148, scale:1.0, exp:1.05 },
+  bat:     { sprite:'bat',     hp:0.65,atk:0.9, speed:132, scale:0.95,exp:0.95, fly:true },
+  skeleton:{ sprite:'skeleton',hp:1.15,atk:1.1, speed:80,  scale:1.05,exp:1.15 },
+  cultist: { sprite:'cultist', hp:0.85,atk:1.25,speed:74,  scale:1.0, exp:1.2, ranged:true },
+  brute:   { sprite:'brute',   hp:2.3, atk:1.5, speed:58,  scale:1.35,exp:1.8 },
+  boss:    { sprite:'brute',   hp:1.0, atk:1.0, speed:72,  scale:2.05,exp:1.0, boss:true },
+};
+
+/* ---------- 던전 8종 ----------
+   theme: 배경 그리기 방식 / bgm: 템포·음계 루트·파형·멜로디 패턴
+   monsters: [원형, 이름, 색] / boss: 이름·색 / itemPrefix: 드롭 아이템 이름 접두사
+------------------------------------------------------------------ */
+const DUNGEONS = [
+  { id:'forest', name:'어둠의 숲', icon:'🌲', theme:'forest',
+    sky:['#141033','#241a52','#3a2a72'], far:'#1d1547', mid:'#2a1f5e', ground:'#2e2a4a', groundAlt:'#38335c', accent:'#8fe38f', glow:'#ffe98a',
+    bgm:{ tempo:112, root:57, wave:'square', mode:[0,2,3,5,7,8,10], seed:3 },
+    monsters:[['slime','숲 슬라임','#5cc95c'],['goblin','숲 고블린','#6aa84f'],['wolf','그림자 늑대','#4a4a6e'],['brute','고블린 투사','#55803c']],
+    boss:{ name:'고블린 대장 그루크', color:'#7ab84f' }, itemPrefix:'숲의',
+    desc:'달빛조차 닿지 않는 숲. 고블린 무리가 길목을 지키고 있다.' },
+  { id:'cave', name:'수정 동굴', icon:'💎', theme:'cave',
+    sky:['#0a0d24','#141a3d','#1f2a5e'], far:'#101736', mid:'#1a2450', ground:'#232a4d', groundAlt:'#2c3560', accent:'#7ae0ff', glow:'#b8f2ff',
+    bgm:{ tempo:96, root:53, wave:'triangle', mode:[0,2,3,5,7,9,10], seed:7 },
+    monsters:[['bat','동굴 박쥐','#6a5acd'],['slime','수정 슬라임','#5cb8d9'],['skeleton','광부 해골','#d9d9c9'],['cultist','수정 술사','#4a7ad9']],
+    boss:{ name:'수정 골렘 카르자', color:'#5cb8d9' }, itemPrefix:'수정의',
+    desc:'벽마다 빛나는 수정이 박힌 동굴. 박쥐 떼와 되살아난 광부들이 배회한다.' },
+  { id:'volcano', name:'용암 화산', icon:'🌋', theme:'volcano',
+    sky:['#2a0d12','#4d1420','#7a2418'], far:'#3d1016', mid:'#571c1c', ground:'#3d2426', groundAlt:'#4d2e2c', accent:'#ff8a3c', glow:'#ffb84d',
+    bgm:{ tempo:128, root:50, wave:'sawtooth', mode:[0,1,3,5,7,8,10], seed:11 },
+    monsters:[['slime','용암 슬라임','#e85c2b'],['goblin','화염 고블린','#c95c3c'],['bat','불꽃 박쥐','#e88a3c'],['brute','용암 거인','#a83c26']],
+    boss:{ name:'화산의 군주 이그니스', color:'#e85c2b' }, itemPrefix:'용암의',
+    desc:'발밑에서 용암이 끓는 화산 지대. 열기에 미친 몬스터들이 달려든다.' },
+  { id:'snow', name:'설원 요새', icon:'❄', theme:'snow',
+    sky:['#1a2a4d','#2c4470','#4d6e9e'], far:'#33486e', mid:'#45608c', ground:'#c9d8ea', groundAlt:'#b8cbe2', accent:'#b8f2ff', glow:'#ffffff',
+    bgm:{ tempo:100, root:60, wave:'triangle', mode:[0,2,4,5,7,9,11], seed:5 },
+    monsters:[['wolf','설원 늑대','#d9e4f2'],['skeleton','얼어붙은 병사','#c9d8ea'],['slime','눈 슬라임','#eef6ff'],['cultist','서리 술사','#7ab8d9']],
+    boss:{ name:'서리 기사 발두르', color:'#9ad4f2' }, itemPrefix:'서리의',
+    desc:'눈보라 속 버려진 요새. 얼어붙은 병사들이 아직도 성벽을 지킨다.' },
+  { id:'desert', name:'사막 유적', icon:'🏜', theme:'desert',
+    sky:['#3d2a4d','#7a4a5e','#c97a4d'], far:'#6e4a3c', mid:'#8c5f42', ground:'#c9a86a', groundAlt:'#b8985c', accent:'#ffd76a', glow:'#ffe9b8',
+    bgm:{ tempo:108, root:55, wave:'square', mode:[0,1,4,5,7,8,11], seed:13 },
+    monsters:[['skeleton','유적 해골','#e8dcc0'],['goblin','사막 도적','#c99a5c'],['bat','모래 박쥐','#b88a5c'],['cultist','태양 사제','#e8a83c']],
+    boss:{ name:'모래의 왕 아누비스', color:'#d9b86a' }, itemPrefix:'태양의',
+    desc:'모래에 파묻힌 고대 유적. 태양 사제들이 침입자를 제물로 바치려 한다.' },
+  { id:'deepsea', name:'심해 신전', icon:'🌊', theme:'deepsea',
+    sky:['#04182e','#0a2c4d','#12456e'], far:'#082540', mid:'#0e3a5e', ground:'#14456e', groundAlt:'#1a5282', accent:'#4de0c9', glow:'#9affea',
+    bgm:{ tempo:88, root:52, wave:'sine', mode:[0,2,3,5,7,9,10], seed:17 },
+    monsters:[['slime','심해 해파리','#4dc9e0'],['bat','심해 가오리','#3c8ab8'],['skeleton','익사한 선원','#9ab8c9'],['brute','심해 거인','#2b6e8c']],
+    boss:{ name:'심해의 여왕 네레이아', color:'#4de0c9' }, itemPrefix:'심해의',
+    desc:'빛이 닿지 않는 바다 밑 신전. 물결 소리 너머로 노랫소리가 들린다.' },
+  { id:'sky', name:'하늘 섬', icon:'☁', theme:'sky',
+    sky:['#2c4a8c','#4d7ac9','#8cb8ea'], far:'#5c86c4', mid:'#7aa3d9', ground:'#6e9e5c', groundAlt:'#7fb06a', accent:'#ffffff', glow:'#fff2b8',
+    bgm:{ tempo:120, root:62, wave:'square', mode:[0,2,4,7,9], seed:19 },
+    monsters:[['bat','하늘 박쥐','#b8c9ea'],['goblin','하늘 해적','#7a9ec9'],['wolf','구름 늑대','#eef2fa'],['cultist','폭풍 술사','#5c7ad9']],
+    boss:{ name:'폭풍의 선장 제피르', color:'#8cb8ea' }, itemPrefix:'하늘의',
+    desc:'구름 위에 떠 있는 섬. 하늘 해적단이 보물을 노리고 진을 쳤다.' },
+  { id:'demon', name:'마왕성', icon:'👹', theme:'demon',
+    sky:['#14081f','#2a0f38','#471a52'], far:'#1f0d2e', mid:'#33164a', ground:'#2e1a3d', groundAlt:'#3a224d', accent:'#c77aff', glow:'#ff5c7a',
+    bgm:{ tempo:132, root:48, wave:'sawtooth', mode:[0,2,3,5,6,8,10], seed:23 },
+    monsters:[['skeleton','마왕군 해골','#c9b8d9'],['cultist','어둠 술사','#8a4dd9'],['wolf','지옥 늑대','#5e2b3c'],['brute','마왕군 장교','#6e2b52']],
+    boss:{ name:'마왕 아스모데우스', color:'#c74dd9' }, itemPrefix:'마왕의',
+    desc:'모든 어둠의 근원. 마왕이 성의 가장 깊은 곳에서 기다리고 있다.' },
+];
+
+/* 하위 스테이지 이름 (던전 공통 접미사) */
+const SUB_NAMES = ['입구', '깊은 곳', '함정 지대', '최심부', '보스전'];
+
+/* 40스테이지 생성 (데이터 주도: 던전 설정에서 자동 생성) */
+function buildStages() {
+  const stages = [];
+  DUNGEONS.forEach((d, di) => {
+    for (let k = 0; k < 5; k++) {
+      const s = di * 5 + k, bossStage = k === 4;
+      stages.push({
+        index: s, dungeon: di, sub: k, bossStage,
+        id: `${d.id}-${k + 1}`,
+        name: `${d.name} ${k + 1} — ${bossStage ? d.boss.name : SUB_NAMES[k]}`,
+        shortName: `${di + 1}-${k + 1}`,
+        recLevel: BALANCE.recLevel(s),
+        mobCount: BALANCE.mobCount(k),
+        enemyHp: Math.round(BALANCE.enemyHp(s) * BALANCE.subMult[k]),
+        enemyAtk: Math.round(BALANCE.enemyAtk(s) * BALANCE.subMult[k]),
+        enemyExp: Math.round(BALANCE.enemyExp(s) * (0.9 + k * 0.12)),
+        clearExp: BALANCE.clearExp(s), clearGold: BALANCE.clearGold(s),
+        bossHp: bossStage ? Math.round(BALANCE.enemyHp(s) * BALANCE.bossHpMult) : 0,
+        bossAtk: bossStage ? Math.round(BALANCE.enemyAtk(s) * BALANCE.bossAtkMult) : 0,
+      });
+    }
+  });
+  return stages;
+}
+const STAGES = buildStages();
+
+/* ---------- 아이템 ---------- */
+const RARITIES = ['일반', '고급', '희귀', '영웅', '전설'];
+const ITEM_SLOTS = {
+  weapon: { name:'무기', names:['검','창','지팡이','둔기','총','도끼','활','단검'] },
+  armor:  { name:'방어구', names:['갑옷','로브','가죽옷','판금갑옷','망토','투구'] },
+  acc:    { name:'장신구', names:['반지','목걸이','귀걸이','팔찌','부적'] },
+  potion: { name:'포션', names:['HP 포션'] },
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, RARITIES, ITEM_SLOTS };
+}
