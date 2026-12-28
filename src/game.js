@@ -99,7 +99,7 @@ const HQ_SRC = {
   'hero-swordsman':'assets/hq/hero-swordsman.webp','hero-spearman':'assets/hq/hero-spearman.webp',
   'hero-mage':'assets/hq/hero-mage.webp','hero-healer':'assets/hq/hero-healer.webp','hero-gunner':'assets/hq/hero-gunner.webp',
   'mob-slime':'assets/hq/mob-slime.webp','mob-goblin':'assets/hq/mob-goblin.webp','mob-wolf':'assets/hq/mob-wolf.webp',
-  'mob-bat':'assets/hq/mob-bat.webp','mob-skeleton':'assets/hq/mob-skeleton.webp','mob-cultist':'assets/hq/mob-cultist.webp','mob-brute':'assets/hq/mob-brute.webp',
+  'mob-bat':'assets/hq/mob-bat.webp','mob-treant':'assets/hq/mob-treant.webp','mob-crystalgolem':'assets/hq/mob-crystalgolem.webp','mob-magmaimp':'assets/hq/mob-magmaimp.webp','mob-yeti':'assets/hq/mob-yeti.webp','mob-mummy':'assets/hq/mob-mummy.webp','mob-octopus':'assets/hq/mob-octopus.webp','mob-harpy':'assets/hq/mob-harpy.webp','mob-demonimp':'assets/hq/mob-demonimp.webp','mob-skeleton':'assets/hq/mob-skeleton.webp','mob-cultist':'assets/hq/mob-cultist.webp','mob-brute':'assets/hq/mob-brute.webp',
   'bg-forest':'assets/hq/bg-forest.jpg','bg-cave':'assets/hq/bg-cave.jpg','bg-volcano':'assets/hq/bg-volcano.jpg','bg-snow':'assets/hq/bg-snow.jpg',
   'bg-desert':'assets/hq/bg-desert.jpg','bg-deepsea':'assets/hq/bg-deepsea.jpg','bg-sky':'assets/hq/bg-sky.jpg','bg-demon':'assets/hq/bg-demon.jpg',
   'icon-slash':'assets/hq/icon-slash.png','icon-dash':'assets/hq/icon-dash.png','icon-fire':'assets/hq/icon-fire.png',
@@ -111,6 +111,14 @@ const HQ_SRC = {
   'fx-spear':'assets/hq/fx-spear.webp','fx-sword':'assets/hq/fx-sword.webp','fx-bomb':'assets/hq/fx-bomb.webp',
   'weapon-swordsman':'assets/hq/weapon-swordsman.webp','weapon-spearman':'assets/hq/weapon-spearman.webp',
   'weapon-mage':'assets/hq/weapon-mage.webp','weapon-healer':'assets/hq/weapon-healer.webp','weapon-gunner':'assets/hq/weapon-gunner.webp',
+  'prop-forest-tree':'assets/hq/prop-forest-tree.webp','prop-forest-arch':'assets/hq/prop-forest-arch.webp',
+  'prop-cave-stalactite':'assets/hq/prop-cave-stalactite.webp','prop-cave-crystal':'assets/hq/prop-cave-crystal.webp',
+  'prop-volcano-rock':'assets/hq/prop-volcano-rock.webp','prop-volcano-spire':'assets/hq/prop-volcano-spire.webp',
+  'prop-snow-pine':'assets/hq/prop-snow-pine.webp','prop-snow-ice':'assets/hq/prop-snow-ice.webp',
+  'prop-desert-obelisk':'assets/hq/prop-desert-obelisk.webp','prop-desert-pillar':'assets/hq/prop-desert-pillar.webp',
+  'prop-deepsea-coral':'assets/hq/prop-deepsea-coral.webp','prop-deepsea-shell':'assets/hq/prop-deepsea-shell.webp',
+  'prop-sky-island':'assets/hq/prop-sky-island.webp','prop-sky-ship':'assets/hq/prop-sky-ship.webp',
+  'prop-demon-tower':'assets/hq/prop-demon-tower.webp','prop-demon-throne':'assets/hq/prop-demon-throne.webp',
   'thumb-forest':'assets/hq/thumb-forest.jpg','thumb-cave':'assets/hq/thumb-cave.jpg','thumb-volcano':'assets/hq/thumb-volcano.jpg',
   'thumb-snow':'assets/hq/thumb-snow.jpg','stage-map-bg':'assets/hq/stage-map-bg.jpg','mockup-job-bg':'assets/hq/mockup-job-bg.jpg',
 };
@@ -284,6 +292,7 @@ function itemKind(it) {
   if (it.slot === 'material') return '소재-' + (it.matId || 'ore');
   if (it.slot === 'coin') return '코인';
   if (it.slot === 'exp') return '경험치구슬';
+  if (it.slot === 'buff') return '버프-' + (it.buffType || 'atk');
   const names = [...(ITEM_SLOTS[it.slot]?.names || [])].sort((a, b) => b.length - a.length);
   return names.find(n => (it.name || '').endsWith(n)) || names[0] || '검';
 }
@@ -407,6 +416,14 @@ function itemThumb(it) {
       g.strokeStyle='#8a5a12'; g.lineWidth=2; g.stroke();
       g.strokeStyle='rgba(138,90,18,.75)'; g.lineWidth=1.2; g.beginPath(); g.arc(28,28,12.5,0,7); g.stroke();
       g.fillStyle='#8a5a12'; g.font='900 15px sans-serif'; g.textAlign='center'; g.fillText('G',28,33.5); break; }
+    case '버프-atk': case '버프-def': case '버프-speed': {
+      const bc = { '버프-atk':'#ff5c3c', '버프-def':'#38b6ff', '버프-speed':'#3fd95e' }[kind];
+      const bg3=g.createRadialGradient(21,19,2,28,28,19);
+      bg3.addColorStop(0,'#ffffff'); bg3.addColorStop(.35,shade(bc,45)); bg3.addColorStop(.75,bc); bg3.addColorStop(1,shade(bc,-55));
+      g.fillStyle=bg3; g.beginPath(); g.arc(28,28,16,0,7); g.fill();
+      g.strokeStyle='#fff2b8'; g.lineWidth=1.6; g.stroke();
+      g.fillStyle='#fff'; g.font='900 17px sans-serif'; g.textAlign='center';
+      g.fillText(kind === '버프-atk' ? '⚔' : kind === '버프-def' ? '🛡' : '💨', 28, 34.5); break; }
     case '경험치구슬': {
       const eg=g.createRadialGradient(21,19,2,28,28,19);
       eg.addColorStop(0,'#ffffff'); eg.addColorStop(.3,'#b8f2ff'); eg.addColorStop(.68,'#38b6ff'); eg.addColorStop(1,'#1f4dd9');
@@ -445,7 +462,9 @@ const AudioSys = {
     this.comp.attack.value = 0.004; this.comp.release.value = 0.18;
     this.comp.connect(this.ctx.destination);
     this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.comp);
-    this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.5; this.musicGain.connect(this.master);
+    this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.55;
+    const musicLp = this.ctx.createBiquadFilter(); musicLp.type = 'lowpass'; musicLp.frequency.value = 3400; // 오케스트라 톤: 밝은 고역 제거
+    this.musicGain.connect(musicLp); musicLp.connect(this.master);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.7; this.sfxGain.connect(this.master);
     // BGM 에코(딜레이) 버스: 멜로디에 공간감을 줌. 딜레이 타임은 곡 템포에 맞춰 startBgm에서 설정
     this.echoIn = this.ctx.createGain(); this.echoIn.gain.value = 1;
@@ -633,49 +652,53 @@ const AudioSys = {
         const chordDeg = prog[bar];
         const full = this.intensity >= 0.9;              // 전투: 풀 레이어
         const vary = this.loopCount % 2 === 1;           // 루프마다 살짝 변주
-        // 패드 코드 (마디 머리, 디튠 쌍으로 두껍게)
+        // 현악 섹션 패드 (바이올린/비올라: 디튠 톱니 3겹 + 로우패스, 느린 어택)
         if (bs === 0) {
           [0, 2, 4].forEach((iv, i) => {
             const m = this._degMidi(bgm, chordDeg + iv, 0);
-            this._note(m, barDur * 1.05, 'triangle', 0.05, when, { attack: barDur * 0.25, detune: -6 });
-            this._note(m, barDur * 1.05, 'sine', 0.04, when, { attack: barDur * 0.3, detune: 6 });
-            if (i === 0) this._note(m - 12, barDur, 'sine', 0.06, when, { attack: 0.05 }); // 코드 루트 서브
+            [-9, 0, 9].forEach(dt => this._note(m, barDur * 1.08, 'sawtooth', 0.026, when,
+              { attack: barDur * 0.32, detune: dt, filter: 950 }));
+            if (bgm.mood === 'mystic' || bgm.mood === 'abyss' || bgm.mood === 'demon')  // 합창 패드
+              this._note(m + 12, barDur * 1.05, 'sine', 0.02, when, { attack: barDur * 0.4, detune: 5, filter: 1400 });
+            if (i === 0) this._note(m - 12, barDur, 'sine', 0.07, when, { attack: 0.06 }); // 콘트라베이스 서브
           });
         }
-        // 아르페지오 (8분음표, 코드톤 상행/하행)
-        if (bs % 2 === 0) {
-          const arpPat = [0, 2, 4, 2, 4, 2, 0, 2];
-          const iv = arpPat[(bs / 2) | 0] + (vary && bs === 14 ? 7 : 0);
-          this._note(this._degMidi(bgm, chordDeg + iv, 1), spb * 1.9, 'sine', full ? 0.055 : 0.045, when, { echo: 0.35 });
+        // 하프 아르페지오 (드물게, 코드톤) + 월드별 종/글로켄
+        if (bs % 4 === 0) {
+          const arpPat = [4, 2, 4, 7];
+          const iv = arpPat[(bs / 4) | 0];
+          this._note(this._degMidi(bgm, chordDeg + iv, 1), spb * 3.4, 'triangle', full ? 0.04 : 0.034, when, { echo: 0.4, filter: 2200 });
         }
-        // 베이스 (싱코페이션 패턴)
-        const bassPat = { 0: 0, 3: 0, 6: 4, 8: 0, 11: 0, 14: 4 };
+        if ((bgm.mood === 'cold' || bgm.mood === 'mystic' || bgm.mood === 'abyss') && bs === 8 && bar % 2 === 1)
+          this._note(this._degMidi(bgm, chordDeg + 7, 1), spb * 6, 'sine', 0.035, when, { echo: 0.7 }); // 먼 종소리
+        // 첼로 베이스 (긴 음, 활 긋는 어택)
+        const bassPat = { 0: 0, 8: 4 };
         if (bs in bassPat) {
           const m = this._degMidi(bgm, chordDeg + bassPat[bs], -1);
-          this._note(m, spb * 2.6, 'triangle', 0.20, when);
-          this._note(m, spb * 1.6, 'square', 0.05, when, { filter: 500 });
+          this._note(m, spb * 7.6, 'sawtooth', 0.11, when, { attack: spb * 1.2, filter: 520 });
+          this._note(m, spb * 7.6, 'sine', 0.13, when, { attack: spb * 0.8 });
         }
-        // 드럼
+        // 타악: 팀파니/태고 (킥·스네어·햇 비트 제거)
+        const heavy = bgm.mood === 'epic' || bgm.mood === 'demon' || bgm.mood === 'ancient';
         if (full) {
-          if (bs === 0 || bs === 8 || ((bar === 1 || bar === 3) && bs === 10)) this._drum('kick', 0.5, when);
-          if (bs === 4 || bs === 12) this._drum('snare', 0.30, when);
-          if (bar === 3 && bs >= 12) this._drum('snare', 0.10 + (bs - 12) * 0.07, when); // 마지막 마디 필인
-          if (bs % 2 === 0) this._drum('hat', bs % 4 === 2 ? 0.11 : 0.06, when);
-          else if (vary) this._drum('hat', 0.035, when);
-          if (bs === 14 && bar % 2 === 1) this._drum('openhat', 0.09, when);
-        } else { // 로비: 킥/햇만 가볍게
-          if (bs === 0 || bs === 8) this._drum('kick', 0.22, when);
-          if (bs % 4 === 2) this._drum('hat', 0.05, when);
-        }
+          if (bs === 0) { this._drum('kick', heavy ? 0.62 : 0.42, when);
+            this._note(this._degMidi(bgm, chordDeg, -2), spb * 5, 'sine', 0.16, when, { attack: 0.01 }); } // 팀파니 음정
+          if (bs === 8) this._drum('kick', heavy ? 0.45 : 0.3, when);
+          if (heavy && (bs === 6 || bs === 14)) this._drum('kick', 0.34, when);       // 태고 액센트
+          if (bar === 3 && bs >= 12) this._drum('kick', 0.12 + (bs - 12) * 0.09, when); // 팀파니 롤 크레셴도
+        } else if (bs === 0) this._drum('kick', 0.18, when); // 로비: 마디 머리 팀파니만
         // 멜로디 (+긴 음에는 3도 화음, 에코)
         const n = mel[s];
         if (n) {
-          const dur = spb * n.len * 0.95;
-          const wave = bgm.wave === 'sawtooth' ? 'sawtooth' : bgm.wave;
-          this._note(this._degMidi(bgm, n.deg, 0), dur, wave, 0.11, when,
-            { filter: wave === 'sine' ? 0 : 2800, echo: 0.6, attack: 0.012 });
-          this._note(this._degMidi(bgm, n.deg, 0), dur, 'sine', 0.07, when, { detune: 4 }); // 몸통 보강
-          if (n.len >= 4) this._note(this._degMidi(bgm, n.deg + 2, 0), dur, 'triangle', 0.045, when, { echo: 0.4 });
+          const dur = spb * n.len * 0.98;
+          // 프렌치호른 리드 (톱니+로우패스+느린 어택) + 현악 옥타브 아래 겹침
+          this._note(this._degMidi(bgm, n.deg, 0), dur, 'sawtooth', 0.075, when,
+            { filter: 1150, echo: 0.45, attack: Math.min(0.09, dur * 0.25) });
+          this._note(this._degMidi(bgm, n.deg, 0), dur, 'sine', 0.06, when, { detune: 4, attack: 0.05 });
+          this._note(this._degMidi(bgm, n.deg, -1), dur, 'sawtooth', 0.032, when,
+            { filter: 800, attack: Math.min(0.12, dur * 0.3), detune: -5 }); // 첼로 겹침
+          if (n.len >= 4) this._note(this._degMidi(bgm, n.deg + 2, 0), dur, 'sawtooth', 0.03, when,
+            { filter: 1000, echo: 0.35, attack: 0.08 }); // 비올라 화음
         }
         this.step++;
         if (this.step % 64 === 0) this.loopCount++;
@@ -705,7 +728,7 @@ const AudioSys = {
 const SAVE_KEY = 'dungeon-action-save-v1';
 let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto',
   materials: { ore: 0, crystal: 0, core: 0 }, special: { date: '', used: {} },
-  stamina: { cur: STAMINA_MAX, adDate: '' } };
+  stamina: { cur: STAMINA_MAX, adDate: '', lastAt: Date.now() } };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* ================= 언어 설정 (한국어/영어/일본어/중국어, 기본=단말기 언어 자동) ================= */
@@ -941,6 +964,9 @@ const I18N_DICT = {
 '광고를 취소했어요. 오늘 광고 초기화 기회는 그대로예요.':['Ad cancelled. Your ad refill is still available.','広告をキャンセル。今日の広告回復は残っています。','已取消广告。今日广告恢复仍可用。'],
 '스태미나 초기화':['Stamina refill','スタミナ回復','体力恢复'],
 '입장 스태미나':['Entry stamina','入場スタミナ','进入体力'],
+'1분마다 ⚡1 회복':['⚡1 every minute','1分ごとに⚡1回復','每分钟恢复⚡1'],'접속하지 않아도 회복돼요':['regenerates while offline','オフラインでも回復','离线也会恢复'],
+'마력 망령':['Mana Wraith','魔力の亡霊','魔力亡灵'],'물리 면역!':['Physical immune!','物理無効！','物理免疫！'],'스킬·마법만 통해요':['Skills/magic only','スキル・魔法のみ有効','仅技能/魔法有效'],
+'공격력 버프':['Attack Buff','攻撃力バフ','攻击力增益'],'방어력 버프':['Defense Buff','防御力バフ','防御力增益'],'이동속도 버프':['Speed Buff','移動速度バフ','移动速度增益'],
 '고목 아치문':['Old Tree Arch','古木のアーチ門','古树拱门'],
 '덩굴 고목 군락':['Vine Old Trees','蔓の古木群','藤蔓古树群'],
 '가시덩굴 함정':['Thorn Vine Trap','茨の罠','荆棘陷阱'],
@@ -1117,20 +1143,41 @@ if (!save.materials || typeof save.materials !== 'object') save.materials = { or
 MATERIALS.forEach(m => { if (typeof save.materials[m.id] !== 'number') save.materials[m.id] = 0; });
 if (!save.special || typeof save.special !== 'object') save.special = { date: '', used: {} };
 if (!save.special.used || typeof save.special.used !== 'object') save.special.used = {};
-/* 스태미나 마이그레이션: 기존 세이브는 가득 찬 상태로 시작 */
-if (!save.stamina || typeof save.stamina !== 'object') save.stamina = { cur: STAMINA_MAX, adDate: '' };
+/* 스태미나 마이그레이션: 기존 세이브는 가득 찬 상태로 시작.
+   lastAt(마지막 회복 기준 시각)이 없으면 지금부터 1분 회복을 센다 (과거분 소급 없음). */
+if (!save.stamina || typeof save.stamina !== 'object') save.stamina = { cur: STAMINA_MAX, adDate: '', lastAt: Date.now() };
 if (typeof save.stamina.cur !== 'number' || !isFinite(save.stamina.cur)) save.stamina.cur = STAMINA_MAX;
 save.stamina.cur = clamp(Math.round(save.stamina.cur), 0, STAMINA_MAX);
 if (typeof save.stamina.adDate !== 'string') save.stamina.adDate = '';
+if (typeof save.stamina.lastAt !== 'number' || !isFinite(save.stamina.lastAt) || save.stamina.lastAt > Date.now()) save.stamina.lastAt = Date.now();
 persist();
-/* ================= 스태미나 (입장 소비 · 광고 하루 1회 초기화 → 이후 보석) =================
+/* ================= 스태미나 (입장 소비 · 1분마다 1 회복 · 광고 하루 1회 초기화 → 이후 보석) =================
    초기화 순서 고정: 그날 첫 초기화는 광고(하루 1회), 광고를 쓴 뒤부터는 보석.
-   광고를 취소하면 기회는 차감되지 않는다. 자연 회복 없음. */
+   광고를 취소하면 기회는 차감되지 않는다.
+   자연 회복: 1분마다 ⚡1. lastAt 기준으로 계산하므로 게임에 접속하지 않아도
+   다음 접속 때 지난 시간만큼 한꺼번에 회복된다 (가득 차면 초과분은 쌓이지 않음). */
 function staminaToday() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-function staminaCur() { return clamp(Math.round(save.stamina.cur), 0, STAMINA_MAX); }
+function syncStaminaRegen(now = Date.now()) {
+  const st = save.stamina;
+  st.cur = clamp(Math.round(st.cur), 0, STAMINA_MAX);
+  if (st.cur >= STAMINA_MAX) { st.lastAt = now; return 0; }   // 가득 차면 회복 타이머를 지금으로 리셋 (초과분 적립 금지)
+  if (!st.lastAt || st.lastAt > now) { st.lastAt = now; persist(); return 0; }
+  const gained = Math.floor((now - st.lastAt) / STAMINA_REGEN_MS);
+  if (gained <= 0) return 0;
+  const before = st.cur;
+  st.cur = Math.min(STAMINA_MAX, st.cur + gained);
+  st.lastAt = st.cur >= STAMINA_MAX ? now : st.lastAt + gained * STAMINA_REGEN_MS;   // 남은 초는 다음 회복에 이어짐
+  persist();
+  return st.cur - before;
+}
+function staminaCur() { syncStaminaRegen(); return clamp(Math.round(save.stamina.cur), 0, STAMINA_MAX); }
+function staminaNextRegenSec() {
+  if (staminaCur() >= STAMINA_MAX) return 0;
+  return Math.max(1, Math.ceil((save.stamina.lastAt + STAMINA_REGEN_MS - Date.now()) / 1000));
+}
 function staminaAdAvailable() { return save.stamina.adDate !== staminaToday(); }
 let staminaNeed = 0, adTimer = null;
 function updateStaminaUI() {
@@ -1153,6 +1200,7 @@ function renderStamina() {
   $('stamina-num').textContent = `⚡ ${cur}/${STAMINA_MAX}`;
   $('stamina-desc').innerHTML =
     `던전 입장마다 <b style="color:#8fe38f">⚡ ${STAMINA_COST}</b> 소비 (일반 스테이지·특수 던전 공통)<br>` +
+    `⏱ <b>1분마다 ⚡1 회복</b> · 접속하지 않아도 회복돼요` + (full ? '' : ` (다음 회복까지 ${staminaNextRegenSec()}초)`) + `<br>` +
     `초기화하면 <b>⚡ ${STAMINA_MAX}</b>까지 가득 차요.`;
   $('stamina-msg').textContent = full ? '이미 가득 찼어요'
     : staminaNeed > cur ? `입장에 ⚡ ${staminaNeed} 필요해요. 현재 ⚡ ${cur}라 ⚡ ${staminaNeed - cur} 부족해요.` : '';
@@ -1180,7 +1228,7 @@ function openStamina(need) {
 }
 function closeStamina() { $('screen-stamina').classList.add('hidden'); staminaNeed = 0; }
 function afterStaminaRefill(msg) {
-  save.stamina.cur = STAMINA_MAX;
+  save.stamina.cur = STAMINA_MAX; save.stamina.lastAt = Date.now();
   persist(); AudioSys.sfx('levelup');
   renderStamina(); updateLobbyTop();
   if (!$('screen-special').classList.contains('hidden')) renderSpecial();
@@ -1260,7 +1308,7 @@ const G = {
   remote: new Map(), party: { roomId: null, playerId: null, host: false, members: [], es: null },
   keys: {}, joy: { x: 0, y: 0, active: false }, atkHeld: false,
 };
-const WORLD_W = 2700, LANE_TOP = 338, LANE_BOT = 502;
+const WORLD_W = 5400, LANE_TOP = 338, LANE_BOT = 502;   // 스테이지 길이 2배 (구간 수·몬스터 수·맵 폭 모두 2배)
 const depthAt = y => 0.78 + clamp((y - LANE_TOP) / (LANE_BOT - LANE_TOP), 0, 1) * 0.42;  // 2.5D 원근 스케일
 /* 전 캐릭터·적 공통 기준 좌표계: (x,y)=발밑 중심. 높이/중심/무기 높이는 여기서만 정한다.
    스프라이트 원본 비율이 달라도 발밑·몸통 중심·무기 높이·피격 중심은 동일 기준을 쓴다. */
@@ -1354,6 +1402,7 @@ function itemStatText(item) {
   if (item.stats.crit) parts.push(`치명타 +${effStat(item, 'crit')}%`);
   if (item.plus) parts.push(`⚒ +${item.plus} 강화`);
   if (item.slot === 'potion') parts.push('HP 40% 회복');
+  if (item.slot === 'buff') parts.push(`주우면 즉시 10초간 ${BUFF_DROP[item.buffType].label} +${item.pct}%`);
   if (item.slot === 'material') parts.push('대장간 제작·강화 소재');
   if (item.slot === 'coin') parts.push(`골드 +${fmt(item.gold || 0)}`);
   if (item.slot === 'exp') parts.push(`경험치 +${fmt(item.exp || 0)}`);
@@ -1614,7 +1663,9 @@ function stageThumb(d, k) {
   }
   g.globalAlpha = 1;
   // 4.5) 세부 스테이지 구조물 (인게임과 같은 구성: 성문→기둥군→함정→제단→왕좌)
-  try { g.globalAlpha = 0.96; g.drawImage(landmarkCanvas(d, k), -26, H - 158, 188, 158); g.globalAlpha = 1; } catch (e) {}
+  try { const pk = (THEME_PROPS[d.theme] || [])[k % 2], pim = pk && hqImg(pk);
+    if (pim) { const ph = [118, 128, 138, 148, 162][k], pw = ph * pim.naturalWidth / pim.naturalHeight;
+      g.globalAlpha = 0.97; g.drawImage(pim, 58 - pw / 2, H - ph + 4, pw, ph); g.globalAlpha = 1; } } catch (e) {}
   // 5) 대표 몬스터: 뒤로 갈수록 크고 오른쪽으로 (보스는 크게 + 보스색 후광)
   const mh = [66, 76, 98, 88, 128][k];
   const mw = mh * mob.naturalWidth / mob.naturalHeight;
@@ -1742,7 +1793,7 @@ function buildDiffSelect() {
     const b = document.createElement('button');
     b.className = 'diff-btn' + (di === G.diff ? ' sel' : '') + (locked ? ' locked' : '');
     b.style.setProperty('--diff', df.color);
-    b.innerHTML = `${locked ? '🔒 ' : df.icon + ' '}${df.name}${cleared ? ' ✔' : ''}`;
+    b.innerHTML = `${locked ? '🔒 ' : df.icon + ' '}${df.name}${cleared ? ' ✔' : ''}${df.party > 1 ? `<small> 👥${df.party}인+</small>` : ''}`;
     b.onclick = () => {
       if (locked) { toast(`🔒 ${DIFFS[di - 1].name} 난이도를 먼저 클리어하세요`); return; }
       AudioSys.sfx('click'); G.diff = di; save.diff = di; persist(); buildStageCards();
@@ -1784,8 +1835,9 @@ function buildStageCards() {
   const concept = DUNGEON_CONCEPTS[dd.id];
   $('stage-detail').innerHTML =
     `<div class="detail-banner" style="--accent:${dd.accent}">${dd.icon} <b>${st.name}</b> <span>${'★'.repeat(st.sub + 1)}</span></div>` +
-    `<span style="color:${df.color}">${df.icon} ${df.name}</span> · 권장 Lv.${st.recLevel + df.recAdd} · ⚡ ${STAMINA_COST}<br>` +
-    `👹 ${dd.monsters.map(m => m[1]).join(' · ')}${st.bossStage ? `<br>👑 <b>${dd.boss.name}</b>` : st.sub === 2 ? `<br>⚔ ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
+    `<span style="color:${df.color}">${df.icon} ${df.name}</span> · 권장 Lv.${st.recLevel + df.recAdd} · ⚡ ${STAMINA_COST}` +
+    (df.party > 1 ? ` · <b style="color:${df.color}">👥 파티 ${df.party}인 이상 권장</b>` : ' · 👤 솔로 가능') + '<br>' +
+    `👹 ${dd.monsters.map(m => m[1]).join(' · ')} · <span style="color:#d9c2ff">✨ 마력 망령(물리 면역·스킬/마법만)</span>${st.bossStage ? `<br>👑 <b>${dd.boss.name}</b>` : st.sub === 2 ? `<br>⚔ ${MIDBOSS_NAMES[dd.id]}` : ''}<br>` +
     `🎁 ⭐ <b>${fmt(st.clearExp * df.expMult)}</b> · 🪙 <b>${fmt(st.clearGold * df.goldMult)}</b> · 🎒 랜덤 장비` +
     (G.diff < 2 ? ` · 🔓 ${DIFFS[G.diff + 1].icon} ${DIFFS[G.diff + 1].name}` : '');
 }
@@ -1797,13 +1849,17 @@ function startGame(stageIdx, diff) {
   if (diff !== undefined) G.diff = clamp(diff, 0, 2);
   if (!diffUnlocked(stageIdx, G.diff)) G.diff = maxUnlockedDiff(stageIdx);
   const df = curDiff(), base = STAGES[stageIdx];
+  const partySize = Math.max(1, (G.party.members || []).length);
+  const partyHpMult = 1 + (partySize - 1) * 0.55;   // 파티 인원만큼 적 HP 스케일 (하드 2인/헬 4인 기준 밸런스)
+  if (df.party > 1 && partySize < df.party)
+    setTimeout(() => toast(`⚠ ${df.name} 난이도는 파티 ${df.party}인 이상 권장! (현재 ${partySize}인)`, 3400), 900);
   // 난이도 배율을 스테이지 사본에 적용 (원본 STAGES는 건드리지 않음)
   G.stage = { ...base,
     mobCount: Math.round(base.mobCount * df.mobMult),
-    enemyHp: Math.round(base.enemyHp * df.hpMult), enemyAtk: Math.round(base.enemyAtk * df.atkMult),
+    enemyHp: Math.round(base.enemyHp * df.hpMult * partyHpMult), enemyAtk: Math.round(base.enemyAtk * df.atkMult),
     enemyExp: Math.round(base.enemyExp * df.expMult),
     clearExp: Math.round(base.clearExp * df.expMult), clearGold: Math.round(base.clearGold * df.goldMult),
-    bossHp: Math.round(base.bossHp * df.hpMult), bossAtk: Math.round(base.bossAtk * df.atkMult),
+    bossHp: Math.round(base.bossHp * df.hpMult * partyHpMult), bossAtk: Math.round(base.bossAtk * df.atkMult),
     recLevel: base.recLevel + df.recAdd, diff: G.diff };
   G.stageIdx = stageIdx; G.dungeonTab = Math.floor(stageIdx / 5); G.special = null;
   closeSpecial(); closeForge();
@@ -1843,16 +1899,26 @@ function setupSkillButtons() {
 function spawnWave(gate) {
   gate.spawned = true;
   const d = DUNGEONS[G.dungeonTab], st = G.stage;
+  const gateIdx0 = G.gates.indexOf(gate);
+  const namedQuota = (st.special ? 0 : curDiff().named || 0);   // 하드 웨이브마다 1, 헬 2 (첫 웨이브부터 보장)
   for (let i = 0; i < gate.count; i++) {
-    const m = pick(st.monsters || d.monsters), type = ENEMY_TYPES[m[0]];
-    const elite = st.sub >= 2 && Math.random() < 0.12 + curDiff().eliteBonus;
+    const named = i < namedQuota;
+    /* 구간마다 물리 면역 마력 망령 1마리: 기본 물리공격은 안 통하고 스킬/마법만 통한다.
+       처치하면 버프 아이템이 확정으로 떨어진다 (killEnemy). 네임드/정예와 겹치지 않게 마지막 슬롯. */
+    const wraith = !named && i === gate.count - 1 && gate.count >= 3;
+    const m = wraith ? ['wraith', '✨ 마력 망령', '#b78cff']
+            : named ? (st.monsters || d.monsters)[(st.monsters || d.monsters).length - 1]
+                    : pick(st.monsters || d.monsters), type = ENEMY_TYPES[m[0]];
+    const elite = !wraith && (named || (st.sub >= 2 && Math.random() < 0.12 + curDiff().eliteBonus));
+    const namedName = named ? '★ 네임드 ' + (NAMED_MONSTERS[d.id] || [])[Math.min(i, 1)] : null;
+    if (named && gateIdx0 === 0 && i === 0) setTimeout(() => toast(`★ 네임드 몬스터 등장! ${namedName}`, 2800), 600);
     G.enemies.push({
-      type: m[0], name: (elite ? '★' : '') + m[1], color: m[2], sprite: getEnemySprite(type.sprite, m[2]),
+      type: m[0], name: namedName || ((elite ? '★' : '') + m[1]), color: m[2], named, sprite: getEnemySprite(type.sprite, m[2]),
       x: gate.x + rand(-60, 300), y: rand(LANE_TOP + 30, LANE_BOT - 10),
-      hp: st.enemyHp * type.hp * (elite ? 2.2 : 1), maxHp: st.enemyHp * type.hp * (elite ? 2.2 : 1),
-      atk: st.enemyAtk * type.atk * (elite ? 1.4 : 1), speed: type.speed * rand(0.85, 1.15),
-      scale: type.scale * (elite ? 1.25 : 1), exp: st.enemyExp * type.exp * (elite ? 2.5 : 1),
-      fly: !!type.fly, ranged: !!type.ranged, elite, dir: -1, state: 'chase', atkT: rand(0.3, 1),
+      hp: st.enemyHp * type.hp * (named ? (G.diff >= 2 ? 5.5 : 3.6) : elite ? 2.2 : 1), maxHp: st.enemyHp * type.hp * (named ? (G.diff >= 2 ? 5.5 : 3.6) : elite ? 2.2 : 1),
+      atk: st.enemyAtk * type.atk * (named ? 1.65 : elite ? 1.4 : 1), speed: type.speed * rand(0.85, 1.15),
+      scale: type.scale * (named ? 1.5 : elite ? 1.25 : 1), exp: st.enemyExp * type.exp * (named ? 6 : elite ? 2.5 : 1),
+      fly: !!type.fly, ranged: !!type.ranged, elite, physImmune: !!type.physImmune, dir: -1, state: 'chase', atkT: rand(0.3, 1),
       windup: 0, windupDur: 0.34, atkAnim: 0, flash: 0, kbx: 0, slowT: 0, walkT: rand(0, 9), boss: false, midboss: false,
       face: -1, moveBlend: 0, seed: rand(0, 9), hurtT: 0, deathT: 0, skillCd: rand(2.5, 4), skillIdx: 0, chargeTele: 0, chargeT: 0, castT: 0, jumpT: 0 });
   }
@@ -1894,7 +1960,26 @@ function updateWaveHud() {
 }
 
 /* ================= 전투 ================= */
-function playerAtk() { const st = calcStats(G.job, G.player.ch); return st.atk * (1 + G.player.buffAtk); }
+function dropBuffPct(p, kind) { const b = p && p.dropBuffs && p.dropBuffs[kind]; return b && b.t > 0 ? b.pct / 100 : 0; }
+function playerAtk() { const st = calcStats(G.job, G.player.ch); return st.atk * (1 + G.player.buffAtk + dropBuffPct(G.player, 'atk')); }
+const BUFF_DROP = { atk: { icon:'⚔', name:'공격력 버프', label:'공격력', color:'#ff5c3c' },
+                    def: { icon:'🛡', name:'방어력 버프', label:'방어력', color:'#38b6ff' },
+                    speed:{ icon:'💨', name:'이동속도 버프', label:'이동속도', color:'#3fd95e' } };
+function makeBuffDrop() {
+  const kind = pick(Object.keys(BUFF_DROP)), pct = randi(20, 30);   // 10초간 20~30% 상승
+  return { uid: ++itemSeq, slot: 'buff', buffType: kind, pct, rarity: 2, tier: G.stage ? G.stage.index : 0,
+           name: BUFF_DROP[kind].name, stats: {} };
+}
+function applyBuffDrop(item) {
+  const p = G.player; if (!p) return;
+  p.dropBuffs = p.dropBuffs || {};
+  const prev = p.dropBuffs[item.buffType];
+  p.dropBuffs[item.buffType] = { pct: Math.max(prev && prev.t > 0 ? prev.pct : 0, item.pct), t: 10 };
+  const bd = BUFF_DROP[item.buffType];
+  burst(p.x, bodyCenterY(p.y), bd.color, 42, 320, true);
+  addText(p.x, p.y - 132, `${bd.icon} ${bd.label} +${item.pct}% · 10초!`, bd.color, 21);
+  AudioSys.sfx('levelup');
+}
 function addText(x, y, str, color, size = 17) { G.texts.push({ x, y, str, color, size, t: 0 }); }
 const JOB_PARTICLE = { swordsman:'dot', spearman:'dot', mage:'dot', healer:'dot', gunner:'dot' };
 /* 파편 도형(샤드/바늘/다이아 등) 제거: 작은 둥근 도트가 부드럽게 튄다.
@@ -1926,10 +2011,22 @@ function bloodBurst(x, y, dir = 1, n = 22, spd = 240) {
   }
 }
 function damageEnemy(e, mult, opts = {}) {
-  if (e.hp <= 0) return;
+  if (e.hp <= 0) return false;
+  /* 물리 면역(마력 망령): 기본 물리공격은 통하지 않고 스킬/마법 데미지만 받는다.
+     opts.dmgType: 'physical'(기본공격) | 'magic'(마법구 기본공격) | 'skill'(모든 스킬) */
+  if (e.physImmune && (opts.dmgType || 'physical') === 'physical') {
+    e.flash = 0.12;
+    if (!e.immuneTextT || G.time - e.immuneTextT > 0.45) {
+      e.immuneTextT = G.time;
+      addText(e.x, headY(e.y) + 8, '🛡 물리 면역! 스킬·마법만 통해요', '#c9a8ff', 16);
+    }
+    burst(e.x, bodyCenterY(e.y), '#b78cff', 12, 200);
+    AudioSys.sfx('hit');
+    return false;
+  }
   const st = calcStats(G.job, G.player.ch);
   const crit = Math.random() * 100 < st.crit;
-  let dmg = st.atk * (1 + G.player.buffAtk) * mult * rand(0.9, 1.1) * (crit ? (st.critDmg || 1.65) : 1);
+  let dmg = st.atk * (1 + G.player.buffAtk + dropBuffPct(G.player, 'atk')) * mult * rand(0.9, 1.1) * (crit ? (st.critDmg || 1.65) : 1);
   e.hp -= dmg; e.flash = 0.12; e.hurtT = 0.22;
   if (!e.boss && !e.midboss) e.kbx += (opts.kb || 130) * (opts.dir || G.player.dir);
   G.combo++; G.comboTimer = 2.2; updateCombo();
@@ -1944,6 +2041,7 @@ function damageEnemy(e, mult, opts = {}) {
   if (opts.slow || (st.slowChance && Math.random() < st.slowChance)) e.slowT = Math.max(e.slowT, 2.5);
   if (st.lifesteal && G.player.hp > 0) G.player.hp = Math.min(st.maxHp, G.player.hp + dmg * st.lifesteal);
   if (e.hp <= 0) killEnemy(e);
+  return true;
 }
 function killEnemy(e) {
   G.kills++; updateWaveHud();
@@ -1982,6 +2080,7 @@ function killEnemy(e) {
     if (e.boss) drops.push(makeItem(G.stage.index, { bonus: 1.0 + curDiff().itemBonus }));
   } else if (e.boss || e.midboss) { drops.push(makeItem(G.stage.index, { bonus: 1.2 + curDiff().itemBonus }), makeItem(G.stage.index, { bonus: 0.8 + curDiff().itemBonus })); }
   else if (Math.random() < (BALANCE.dropChance + curDiff().dropBonus) * (e.elite ? 2.2 : 1)) drops.push(makeItem(G.stage.index, { bonus: (e.elite ? 0.7 : 0) + curDiff().itemBonus }));
+  if (e.physImmune) drops.push(makeBuffDrop());   // 물리 면역 적 처치 시 버프 아이템 확정 드롭 (주우면 즉시 적용)
   if (Math.random() < BALANCE.potionChance) drops.push(makePotion());
   drops.forEach((item, i) => G.drops.push({ item, x: e.x + rand(-30, 30) + i * 26, y: e.y + rand(-8, 14), t: 0 }));
   if (e.boss || e.midboss) { $('boss-bar').classList.add('hidden'); G.shake = 16; if (e.midboss) toast('⚔ 중간보스 처치!', 2600); }
@@ -1999,7 +2098,7 @@ function checkGateClear() {
 function hurtPlayer(dmg) {
   const p = G.player; if (p.dead || p.dashT > 0) return;
   const st = calcStats(G.job, p.ch);
-  const real = Math.max(1, Math.round(dmg * (1 - (st.damageReduction || 0)) * 100 / (100 + st.def * 2.2)));
+  const real = Math.max(1, Math.round(dmg * (1 - (st.damageReduction || 0)) * (1 - dropBuffPct(p, 'def')) * 100 / (100 + st.def * 2.2)));   // 방어력 버프: 받는 피해 20~30% 감소
   p.hp -= real; p.hurtT = 0.25; G.shake = Math.max(G.shake, 5);
   addText(p.x, p.y - 104, '-' + fmt(real), '#ff6a5c', 18);
   bloodBurst(p.x, p.y - 50, -p.dir, 18, 210);
@@ -2035,7 +2134,7 @@ function basicAttack() {
       color: job.weapon === 'staff' ? '#c77aff' : job.weapon === 'mace' ? '#ffe98a' : job.palette.R,
       hitFx: job.weapon === 'staff' ? 'arcane' : job.weapon === 'mace' ? 'holy' : 'bullet', shape: JOB_PARTICLE[job.id],
       friendly: true, pierce: false, r: orb ? 14 : 7, life: orb ? 1.15 : 0.85,
-      kind: job.weapon, fx: orb ? 'orb' : undefined });
+      kind: job.weapon, fx: orb ? 'orb' : undefined, dmgType: orb ? 'magic' : 'physical' });   // 마법구=마법, 총알=물리
   } else {
     AudioSys.sfx(job.id === 'spearman' ? 'thrust' : 'swing');
     if (job.id === 'spearman')   // 창 기본공격은 검기 초승달이 아니라 창 찌르기 궤적
@@ -2045,7 +2144,7 @@ function basicAttack() {
     let hitAny = false;
     G.enemies.forEach(e => { if (e.hp <= 0) return;
       const dx = (e.x - p.x) * p.dir, dy = Math.abs(e.y - p.y);
-      if (dx > -20 && dx < job.atkRange + ANCHOR.hitHalfX && dy < ANCHOR.laneHalf) { damageEnemy(e, mult, { kb: p.comboStep === 2 ? 300 : 150, color: job.palette.R, hitFx: job.id === 'spearman' ? 'pierce' : 'cut', shape: JOB_PARTICLE[job.id] }); hitAny = true; } });
+      if (dx > -20 && dx < job.atkRange + ANCHOR.hitHalfX && dy < ANCHOR.laneHalf) { damageEnemy(e, mult, { kb: p.comboStep === 2 ? 300 : 150, color: job.palette.R, dmgType: 'physical', hitFx: job.id === 'spearman' ? 'pierce' : 'cut', shape: JOB_PARTICLE[job.id] }); hitAny = true; } });
     if (hitAny && p.comboStep === 2) G.shake = Math.max(G.shake, 5);
   }
 }
@@ -2084,7 +2183,7 @@ function useSkill(i) {
       G.effects.push({ kind: 'slash', x: p.x + p.dir * sk.range * 0.38, y: wy - 18, dir: -p.dir, t: -0.10, life: 0.40, color: fxPal(sk.color).accent, r: sk.range * 0.66, big: true });
       G.effects.push({ kind: 'scar', x: p.x + p.dir * 150, y: p.y, dir: p.dir, t: 0, life: 0.6, color: sk.color, r: 210 }); // 월광검: 바닥에 남는 초승달 검흔
       burst(p.x + p.dir * 150, wy, sk.color, 46, 520, true);
-      G.enemies.forEach(e => { if (inFront(e, sk.range)) damageEnemy(e, sk.mult, { kb: 340, color: sk.color, hitFx: 'cut' }); });
+      G.enemies.forEach(e => { if (inFront(e, sk.range)) damageEnemy(e, sk.mult, { kb: 340, color: sk.color, dmgType: 'skill', hitFx: 'cut' }); });
       break;
     case 'thrust': { // 연속 찌르기: 6회 다단 찌르기 (한 번에 몰아치지 않음)
       const per = sk.mult / sk.hits;
@@ -2095,7 +2194,7 @@ function useSkill(i) {
         if (n % 2 === 0) G.effects.push({ kind: 'realfx', fx: 'fx-lightning', x: p.x + p.dir * 185, y: wy + off, dir: p.dir, t: 0, life: 0.24, color: sk.color, r: 210, rot: p.dir > 0 ? 1.25 : -1.25 }); // 창술사: 실제 번개 이미지
         AudioSys.sfx('thrust');
         G.enemies.forEach(e => { if (inFront(e, sk.range) && Math.abs(e.y - p.y) < ANCHOR.laneHalf)
-          damageEnemy(e, per, { kb: n === sk.hits - 1 ? 320 : 70, color: sk.color, hitFx: 'pierce' }); });
+          damageEnemy(e, per, { kb: n === sk.hits - 1 ? 320 : 70, color: sk.color, dmgType: 'skill', hitFx: 'pierce' }); });
         G.shake = Math.max(G.shake, 3);
       });
       break; }
@@ -2124,7 +2223,7 @@ function useSkill(i) {
         if (n % 3 === 0) G.effects.push({ kind: 'moon', x: p.x + p.dir * 70, y: wy + (n % 2 ? -30 : 26),
           dir: p.dir, vx: p.dir * 860, t: 0, life: 0.34, color: fxPal(sk.color).accent, r: 92 });
         burst(ex, ey, sk.color, 16, 400, true); AudioSys.sfx('swing');
-        targets.forEach(e => damageEnemy(e, per, { kb: 55, dir: e.x >= p.x ? 1 : -1, color: sk.color, hitFx: 'cut' }));
+        targets.forEach(e => damageEnemy(e, per, { kb: 55, dir: e.x >= p.x ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'cut' }));
         G.shake = Math.max(G.shake, 5); G.hitstop = Math.max(G.hitstop, 0.018);
       });
       scheduleSkill(0.05 + sk.hits * 0.085 + 0.10, () => { // 마무리: X자 교차 대베기 (낙하 아님)
@@ -2139,7 +2238,7 @@ function useSkill(i) {
         burst(tx, wy, sk.color, 60, 560, true);
         AudioSys.sfx('ult'); G.shake = Math.max(G.shake, 16);
         G.enemies.forEach(e => { if (Math.hypot(e.x - tx, (e.y - p.y) * 1.7) < 330 + ANCHOR.hitHalfX)
-          damageEnemy(e, fin, { kb: 460, dir: e.x >= tx ? 1 : -1, color: sk.color, hitFx: 'xcut' }); });
+          damageEnemy(e, fin, { kb: 460, dir: e.x >= tx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'xcut' }); });
       });
       break; }
     case 'dash': // 돌진 베기: 몸이 지나간 궤적 전체를 베어냄
@@ -2148,7 +2247,7 @@ function useSkill(i) {
       burst(p.x + p.dir * 120, wy, sk.color, 40, 500, true);
       G.effects.push({ kind: 'dashTrail', x: p.x, y: p.y, dir: p.dir, t: 0, life: 0.38, color: sk.color, r: 300 }); // 돌진 베기: 몸 잔상 리본 (초승달 파도 아님)
       G.enemies.forEach(e => { if (inFront(e, 400) && Math.abs(e.y - p.y) < ANCHOR.laneHalf + 26)
-        damageEnemy(e, sk.mult, { kb: 260, color: sk.color, hitFx: 'cut' }); });
+        damageEnemy(e, sk.mult, { kb: 260, color: sk.color, dmgType: 'skill', hitFx: 'cut' }); });
       break;
     case 'aoe': {
       // 회전 창격=소용돌이 / 빙결 폭발=얼음 결정 / 신성 폭발=빛줄기 — 이름대로
@@ -2161,7 +2260,7 @@ function useSkill(i) {
       const hits = sk.fx === 'vortex' ? 4 : 1;   // 회전 창격은 회전하며 4단 히트
       for (let n = 0; n < hits; n++) scheduleSkill(n * (sk.fx === 'vortex' ? 0.145 : 0.16), () => {
         G.enemies.forEach(e => { if (inRadius(e, sk.radius))
-          damageEnemy(e, sk.mult / hits, { kb: n === hits - 1 ? 380 : 90, dir: e.x >= p.x ? 1 : -1, color: sk.color, slow: sk.slow, hitFx: sk.fx === 'vortex' ? 'spiral' : sk.fx === 'ice' ? 'frost' : 'holy' }); });
+          damageEnemy(e, sk.mult / hits, { kb: n === hits - 1 ? 380 : 90, dir: e.x >= p.x ? 1 : -1, color: sk.color, dmgType: 'skill', slow: sk.slow, hitFx: sk.fx === 'vortex' ? 'spiral' : sk.fx === 'ice' ? 'frost' : 'holy' }); });
       });
       if (sk.healSelf) healPlayer(st.maxHp * sk.healSelf);
       G.shake = Math.max(G.shake, 8); break; }
@@ -2175,7 +2274,7 @@ function useSkill(i) {
         G.projectiles.push({ x: p.x + p.dir * 44, y: wy, gy: p.y, vx: p.dir * 980 * Math.cos(spread), vy: 980 * Math.sin(spread) * 0.55,
           mult: sk.mult, color: sk.color, friendly: true, pierce: !!sk.pierce,
           r: sk.fx === 'fireball' ? 26 : sk.fx === 'shotgun' ? 8 : 6, life: 1.6, kind: 'skill', fx: sk.fx,
-          hitFx: sk.fx === 'fireball' ? 'flame' : sk.fx === 'shotgun' ? 'pellet' : 'bullet', shape: JOB_PARTICLE[G.job.id] });
+          hitFx: sk.fx === 'fireball' ? 'flame' : sk.fx === 'shotgun' ? 'pellet' : 'bullet', shape: JOB_PARTICLE[G.job.id], dmgType: 'skill' });
       } break; }
     case 'rain': {
       // 직업별 궁극기 연출 분리: 창술사=수평 창격 일제사격 / 마법사=메테오 낙하 / 거너=곡사 융단 폭격
@@ -2284,6 +2383,7 @@ function stageClear() {
 }
 function addToInventory(item, ch) {
   const owner = ch || G.player.ch;
+  if (item.slot === 'buff') { applyBuffDrop(item); return true; }   // 버프는 인벤토리에 넣지 않고 즉시 적용
   if (item.slot === 'material') { save.materials[item.matId] = (save.materials[item.matId] || 0) + (item.count || 1); return true; }
   if (item.slot === 'coin') { owner.gold += item.gold || 0; return true; }
   if (item.slot === 'exp') { if (G.player && owner === G.player.ch) gainExp(item.exp || 0); else owner.exp += item.exp || 0; return true; }
@@ -2332,8 +2432,8 @@ function renderSpecial() {
     card.style.backgroundImage = `linear-gradient(180deg,rgba(7,13,38,.25),rgba(7,13,38,.94) 78%),url(${stageThumb(DUNGEONS[sp.baseDungeon], 4)})`;
     const rewardLine = sp.id === 'material'
       ? `클리어 확정 🪨+${rw.materials.ore} 🔮+${rw.materials.crystal} · 보스 🌟 ${Math.round(rw.materials.coreChance * 100)}%`
-      : sp.id === 'coin' ? `예상 골드 약 🪙 ${fmt(rw.clearGold + 18 * BALANCE.enemyGold(idx) * rw.goldMult)}`
-      : `예상 경험치 약 ✨ ${fmt(rw.clearExp + rw.enemyExp * 18)} (약 반 레벨)`;
+      : sp.id === 'coin' ? `예상 골드 약 🪙 ${fmt(rw.clearGold + 36 * BALANCE.enemyGold(idx) * rw.goldMult)}`
+      : `예상 경험치 약 ✨ ${fmt(rw.clearExp + rw.enemyExp * 36)} (약 반 레벨)`;
     card.innerHTML =
       `<div class="sp-icon">${sp.icon}</div><h3>${sp.name}</h3>` +
       `<p>${sp.desc}</p><div class="sp-reward">${sp.reward}<br><b>${rewardLine}</b></div>` +
@@ -2381,7 +2481,7 @@ function startSpecial(id, opts = {}) {
   G.stage = {
     index: idx, dungeon: sp.baseDungeon, sub: 4, bossStage: true, special: id, rewardMult,
     id: 'special-' + id, name: `${sp.name} (${df.name})`, shortName: sp.icon,
-    recLevel: BALANCE.recLevel(idx) + df.recAdd, mobCount: 18,
+    recLevel: BALANCE.recLevel(idx) + df.recAdd, mobCount: 36,   // 특수 던전도 길이 2배
     enemyHp: Math.round(BALANCE.enemyHp(idx) * 1.1 * df.hpMult),
     enemyAtk: Math.round(BALANCE.enemyAtk(idx) * 0.95 * df.atkMult),
     enemyExp: rw.enemyExp, clearExp: Math.round(rw.clearExp * rewardMult),
@@ -2399,16 +2499,16 @@ function beginStageRun(title, objective) {
   const ch = charSave(G.job.id), st = calcStats(G.job, ch);
   G.player = { ch, x: 140, y: 430, dir: 1, hp: st.maxHp, mp: st.maxMp, vx: 0, vy: 0,
     atkTimer: 0, atkAnim: 0, comboStep: 0, cd: [0, 0, 0], dashCd: 0, dashT: 0,
-    buffAtk: 0, buffSpeed: 0, buffT: 0, hurtT: 0, walkT: 0, dead: false, name: displayName(),
+    buffAtk: 0, buffSpeed: 0, buffT: 0, dropBuffs: {}, hurtT: 0, walkT: 0, dead: false, name: displayName(),
     face: 1, moveBlend: 0, seed: 0, anim: null, deathT: 0, ghosts: [], atkLockT: 0, lockDir: 1 };
   G.enemies = []; G.projectiles = []; G.particles = []; G.texts = []; G.drops = []; G.effects = [];
   G.camX = 0; G.kills = 0; G.combo = 0; G.cleared = false; G.bossRef = null; G.paused = false;
-  const total = G.stage.mobCount, waveCount = G.stage.bossStage ? 3 : 4;
+  const total = G.stage.mobCount, waveCount = G.stage.bossStage ? 6 : 8;   // 스테이지 길이 2배: 구간 수 2배
   G.gates = []; let remain = total;
   for (let i = 0; i < waveCount; i++) {
     const n = i === waveCount - 1 ? remain : Math.round(total / waveCount);
     remain -= n;
-    G.gates.push({ x: 620 + i * 520, count: n, spawned: false, cleared: false, boss: G.stage.bossStage && i === waveCount - 1 });
+    G.gates.push({ x: 620 + i * 560, count: n, spawned: false, cleared: false, boss: G.stage.bossStage && i === waveCount - 1 });
   }
   G.totalMobs = total + (G.stage.bossStage ? 1 : 0) + (G.stage.sub === 2 && !G.stage.special ? 1 : 0);
   G.screen = 'game'; show(null);
@@ -2599,7 +2699,7 @@ function update(dt) {
   const maxX = gate ? gate.x + 430 : WORLD_W - 60;
   if (!p.dead) {
     const pivot = 0.68 + 0.32 * Math.abs(p.face === undefined ? 1 : p.face);  // 뒤도는 중 피벗 감속 완화 (전환이 답답하지 않게)
-    const spd = st.speed * (1 + p.buffSpeed) * (p.atkAnim > 0.1 && !G.job.ranged ? 0.35 : 1) * pivot;
+    const spd = st.speed * (1 + p.buffSpeed + dropBuffPct(p, 'speed')) * (p.atkAnim > 0.1 && !G.job.ranged ? 0.35 : 1) * pivot;
     p.x = clamp(p.x + mx * spd * dt, 36, maxX);
     p.y = clamp(p.y + my * spd * 0.62 * dt, LANE_TOP, LANE_BOT);
     // 반대쪽 이동 입력이 있으면 공격 방향 고정을 바로 풀어 전환이 막히지 않게
@@ -2622,6 +2722,9 @@ function update(dt) {
   p.hurtT = Math.max(0, p.hurtT - dt); p.dashCd = Math.max(0, p.dashCd - dt); p.atkLockT = Math.max(0, (p.atkLockT || 0) - dt);
   p.cd = p.cd.map(c => Math.max(0, c - dt));
   if (p.buffT > 0) { p.buffT -= dt; if (p.buffT <= 0) { p.buffAtk = 0; p.buffSpeed = 0; } }
+  if (p.dropBuffs) Object.keys(p.dropBuffs).forEach(k => { const b = p.dropBuffs[k];
+    if (b.t > 0) { b.t -= dt; if (b.t <= 0) { b.t = 0; b.pct = 0;
+      addText(p.x, p.y - 124, `${BUFF_DROP[k].icon} ${BUFF_DROP[k].label} 버프 종료`, '#cfcfcf', 14); } } });
   p.mp = Math.min(st.maxMp, p.mp + st.maxMp * 0.022 * dt + 2.2 * dt);
   if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) { G.combo = 0; updateCombo(); } }
   // 게이트 스폰 (이전 구간을 클리어한 뒤에만 다음 웨이브 등장)
@@ -2717,11 +2820,11 @@ function update(dt) {
     if (pr.friendly) {
       G.enemies.forEach(e => { if (e.hp <= 0 || (pr.hitSet && pr.hitSet.has(e))) return;
         if (Math.abs(pr.x - e.x) < ANCHOR.hitHalfX + pr.r && Math.abs(pr.y - bodyCenterY(e.y)) < ANCHOR.hitHalfY) {
-          damageEnemy(e, pr.mult, { kb: 190, dir: Math.sign(pr.vx), color: pr.color, hitFx: pr.hitFx, shape: pr.shape, bloodScale: pr.fx === 'shotgun' ? 0.45 : 1 });
+          damageEnemy(e, pr.mult, { kb: 190, dir: Math.sign(pr.vx), color: pr.color, dmgType: pr.dmgType || 'physical', hitFx: pr.hitFx, shape: pr.shape, bloodScale: pr.fx === 'shotgun' ? 0.45 : 1 });
           if (pr.fx === 'fireball') { // 화염구: 지면에서 솟아오르는 불투명 불꽃 이펙트 없음 (작은 파편만)
             burst(pr.x, bodyCenterY(e.y), pr.color, 42, 380); G.shake = Math.max(G.shake, 8);
             G.enemies.forEach(o => { if (o !== e && o.hp > 0 && Math.hypot(o.x - e.x, (o.y - e.y) * 1.7) < 175)
-              damageEnemy(o, pr.mult * 0.55, { kb: 240, dir: o.x >= e.x ? 1 : -1, color: pr.color, hitFx: 'flame' }); }); }
+              damageEnemy(o, pr.mult * 0.55, { kb: 240, dir: o.x >= e.x ? 1 : -1, color: pr.color, dmgType: 'skill', hitFx: 'flame' }); }); }
           if (pr.pierce) { (pr.hitSet = pr.hitSet || new Set()).add(e); } else pr.life = 0;
         } });
     } else if (!p.dead && Math.abs(pr.x - p.x) < ANCHOR.hitHalfX && Math.abs(pr.y - bodyCenterY(p.y)) < ANCHOR.hitHalfY) {
@@ -2745,7 +2848,7 @@ function update(dt) {
       G.effects.push({ kind: ef.fx === 'spear' ? 'spearStick' : ef.fx === 'meteor' ? 'crater' : 'smokeCrater',
         x: ef.x, y: ef.y, dir: ef.dir, t: 0, life: 0.65, color: ef.color, r: ef.fx === 'meteor' ? 195 : 160 });
       G.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - ef.x, (e.y - ef.y) * 1.6) < 150)
-        damageEnemy(e, ef.mult, { kb: 220, dir: e.x >= ef.x ? 1 : -1, color: ef.color, bloodScale: 0.4,
+        damageEnemy(e, ef.mult, { kb: 220, dir: e.x >= ef.x ? 1 : -1, color: ef.color, dmgType: 'skill', bloodScale: 0.4,
           hitFx: ef.fx === 'spear' ? 'pierce' : ef.fx === 'meteor' ? 'craterHit' : 'bombHit' }); }); }
     if (ef.kind === 'telegraph' && !ef.hit && ef.t >= ef.life) { ef.hit = true;
       burst(ef.x, ef.y - 16, ef.color, 30, 320); AudioSys.sfx('rain'); G.shake = Math.max(G.shake, 10);
@@ -2757,7 +2860,8 @@ function update(dt) {
     const dist = Math.hypot(p.x - dr.x, p.y - dr.y);
     if (dist < 130 && !p.dead) { dr.x += (p.x - dr.x) * dt * 7; dr.y += (p.y - dr.y) * dt * 7; }
     if (dist < 42 && !p.dead) { dr.got = true;
-      if (addToInventory(dr.item)) {
+      if (dr.item.slot === 'buff') { applyBuffDrop(dr.item); persist(); updateHud(); }   // 인벤토리행 아님: 줍는 즉시 10초 버프
+      else if (addToInventory(dr.item)) {
         AudioSys.sfx(dr.item.rarity >= 2 ? 'rare' : 'pickup');
         const pickupLabel = dr.item.slot === 'material' ? `${dr.item.name} +${dr.item.count || 1} 획득!`
           : dr.item.slot === 'coin' ? `🪙 황금 코인 +${fmt(dr.item.gold || 0)}`
@@ -2908,7 +3012,11 @@ function render() {
       ctx.strokeStyle = cols[dr.item.rarity] + 'aa'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(dx, dr.y + 4, 15 + pulse * 5, (15 + pulse * 5) * 0.36, 0, 0, 7); ctx.stroke();
       ctx.drawImage(itemThumb(dr.item), dx - 17, dr.y - 36 + bob, 34, 34);   // shadowBlur 제거(빛기둥/링 글로우 유지)
-      if (dr.item.rarity >= 2) { ctx.fillStyle = cols[dr.item.rarity]; ctx.font = 'bold 11px sans-serif';
+      if (dr.item.slot === 'buff') { ctx.fillStyle = BUFF_DROP[dr.item.buffType].color; ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)';
+        const bl = `${BUFF_DROP[dr.item.buffType].icon} ${BUFF_DROP[dr.item.buffType].label} +${dr.item.pct}%`;
+        ctx.strokeText(bl, dr.x - cam, dr.y - 40 + bob); ctx.fillText(bl, dr.x - cam, dr.y - 40 + bob); }
+      else if (dr.item.rarity >= 2) { ctx.fillStyle = cols[dr.item.rarity]; ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center'; ctx.fillText(trText(RARITIES[dr.item.rarity]), dr.x - cam, dr.y - 36 + bob); }
     });
     // 엔티티 (y 정렬)
@@ -3220,25 +3328,117 @@ function drawLandmark(g, d, sub, cx, baseY, W, H) {
   }
   g.restore();
 }
-function drawSubStructures(d, cam) {
+
+/* 실제 렌더링 이미지 프롭 (도형 실루엣/삼각 원뿔 금지)
+   테마마다 실사 렌더링 누끼 2종을 패럴랙스 2겹으로 배치하고, 크기·좌우반전·간격을
+   시드로 바꿔 복붙 티를 없앤다. 동굴 종유석은 천장에서 매달린 실제 이미지로 그린다. */
+const THEME_PROPS = {
+  forest: ['prop-forest-tree', 'prop-forest-arch'],
+  cave: ['prop-cave-crystal', 'prop-cave-stalactite'],
+  volcano: ['prop-volcano-rock', 'prop-volcano-spire'],
+  snow: ['prop-snow-pine', 'prop-snow-ice'],
+  desert: ['prop-desert-obelisk', 'prop-desert-pillar'],
+  deepsea: ['prop-deepsea-coral', 'prop-deepsea-shell'],
+  sky: ['prop-sky-island', 'prop-sky-ship'],
+  demon: ['prop-demon-tower', 'prop-demon-throne'],
+};
+const _propShadeCache = {};
+function shadedProp(key, filter) {
+  const im = hqImg(key); if (!im) return null;
+  const ck = key + '|' + filter;
+  if (_propShadeCache[ck]) return _propShadeCache[ck];
+  const c = document.createElement('canvas');
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.filter = filter; g.drawImage(im, 0, 0);
+  _propShadeCache[ck] = c; return c;
+}
+function drawPropImg(key, cx, baseY, h, alpha, flip, filter) {
+  const im = filter ? shadedProp(key, filter) : hqImg(key);
+  if (!im) return false;
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  const w = h * iw / ih;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, baseY);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, -w / 2, -h, w, h);
+  ctx.restore(); return true;
+}
+function drawImageProps(d, cam) {
   const sub = G.stage ? clamp(G.stage.sub || 0, 0, 4) : 0;
-  const img = landmarkCanvas(d, sub);
-  const step = 660, par = 0.55, off = cam * par;
-  const baseY = 358, h = [252, 268, 272, 282, 300][sub], w = h * 380 / 320;
+  const keys = THEME_PROPS[d.theme] || [];
+  if (!keys.length) return;
+  // 천장 종유석 (동굴): 실제 종유석 이미지를 천장에 붙여 매단다
+  if (d.theme === 'cave') {
+    const step = 430, par = 0.5, off = cam * par;
+    for (let i = -1; i < 4; i++) {
+      const idx = Math.floor(off / step) + i;
+      const x = i * step - (off % step) + 210 + seeded(idx * 31 + sub * 7) * 90;
+      const h = (168 + seeded(idx * 13) * 92) * (0.9 + sub * 0.07);
+      drawPropImg('prop-cave-stalactite', x, h - 14, h, 0.96, idx % 2 === 0,
+        'brightness(.88) saturate(1.08) contrast(1.05)');
+    }
+  }
+  // 원경 프롭 (어둡게 구워 배경에 녹임) + 근경 프롭
+  const layers = [
+    { par: 0.36, step: 520, baseY: 360, h0: 216, h1: 118, alpha: 0.8,
+      filter: 'brightness(.74) saturate(1.05) contrast(1.04)' },
+    { par: 0.74, step: 400, baseY: 364, h0: 128, h1: 72, alpha: 0.97,
+      filter: 'brightness(.97) saturate(1.1) contrast(1.05)' },
+  ];
+  layers.forEach((L, li) => {
+    const off = cam * L.par;
+    for (let i = -1; i < 4; i++) {
+      const idx = Math.floor(off / L.step) + i;
+      const seed = idx * 37 + li * 101 + G.dungeonTab * 17 + sub * 613;
+      // 동굴 근경/원경은 수정만 (종유석은 천장 전용), 나머지는 2종 교대
+      let key = keys[Math.abs(idx + li) % keys.length];
+      if (d.theme === 'cave') key = 'prop-cave-crystal';
+      if (d.theme === 'demon' && sub < 3 && key === 'prop-demon-throne') key = 'prop-demon-tower';
+      const x = i * L.step - (off % L.step) + 190 + seeded(seed) * 130;
+      let h = (L.h0 + seeded(seed + 3) * L.h1) * (0.88 + sub * 0.06);
+      let baseY = L.baseY;
+      if (d.theme === 'sky') { baseY = L.baseY - 58 + Math.sin(G.time * 0.7 + idx * 1.7 + li) * 7; h *= 0.92; }
+      // 바닥 그림자
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.38)';
+      ctx.beginPath(); ctx.ellipse(x, baseY + 3, h * 0.34, 9, 0, 0, 7); ctx.fill(); ctx.restore();
+      drawPropImg(key, x, baseY, h, L.alpha, seeded(seed + 5) > 0.5, L.filter);
+    }
+  });
+}
+function drawSubStructures(d, cam) {
+  // 단계 랜드마크도 도형이 아닌 실제 렌더링 이미지로: 깊어질수록 크고 진하게,
+  // 보스전(sub 4)은 테마 대표 구조물(왕좌/아치/섬 등)을 크게 세운다.
+  const sub = G.stage ? clamp(G.stage.sub || 0, 0, 4) : 0;
+  const keys = THEME_PROPS[d.theme] || [];
+  if (!keys.length) return;
+  const step = 760, par = 0.55, off = cam * par;
+  const baseY = 362;
   for (let i = -1; i < 3; i++) {
     const idx = Math.floor(off / step) + i;
-    const x = i * step - (off % step) + 170 + seeded(idx * 19 + G.dungeonTab * 7 + sub * 131) * 90;
-    const sc = 0.92 + seeded(idx * 29 + sub * 17) * 0.16;
-    ctx.save();
-    ctx.globalAlpha = 0.94;
-    if (idx % 2) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
-    ctx.drawImage(img, x - w * sc / 2, baseY - h * sc, w * sc, h * sc);
-    ctx.restore();
-    // 구조물 글로우 (깊어질수록 강하게, 보스전은 보스색)
-    const gr = ctx.createRadialGradient(x, baseY - h * 0.55, 8, x, baseY - h * 0.55, w * 0.52);
+    const x = i * step - (off % step) + 330 + seeded(idx * 19 + G.dungeonTab * 7 + sub * 131) * 110;
+    let key = keys[(sub + Math.abs(idx)) % keys.length];
+    if (d.theme === 'cave') key = 'prop-cave-crystal';
+    if (sub === 4) key = keys[1];
+    if (d.theme === 'cave' && sub === 4) key = 'prop-cave-crystal';
+    const h = [238, 256, 268, 284, 312][sub] * (0.94 + seeded(idx * 29 + sub * 17) * 0.12);
+    const by = d.theme === 'sky' ? baseY - 66 + Math.sin(G.time * 0.6 + idx) * 6 : baseY;
+    // 글로우 (깊어질수록 강하게, 보스전은 보스색)
+    const gr = ctx.createRadialGradient(x, by - h * 0.52, 8, x, by - h * 0.52, h * 0.62);
     const col = sub === 4 ? d.boss.color : d.accent;
     gr.addColorStop(0, col + ['1f', '29', '33', '42', '59'][sub]); gr.addColorStop(1, col + '00');
-    ctx.fillStyle = gr; ctx.fillRect(x - w * 0.52, baseY - h * 1.05, w * 1.04, h * 1.05);
+    ctx.fillStyle = gr; ctx.fillRect(x - h * 0.62, by - h * 1.12, h * 1.24, h * 1.12);
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.42)';
+    ctx.beginPath(); ctx.ellipse(x, by + 4, h * 0.36, 11, 0, 0, 7); ctx.fill(); ctx.restore();
+    drawPropImg(key, x, by, h, 0.98, idx % 2 === 0,
+      'brightness(1.0) saturate(1.12) contrast(1.06)');
+    // 진행도 보석: 단계+1개
+    for (let gi = 0; gi <= sub; gi++) {
+      const gx = x + (gi - sub / 2) * 24, gy = by - h - 16;
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = gi === sub ? d.glow : d.accent;
+      ctx.fillRect(-6, -6, 12, 12);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(-2, -2, 4, 4);
+      ctx.restore();
+    }
   }
 }
 function drawBackground(d, cam) {
@@ -3267,9 +3467,8 @@ function drawBackground(d, cam) {
     // 깊이 어둠 (입구는 밝게, 보스전은 가장 어둡게 — 같은 던전 톤 안에서)
     if (sub > 0) { ctx.fillStyle = `rgba(4,2,14,${[0, .05, .09, .14, .19][sub]})`; ctx.fillRect(0, 0, 960, 540); }
     // 세부 스테이지 구조물 + 중경 실루엣 + 뒷줄 프롭
+    drawImageProps(d, cam);
     drawSubStructures(d, cam);
-    ctx.save(); ctx.globalAlpha = 0.24 + sub * 0.035; drawSilhouette(d, cam * 0.62, 'rgba(6,4,18,.9)', 352, 0.62); ctx.restore();
-    drawStageProps(d, cam, 0);
     // 바닥 가독성 + 비네트
     let gr = ctx.createLinearGradient(0,330,0,540);
     gr.addColorStop(0,'rgba(5,3,15,0)'); gr.addColorStop(1,'rgba(5,3,15,.30)');
@@ -3351,10 +3550,8 @@ function drawBackground(d, cam) {
     ctx.globalAlpha = tw * 0.8; ctx.fillStyle = d.glow; ctx.fillRect(x, y, 3, 3);
   }
   ctx.globalAlpha = 1;
-  drawSilhouette(d, cam * 0.3, d.far, 330, 1);
+  drawImageProps(d, cam);
   drawSubStructures(d, cam);
-  drawSilhouette(d, cam * 0.6, d.mid, 368, 0.72);
-  drawStageProps(d, cam, 0);
   // 바닥
   ctx.fillStyle = d.ground; ctx.fillRect(0, 368, 960, 172);
   const tile = 64, off = -(cam % tile);
@@ -3651,7 +3848,7 @@ function drawForeground(d, cam) {
     drawForegroundPlant(x + 48, 542, h, d.theme, idx * 17 + G.dungeonTab);
   }
   ctx.restore();
-  drawStageProps(d, cam, 1);
+  // 앞 레이어 도형 프롭 제거: 캐릭터를 가리고 허접해 보임 (실제 이미지 프롭은 배경 레이어)
 }
 function drawShadow(x, y, w) {
   const dep = depthAt(y);
@@ -3827,6 +4024,10 @@ const RIGS = {
   ]},
   'mob-slime': { face: -1, parts: [] },  // 원본 눈동자가 왼쪽을 봄
 };
+RIGS['mob-treant'] = RIGS['mob-brute']; RIGS['mob-crystalgolem'] = RIGS['mob-brute'];
+RIGS['mob-magmaimp'] = RIGS['mob-goblin']; RIGS['mob-yeti'] = RIGS['mob-brute'];
+RIGS['mob-mummy'] = RIGS['mob-skeleton']; RIGS['mob-octopus'] = RIGS['mob-slime'];
+RIGS['mob-harpy'] = RIGS['mob-bat']; RIGS['mob-demonimp'] = RIGS['mob-bat'];
 const rigCache = {};
 function polyPath(g, poly, W, H, shrink) {
   let cx = 0, cy = 0; poly.forEach(p => { cx += p[0]; cy += p[1]; });
@@ -3842,13 +4043,30 @@ function polyPath(g, poly, W, H, shrink) {
   });
   g.closePath();
 }
-function buildRig(key, colors) {
+const _tintCache = {};
+function tintMobSource(im, color) {
+  const ck = (im.src || '') + '|' + color;
+  if (_tintCache[ck]) return _tintCache[ck];
+  const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'multiply';           // 월드 색으로 곱연산 톤 변경 (명암 유지)
+  g.fillStyle = shade(color, 88); g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.42;
+  g.fillStyle = color; g.fillRect(0, 0, W, H);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
+  g.drawImage(im, 0, 0);                              // 원본 알파로 마스킹
+  _tintCache[ck] = c; return c;
+}
+function buildRig(key, colors, tint) {
   const rawIm = hqImg(key), rig = RIGS[key];
   if (!rawIm || !rig) return null;
-  const cacheKey = key + '|' + colorsKey(colors);
+  const cacheKey = key + '|' + colorsKey(colors) + '|' + (tint || '');
   if (rigCache[cacheKey] && rigCache[cacheKey].src === rawIm) return rigCache[cacheKey];
   const jobId = key.startsWith('hero-') ? key.slice(5) : null;
-  const im = colors && jobId ? recolorHero(rawIm, JOBS.find(j => j.id === jobId), colors) : rawIm;
+  let im = colors && jobId ? recolorHero(rawIm, JOBS.find(j => j.id === jobId), colors) : rawIm;
+  if (tint && key.startsWith('mob-')) im = tintMobSource(rawIm, tint);   // 월드 색 톤 적용 (기존엔 color가 무시돼 전부 똑같았음)
   const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
   // 몸통 베이스: 부위 영역을 오려내 이중 팔다리 방지 (가장자리 겹침 유지)
   const base = document.createElement('canvas'); base.width = W; base.height = H;
@@ -4313,7 +4531,7 @@ function drawQuad(g, img, tl, tr, bl, srcOx = 0, srcOy = 0) {
 }
 /* 카툰 3D 리그 렌더링. (x,y)=발밑 중심, h=화면상 높이(px) */
 function drawRig3D(g, key, x, y, h, pose, opts = {}) {
-  const rig = buildRig(key, opts.colors);
+  const rig = buildRig(key, opts.colors, opts.color);
   const im = opts.colors && key.startsWith('hero-') ? heroSource(key.slice(5), opts.colors) : hqImg(key);
   if (!rig) {  // 이미지 로딩 전 폴백: 원본 스프라이트 그대로
     if (!im) return false;
@@ -4420,6 +4638,12 @@ function drawPuppet(key, x, y, h, faceSmooth, pose, opts) {
   if (pose.yaw === undefined) pose = { ...pose, yaw: faceSmooth >= 0 ? 0 : Math.PI };
   return drawRig3D(ctx, key, x, y, h, pose, opts || {});
 }
+const NAMED_MONSTERS = {   // 난이도별 네임드 (하드 1종 / 헬 추가 1종, 월드 전용 이름)
+  forest: ['이끼투성이 그롬', '달빛을 삼킨 늑대왕'], cave: ['공명하는 수정핵 카르', '심연의 메아리'],
+  volcano: ['재의 군주 라바크', '심장을 녹이는 이그나'], snow: ['눈보라의 발톱', '영원의 서리왕'],
+  desert: ['모래무덤의 파수꾼', '태양을 훔친 자'], deepsea: ['심해의 노래꾼', '조수를 삼킨 여왕의 그림자'],
+  sky: ['폭풍날개 제피리아', '하늘을 찢는 선장'], demon: ['피의 계약자', '마왕의 오른팔 아자젤'],
+};
 const MIDBOSS_NAMES = { forest:'고블린 투사장', cave:'수정 수호자', volcano:'용암 투사', snow:'서리 술사장',
   desert:'태양 대사제', deepsea:'심해 파수꾼', sky:'폭풍 부선장', demon:'마왕군 대장군' };
 
@@ -4465,7 +4689,15 @@ function drawPlayer(cam) {
   if (p.hurtT > 0 && Math.floor(G.time * 18) % 2 === 0) ctx.globalAlpha = 0.45;
   drawHero(p.x - cam, p.y, G.job.id, p.dir, p.walkT, p.atkAnim, null, undefined, p);
   ctx.globalAlpha = 1;
-  if (p.buffT > 0) { const bx = p.x - cam, by2 = bodyCenterY(p.y), bd = depthAt(p.y);
+  const activeBuffs = p.dropBuffs ? Object.keys(p.dropBuffs).filter(k => p.dropBuffs[k].t > 0) : [];
+  if (activeBuffs.length) {   // 버프 남은 시간 표시 (머리 위)
+    const label = activeBuffs.map(k => `${BUFF_DROP[k].icon}+${p.dropBuffs[k].pct}% ${Math.ceil(p.dropBuffs[k].t)}초`).join('  ');
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    const tw = ctx.measureText(label).width + 18, tx = p.x - cam, ty = headY(p.y) - 30;
+    ctx.fillStyle = 'rgba(8,6,24,.72)'; ctx.beginPath(); ctx.rect(tx - tw / 2, ty - 15, tw, 21); ctx.fill();
+    ctx.strokeStyle = BUFF_DROP[activeBuffs[0]].color; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText(label, tx, ty); }
+  if (p.buffT > 0 || activeBuffs.length) { const bx = p.x - cam, by2 = bodyCenterY(p.y), bd = depthAt(p.y);
     ctx.globalAlpha = 1; ctx.strokeStyle = '#c98a2b'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.ellipse(bx, by2 + 3, 39, 55 * bd, 0, 0, 7); ctx.stroke();
     ctx.strokeStyle = '#ffe98a'; ctx.lineWidth = 2.5;
@@ -4483,14 +4715,20 @@ function drawEnemy(e, cam) {
   const bob = e.fly ? 0 : Math.abs(Math.sin(e.walkT * Math.PI)) * -2.5;
   const wind = e.windup > 0 ? Math.sin(G.time * 40) * 2.2 : 0;
   const depth = depthAt(e.y);
-  const typeH = {slime:0.58,goblin:0.92,wolf:0.74,bat:0.78,skeleton:1.0,cultist:1.02,brute:1.12,boss:1.12}[e.type] || 1;
+  const typeH = {slime:0.58,goblin:0.92,wolf:0.74,bat:0.78,skeleton:1.0,cultist:1.02,brute:1.12,boss:1.12,treant:1.18,crystalgolem:1.15,magmaimp:0.92,yeti:1.18,mummy:1.02,octopus:0.95,harpy:1.0,demonimp:0.95,wraith:1.02}[e.type] || 1;
   const im = hqImg('mob-'+(e.type==='boss'?'brute':e.type));
   const h = ANCHOR.enemyH*typeH*e.scale*depth, w = h*0.82;
   drawShadow(x, e.y, Math.min(70,w*0.36));
   ctx.save();
   if (e.hp <= 0) ctx.globalAlpha = clamp(1 - (e.deathT || 0) / 0.7, 0, 1);
   // 적마다 shadowBlur를 걸면 폰에서 프레임이 떨어져 제거 (바닥 그림자 drawShadow로 충분)
+  if (e.physImmune && e.hp > 0) ctx.globalAlpha = 0.86;   // 반투명한 망령 질감
   drawPuppet('mob-'+(e.type==='boss'?'brute':e.type), x + wind, e.y + flyBob, h, e.face !== undefined ? e.face : e.dir, enemyPose(e), { color: e.color });
+  if (e.physImmune && e.hp > 0) {   // 보라 오라 링으로 물리 면역임을 한눈에
+    ctx.globalAlpha = 0.65 + 0.3 * Math.sin(G.time * 5); ctx.strokeStyle = '#b78cff'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(x, e.y + 2, w * 0.52, 13, 0, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#e6d4ff'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(x, e.y - h / 2 + flyBob, w * 0.46, h * 0.52, 0, 0, 7); ctx.stroke(); }
   ctx.restore();
   if (e.flash > 0 && e.hp > 0) { ctx.globalAlpha = e.flash / 0.12 * 0.38; ctx.fillStyle = fxPal(e.color).core;
     ctx.beginPath(); ctx.ellipse(x, e.y-h/2+flyBob, w/2, h/2, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
@@ -4500,15 +4738,16 @@ function drawEnemy(e, cam) {
     ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(x - bw / 2 - 1.5, by - 1.5, bw + 3, 9);
     ctx.strokeStyle = 'rgba(255,215,160,.55)'; ctx.lineWidth = 1; ctx.strokeRect(x - bw / 2 - 1.5, by - 1.5, bw + 3, 9);
     const hg = ctx.createLinearGradient(0, by, 0, by + 6);
-    const hc = e.boss ? ['#ff9a6a', '#ff5c3c', '#c22e12'] : e.elite ? ['#ffd98a', '#ffb84d', '#c97a1f'] : ['#ff8a7a', '#d92b1f', '#8f1408'];
+    const hc = e.boss ? ['#ff9a6a', '#ff5c3c', '#c22e12'] : e.physImmune ? ['#e6d4ff', '#b78cff', '#6e3ad9'] : e.elite ? ['#ffd98a', '#ffb84d', '#c97a1f'] : ['#ff8a7a', '#d92b1f', '#8f1408'];
     hg.addColorStop(0, hc[0]); hg.addColorStop(0.5, hc[1]); hg.addColorStop(1, hc[2]);
     ctx.fillStyle = hg; ctx.fillRect(x - bw / 2, by, bw * ratio, 6);
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - bw / 2, by, bw * ratio, 2);
     ctx.fillStyle = 'rgba(0,0,0,.45)';
     for (let sIdx = 1; sIdx < 4; sIdx++) ctx.fillRect(x - bw / 2 + bw * sIdx / 4, by, 1.2, 6);
-    if (e.elite || e.boss || e.midboss) { ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    if (e.named) { ctx.save(); ctx.strokeStyle = '#ffd76a'; ctx.globalAlpha = 0.55 + 0.3 * Math.sin(G.time * 5); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, e.y + 2, w * 0.52, 13, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (e.elite || e.boss || e.midboss || e.named || e.physImmune) { ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-      ctx.strokeText(trText(e.name), x, by - 5); ctx.fillStyle = e.boss ? '#ff9a7a' : '#ffd76a'; ctx.fillText(trText(e.name), x, by - 5); }
+      ctx.strokeText(trText(e.name), x, by - 5); ctx.fillStyle = e.boss ? '#ff9a7a' : e.physImmune ? '#d9c2ff' : '#ffd76a'; ctx.fillText(trText(e.name), x, by - 5); }
     if (e.slowT > 0) { ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❄', x + bw / 2 + 10, by + 7); }
   }
 }
@@ -5464,7 +5703,7 @@ function renderShop() {
   // 패키지 · 편의
   const items = [
     { ico: '⚡', name: '스태미나 초기화',
-      desc: `현재 ⚡ ${staminaCur()}/${STAMINA_MAX} · 던전 입장마다 ⚡ ${STAMINA_COST} 소비 · ` +
+      desc: `현재 ⚡ ${staminaCur()}/${STAMINA_MAX} · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ ${STAMINA_COST} 소비 · ` +
         (staminaAdAvailable() ? '오늘 광고 초기화 1회 남음 (먼저 사용)' : '오늘 광고 사용 완료 · 이후 💎 ' + STAMINA_REFILL_GEMS),
       price: staminaAdAvailable() ? '📺 광고' : `💎 ${STAMINA_REFILL_GEMS}`,
       disabled: staminaCur() >= STAMINA_MAX,
@@ -5825,8 +6064,17 @@ $('btn-dead-retry').onclick = () => {
 document.addEventListener('pointerdown', () => AudioSys.init(), { once: true });
 /* 뒤로 보내기/화면 끄기/탭 전환 시 BGM이 계속 나오지 않게 정지, 복귀 시 재개 */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) AudioSys.suspendForBackground(); else AudioSys.resumeFromBackground();
+  if (document.hidden) { AudioSys.suspendForBackground(); persist(); }
+  else { AudioSys.resumeFromBackground(); syncStaminaRegen(); updateStaminaUI(); }
 });
+/* 스태미나 자연 회복 표시 갱신: 접속 중에도 1분마다 차오르는 게 보이게 1초마다 확인 */
+setInterval(() => {
+  const gained = syncStaminaRegen();
+  if (gained > 0 || !$('screen-stamina').classList.contains('hidden')) {
+    updateStaminaUI();
+    if (!$('screen-stamina').classList.contains('hidden')) renderStamina();
+  }
+}, 1000);
 window.addEventListener('pagehide', () => AudioSys.suspendForBackground());
 window.addEventListener('pageshow', () => AudioSys.resumeFromBackground());
 window.addEventListener('blur', () => AudioSys.suspendForBackground());

@@ -24,7 +24,7 @@ const BALANCE = {
   clearGold: s => Math.round(60 + s * 22),
   bossHpMult: 15, bossAtkMult: 1.8, bossExpMult: 12,
   subMult: [0.85, 0.95, 1.05, 1.12, 1.18],                         // 하위 스테이지 난이도 배율(5번째 보스전 잡몹 포함, 보스는 별도 배율)
-  mobCount: k => [13, 16, 19, 22, 8][k],                            // 하위 스테이지별 몬스터 수(보스전은 잡몹)
+  mobCount: k => [26, 32, 38, 44, 16][k],                           // 하위 스테이지별 몬스터 수(길이 2배: 구간·몬스터 2배, 보스전은 잡몹)
   dropChance: 0.14, potionChance: 0.07,
   // 등급 확률: s=0 → s=39 로 선형 보간 [일반,고급,희귀,영웅,전설]
   rarityWeights: s => {
@@ -105,6 +105,17 @@ const ENEMY_TYPES = {
   cultist: { sprite:'cultist', hp:0.85,atk:1.25,speed:74,  scale:1.0, exp:1.2, ranged:true },
   brute:   { sprite:'brute',   hp:2.3, atk:1.5, speed:58,  scale:1.35,exp:1.8 },
   boss:    { sprite:'brute',   hp:1.0, atk:1.0, speed:72,  scale:2.05,exp:1.0, boss:true },
+  /* 월드 시그니처 몬스터 (월드마다 전용 스프라이트) */
+  treant:      { sprite:'treant',      hp:1.9, atk:1.3, speed:52,  scale:1.3, exp:1.7 },
+  crystalgolem:{ sprite:'crystalgolem',hp:2.1, atk:1.4, speed:50,  scale:1.3, exp:1.8 },
+  magmaimp:    { sprite:'magmaimp',    hp:1.0, atk:1.45,speed:118, scale:1.0, exp:1.35 },
+  yeti:        { sprite:'yeti',        hp:2.0, atk:1.5, speed:66,  scale:1.35,exp:1.8 },
+  mummy:       { sprite:'mummy',       hp:1.5, atk:1.3, speed:62,  scale:1.1, exp:1.5, ranged:true },
+  octopus:     { sprite:'octopus',     hp:1.6, atk:1.35,speed:72,  scale:1.2, exp:1.6, ranged:true },
+  harpy:       { sprite:'harpy',       hp:0.95,atk:1.4, speed:150, scale:1.05,exp:1.45, fly:true },
+  demonimp:    { sprite:'demonimp',    hp:1.1, atk:1.55,speed:132, scale:1.05,exp:1.55, fly:true },
+  /* 물리 면역: 기본 물리공격은 통하지 않고 스킬/마법 데미지만 받는다. 처치 시 버프 아이템 확정 드롭 */
+  wraith:      { sprite:'cultist',     hp:0.9, atk:1.1, speed:78,  scale:1.05,exp:1.3, ranged:true, physImmune:true },
 };
 
 /* ---------- 던전 8종 ----------
@@ -114,50 +125,50 @@ const ENEMY_TYPES = {
 const DUNGEONS = [
   { id:'forest', name:'어둠의 숲', icon:'🌲', theme:'forest',
     sky:['#141033','#241a52','#3a2a72'], far:'#1d1547', mid:'#2a1f5e', ground:'#2e2a4a', groundAlt:'#38335c', accent:'#8fe38f', glow:'#ffe98a',
-    bgm:{ tempo:112, root:57, wave:'square', mode:[0,2,3,5,7,8,10], seed:3 },
-    monsters:[['slime','숲 슬라임','#5cc95c'],['goblin','숲 고블린','#6aa84f'],['wolf','그림자 늑대','#4a4a6e'],['brute','고블린 투사','#55803c']],
+    bgm:{ tempo:84, root:50, wave:'triangle', mode:[0,2,3,5,7,8,10], seed:3, mood:'dark' },
+    monsters:[['slime','숲 슬라임','#5cc95c'],['goblin','숲 고블린','#6aa84f'],['wolf','그림자 늑대','#4a4a6e'],['brute','고블린 투사','#55803c'],['treant','고목 트렌트','#3f9e4d']],
     boss:{ name:'고블린 대장 그루크', color:'#7ab84f' }, itemPrefix:'숲의',
     desc:'달빛조차 닿지 않는 숲. 고블린 무리가 길목을 지키고 있다.' },
   { id:'cave', name:'수정 동굴', icon:'💎', theme:'cave',
     sky:['#0a0d24','#141a3d','#1f2a5e'], far:'#101736', mid:'#1a2450', ground:'#232a4d', groundAlt:'#2c3560', accent:'#7ae0ff', glow:'#b8f2ff',
-    bgm:{ tempo:96, root:53, wave:'triangle', mode:[0,2,3,5,7,9,10], seed:7 },
-    monsters:[['bat','동굴 박쥐','#6a5acd'],['slime','수정 슬라임','#5cb8d9'],['skeleton','광부 해골','#d9d9c9'],['cultist','수정 술사','#4a7ad9']],
+    bgm:{ tempo:72, root:46, wave:'sine', mode:[0,2,3,5,7,9,10], seed:7, mood:'mystic' },
+    monsters:[['bat','동굴 박쥐','#6a5acd'],['slime','수정 슬라임','#5cb8d9'],['skeleton','광부 해골','#d9d9c9'],['cultist','수정 술사','#4a7ad9'],['crystalgolem','수정 골렘','#38b6e8']],
     boss:{ name:'수정 골렘 카르자', color:'#5cb8d9' }, itemPrefix:'수정의',
     desc:'벽마다 빛나는 수정이 박힌 동굴. 박쥐 떼와 되살아난 광부들이 배회한다.' },
   { id:'volcano', name:'용암 화산', icon:'🌋', theme:'volcano',
     sky:['#2a0d12','#4d1420','#7a2418'], far:'#3d1016', mid:'#571c1c', ground:'#3d2426', groundAlt:'#4d2e2c', accent:'#ff8a3c', glow:'#ffb84d',
-    bgm:{ tempo:128, root:50, wave:'sawtooth', mode:[0,1,3,5,7,8,10], seed:11 },
-    monsters:[['slime','용암 슬라임','#e85c2b'],['goblin','화염 고블린','#c95c3c'],['bat','불꽃 박쥐','#e88a3c'],['brute','용암 거인','#a83c26']],
+    bgm:{ tempo:96, root:43, wave:'sawtooth', mode:[0,1,3,5,7,8,10], seed:11, mood:'epic' },
+    monsters:[['slime','용암 슬라임','#e85c2b'],['goblin','화염 고블린','#c95c3c'],['bat','불꽃 박쥐','#e88a3c'],['brute','용암 거인','#a83c26'],['magmaimp','마그마 임프','#ff5a1f']],
     boss:{ name:'화산의 군주 이그니스', color:'#e85c2b' }, itemPrefix:'용암의',
     desc:'발밑에서 용암이 끓는 화산 지대. 열기에 미친 몬스터들이 달려든다.' },
   { id:'snow', name:'설원 요새', icon:'❄', theme:'snow',
     sky:['#1a2a4d','#2c4470','#4d6e9e'], far:'#33486e', mid:'#45608c', ground:'#c9d8ea', groundAlt:'#b8cbe2', accent:'#b8f2ff', glow:'#ffffff',
-    bgm:{ tempo:100, root:60, wave:'triangle', mode:[0,2,4,5,7,9,11], seed:5 },
-    monsters:[['wolf','설원 늑대','#d9e4f2'],['skeleton','얼어붙은 병사','#c9d8ea'],['slime','눈 슬라임','#eef6ff'],['cultist','서리 술사','#7ab8d9']],
+    bgm:{ tempo:76, root:52, wave:'triangle', mode:[0,2,3,5,7,8,10], seed:5, mood:'cold' },
+    monsters:[['wolf','설원 늑대','#d9e4f2'],['skeleton','얼어붙은 병사','#c9d8ea'],['slime','눈 슬라임','#eef6ff'],['cultist','서리 술사','#7ab8d9'],['yeti','설원 예티','#a8d8f2']],
     boss:{ name:'서리 기사 발두르', color:'#9ad4f2' }, itemPrefix:'서리의',
     desc:'눈보라 속 버려진 요새. 얼어붙은 병사들이 아직도 성벽을 지킨다.' },
   { id:'desert', name:'사막 유적', icon:'🏜', theme:'desert',
     sky:['#3d2a4d','#7a4a5e','#c97a4d'], far:'#6e4a3c', mid:'#8c5f42', ground:'#c9a86a', groundAlt:'#b8985c', accent:'#ffd76a', glow:'#ffe9b8',
-    bgm:{ tempo:108, root:55, wave:'square', mode:[0,1,4,5,7,8,11], seed:13 },
-    monsters:[['skeleton','유적 해골','#e8dcc0'],['goblin','사막 도적','#c99a5c'],['bat','모래 박쥐','#b88a5c'],['cultist','태양 사제','#e8a83c']],
+    bgm:{ tempo:82, root:48, wave:'triangle', mode:[0,1,4,5,7,8,11], seed:13, mood:'ancient' },
+    monsters:[['skeleton','유적 해골','#e8dcc0'],['goblin','사막 도적','#c99a5c'],['bat','모래 박쥐','#b88a5c'],['cultist','태양 사제','#e8a83c'],['mummy','고대 미라','#d9b86a']],
     boss:{ name:'모래의 왕 아누비스', color:'#d9b86a' }, itemPrefix:'태양의',
     desc:'모래에 파묻힌 고대 유적. 태양 사제들이 침입자를 제물로 바치려 한다.' },
   { id:'deepsea', name:'심해 신전', icon:'🌊', theme:'deepsea',
     sky:['#04182e','#0a2c4d','#12456e'], far:'#082540', mid:'#0e3a5e', ground:'#14456e', groundAlt:'#1a5282', accent:'#4de0c9', glow:'#9affea',
-    bgm:{ tempo:88, root:52, wave:'sine', mode:[0,2,3,5,7,9,10], seed:17 },
-    monsters:[['slime','심해 해파리','#4dc9e0'],['bat','심해 가오리','#3c8ab8'],['skeleton','익사한 선원','#9ab8c9'],['brute','심해 거인','#2b6e8c']],
+    bgm:{ tempo:66, root:44, wave:'sine', mode:[0,2,3,5,7,9,10], seed:17, mood:'abyss' },
+    monsters:[['slime','심해 해파리','#4dc9e0'],['bat','심해 가오리','#3c8ab8'],['skeleton','익사한 선원','#9ab8c9'],['brute','심해 거인','#2b6e8c'],['octopus','심해 문어','#1fbfa8']],
     boss:{ name:'심해의 여왕 네레이아', color:'#4de0c9' }, itemPrefix:'심해의',
     desc:'빛이 닿지 않는 바다 밑 신전. 물결 소리 너머로 노랫소리가 들린다.' },
   { id:'sky', name:'하늘 섬', icon:'☁', theme:'sky',
     sky:['#2c4a8c','#4d7ac9','#8cb8ea'], far:'#5c86c4', mid:'#7aa3d9', ground:'#6e9e5c', groundAlt:'#7fb06a', accent:'#ffffff', glow:'#fff2b8',
-    bgm:{ tempo:120, root:62, wave:'square', mode:[0,2,4,7,9], seed:19 },
-    monsters:[['bat','하늘 박쥐','#b8c9ea'],['goblin','하늘 해적','#7a9ec9'],['wolf','구름 늑대','#eef2fa'],['cultist','폭풍 술사','#5c7ad9']],
+    bgm:{ tempo:92, root:53, wave:'triangle', mode:[0,2,3,5,7,9,10], seed:19, mood:'sky' },
+    monsters:[['bat','하늘 박쥐','#b8c9ea'],['goblin','하늘 해적','#7a9ec9'],['wolf','구름 늑대','#eef2fa'],['cultist','폭풍 술사','#5c7ad9'],['harpy','하늘 하피','#6ab8ff']],
     boss:{ name:'폭풍의 선장 제피르', color:'#8cb8ea' }, itemPrefix:'하늘의',
     desc:'구름 위에 떠 있는 섬. 하늘 해적단이 보물을 노리고 진을 쳤다.' },
   { id:'demon', name:'마왕성', icon:'👹', theme:'demon',
     sky:['#14081f','#2a0f38','#471a52'], far:'#1f0d2e', mid:'#33164a', ground:'#2e1a3d', groundAlt:'#3a224d', accent:'#c77aff', glow:'#ff5c7a',
-    bgm:{ tempo:132, root:48, wave:'sawtooth', mode:[0,2,3,5,6,8,10], seed:23 },
-    monsters:[['skeleton','마왕군 해골','#c9b8d9'],['cultist','어둠 술사','#8a4dd9'],['wolf','지옥 늑대','#5e2b3c'],['brute','마왕군 장교','#6e2b52']],
+    bgm:{ tempo:100, root:41, wave:'sawtooth', mode:[0,2,3,5,6,8,10], seed:23, mood:'demon' },
+    monsters:[['skeleton','마왕군 해골','#c9b8d9'],['cultist','어둠 술사','#8a4dd9'],['wolf','지옥 늑대','#5e2b3c'],['brute','마왕군 장교','#6e2b52'],['demonimp','악마 임프','#b04dff']],
     boss:{ name:'마왕 아스모데우스', color:'#c74dd9' }, itemPrefix:'마왕의',
     desc:'모든 어둠의 근원. 마왕이 성의 가장 깊은 곳에서 기다리고 있다.' },
 ];
@@ -195,9 +206,9 @@ const STAGES = buildStages();
    해금: 노멀 클리어 -> 하드 오픈, 하드 클리어 -> 헬 오픈 (스테이지마다 따로)
    배율: 적 HP/공격, 경험치/골드 보상, 아이템 등급 보너스, 권장 레벨 가산 */
 const DIFFS = [
-  { id:'normal', name:'노멀', icon:'🟢', color:'#7ae07a', hpMult:1,   atkMult:1,   expMult:1,   goldMult:1,   itemBonus:0,    dropBonus:0,    eliteBonus:0,    mobMult:1,    recAdd:0,  gemFirst:5 },
-  { id:'hard',   name:'하드', icon:'🟠', color:'#ffb84d', hpMult:2.2, atkMult:1.6, expMult:1.8, goldMult:1.8, itemBonus:0.35, dropBonus:0.05, eliteBonus:0.08, mobMult:1.2,  recAdd:6,  gemFirst:10 },
-  { id:'hell',   name:'헬',   icon:'🔴', color:'#ff5c3c', hpMult:4.5, atkMult:2.4, expMult:3.0, goldMult:3.0, itemBonus:0.7,  dropBonus:0.10, eliteBonus:0.16, mobMult:1.4,  recAdd:12, gemFirst:20 },
+  { id:'normal', name:'노멀', icon:'🟢', color:'#7ae07a', hpMult:1,   atkMult:1,   expMult:1,   goldMult:1,   itemBonus:0,    dropBonus:0,    eliteBonus:0,    mobMult:1,    recAdd:0,  gemFirst:5, party:1, named:0 },
+  { id:'hard',   name:'하드', icon:'🟠', color:'#ffb84d', hpMult:2.2, atkMult:1.6, expMult:1.8, goldMult:1.8, itemBonus:0.35, dropBonus:0.05, eliteBonus:0.08, mobMult:1.2,  recAdd:6,  gemFirst:10, party:2, named:1 },
+  { id:'hell',   name:'헬',   icon:'🔴', color:'#ff5c3c', hpMult:4.5, atkMult:2.4, expMult:3.0, goldMult:3.0, itemBonus:0.7,  dropBonus:0.10, eliteBonus:0.16, mobMult:1.4,  recAdd:12, gemFirst:20, party:4, named:2 },
 ];
 
 /* ---------- 아이템 ---------- */
@@ -244,11 +255,12 @@ const SPECIAL_REFILL_GEMS = 10;   // 횟수 소진 시 보석으로 +1회 충전
    던전 입장(일반 스테이지·특수 던전 공통)마다 STAMINA_COST 소비.
    초기화(가득 채우기)는 하루 첫 1회만 광고(테스트 광고 STAMINA_AD_SECONDS초),
    그날 광고를 이미 썼으면 이후 초기화는 보석 STAMINA_REFILL_GEMS개.
-   자연 회복은 없음 — 잔량은 로비 상단·입장 버튼·팝업에 그대로 표시한다. */
+   자연 회복: 1분마다 1씩, 게임에 접속하지 않아도 마지막 회복 시각 기준으로 누적된다. */
 const STAMINA_MAX = 100;
 const STAMINA_COST = 10;
 const STAMINA_AD_SECONDS = 5;      // 테스트 광고 길이 (실광고 SDK 미연동)
 const STAMINA_REFILL_GEMS = 30;
+const STAMINA_REGEN_MS = 60 * 1000;   // 1분마다 ⚡1 회복 (오프라인 포함)
 const MATERIALS = [
   { id:'ore',     name:'단단한 광석', icon:'🪨', color:'#9ad4f2', rarity:1 },
   { id:'crystal', name:'마력 결정',   icon:'🔮', color:'#c77aff', rarity:2 },
@@ -294,7 +306,7 @@ function specialRewards(id, idx, diff) {
   } else if (id === 'exp') {
     const need = BALANCE.expNeed(recLv);
     base.clearExp = Math.round(need * 0.25 * df.expMult);
-    base.enemyExp = Math.max(1, Math.round(need * 0.25 / 18 * df.expMult));
+    base.enemyExp = Math.max(1, Math.round(need * 0.25 / 36 * df.expMult));   // 몬스터 36마리 기준 (길이 2배)
     base.clearGold = Math.round(BALANCE.clearGold(idx) * 0.3 * df.goldMult);
   }
   return base;
@@ -317,5 +329,6 @@ const ENHANCE = {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, DIFFS, RARITIES, ITEM_SETS, ITEM_SLOTS,
-    SPECIAL_DUNGEONS, SPECIAL_DAILY_LIMIT, SPECIAL_REFILL_GEMS, MATERIALS, CRAFT, specialRewards, ENHANCE };
+    SPECIAL_DUNGEONS, SPECIAL_DAILY_LIMIT, SPECIAL_REFILL_GEMS, STAMINA_MAX, STAMINA_COST, STAMINA_REGEN_MS,
+    MATERIALS, CRAFT, specialRewards, ENHANCE };
 }
