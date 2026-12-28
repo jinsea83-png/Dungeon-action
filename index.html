@@ -1960,9 +1960,23 @@ const AudioSys = {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
-    this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
-    this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.32; this.musicGain.connect(this.master);
+    // 마스터 컴프레서: 여러 레이어가 겹쳐도 찌그러지지 않고 풍성하게
+    this.comp = this.ctx.createDynamicsCompressor();
+    this.comp.threshold.value = -18; this.comp.knee.value = 24; this.comp.ratio.value = 5;
+    this.comp.attack.value = 0.004; this.comp.release.value = 0.18;
+    this.comp.connect(this.ctx.destination);
+    this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.comp);
+    this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.5; this.musicGain.connect(this.master);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.7; this.sfxGain.connect(this.master);
+    // BGM 에코(딜레이) 버스: 멜로디에 공간감을 줌. 딜레이 타임은 곡 템포에 맞춰 startBgm에서 설정
+    this.echoIn = this.ctx.createGain(); this.echoIn.gain.value = 1;
+    this.echoDelay = this.ctx.createDelay(1); this.echoDelay.delayTime.value = 0.32;
+    this.echoFb = this.ctx.createGain(); this.echoFb.gain.value = 0.34;
+    this.echoWet = this.ctx.createGain(); this.echoWet.gain.value = 0.24;
+    const echoLp = this.ctx.createBiquadFilter(); echoLp.type = 'lowpass'; echoLp.frequency.value = 2600;
+    this.echoIn.connect(this.echoDelay); this.echoDelay.connect(echoLp);
+    echoLp.connect(this.echoFb); this.echoFb.connect(this.echoDelay);
+    echoLp.connect(this.echoWet); this.echoWet.connect(this.musicGain);
   },
   tone(freq, dur, type = 'square', vol = 0.2, slideTo = null, when = 0, dest = null) {
     if (!this.ctx || this.muted) return;
@@ -2031,42 +2045,181 @@ const AudioSys = {
       case 'gate': T(196, 0.35, 'triangle', 0.25); T(294, 0.35, 'triangle', 0.2, null, 0.12); break;
     }
   },
-  /* 칩튠 BGM: 던전별 템포/음계/파형/시드로 멜로디 생성 */
-  startBgm(bgm) {
-    this.init(); if (!this.ctx) return;
-    this.stopBgm(); this.bgm = bgm; this.step = 0; this.nextTime = this.ctx.currentTime + 0.06;
-    const mode = bgm.mode, seed = bgm.seed;
-    this.melody = Array.from({ length: 32 }, (_, i) => {
-      const r = seeded(seed * 100 + i);
-      if (r < 0.22) return 0;
-      const deg = mode[Math.floor(seeded(seed * 200 + i) * mode.length)];
-      const oct = seeded(seed * 300 + i) < 0.25 ? 12 : 0;
-      return bgm.root + 12 + deg + oct;
+  /* BGM: 던전별 템포/음계/파형/시드로 4마디 코드 진행 곡을 합성.
+     레이어: 패드 코드 + 아르페지오 + 베이스 + 드럼(킥/스네어/햇) + 멜로디(화음·에코).
+     intensity 0.55=로비(잔잔, 드럼 약하게) / 1=전투(풀 레이어) */
+  _midi(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+  _degMidi(bgm, deg, oct = 0) { // 음계 도수(확장 가능) -> MIDI
+    const mode = bgm.mode, L = mode.length;
+    return bgm.root + oct * 12 + mode[((deg % L) + L) % L] + 12 * Math.floor(deg / L);
+  },
+  _note(midi, dur, type, vol, when, opt = {}) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(this._midi(midi), t);
+    if (opt.detune) o.detune.value = opt.detune;
+    const atk = opt.attack || 0.008;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + atk);
+    g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(dur, atk + 0.02));
+    let head = o;
+    if (opt.filter) { const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opt.filter; o.connect(f); head = f; }
+    head.connect(g); g.connect(this.musicGain);
+    if (opt.echo && this.echoIn) { const s = this.ctx.createGain(); s.gain.value = opt.echo; g.connect(s); s.connect(this.echoIn); }
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  _drum(kind, vol, when) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + when;
+    if (kind === 'kick') {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + 0.18);
+      return;
+    }
+    // 노이즈 버퍼 캐시 (햇/스네어 공용)
+    if (!this._drumBuf) {
+      const len = Math.floor(this.ctx.sampleRate * 0.25);
+      this._drumBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = this._drumBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = this.ctx.createBufferSource(); src.buffer = this._drumBuf;
+    const f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    if (kind === 'snare') { f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.8; }
+    else { f.type = 'highpass'; f.frequency.value = 7500; }
+    const dur = kind === 'snare' ? 0.14 : kind === 'openhat' ? 0.22 : 0.045;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(this.musicGain);
+    src.start(t, Math.random() * 0.1); src.stop(t + dur + 0.02);
+    if (kind === 'snare') this._note(50, 0.09, 'triangle', vol * 0.5, when); // 스네어 몸통
+  },
+  _composeBgm(bgm) {
+    const mode = bgm.mode, L = mode.length, seed = bgm.seed;
+    // 코드 진행 (음계 도수): 단조 i-VI-III-VII / 장조 I-vi-IV-V / 5음계 전용
+    const prog = L === 5 ? [0, 3, 1, 4] : (mode[2] === 4 ? [0, 5, 3, 4] : [0, 5, 2, 6]);
+    // 멜로디: 2마디 모티프 -> 3마디 변형(+2도) -> 4마디 하행 마무리. 도수 워크 + 코드톤 앵커
+    const mel = new Array(64).fill(null); // {deg, len}
+    let deg = L; // 한 옥타브 위 루트에서 시작
+    const motif = [];
+    for (let s = 0; s < 32;) {
+      const bar = Math.floor(s / 16), chordDeg = prog[bar % 4];
+      const r = seeded(seed * 1000 + s * 7);
+      const onBeat = s % 4 === 0;
+      if (!onBeat && r < 0.30) { s += 2; continue; } // 쉼표
+      const len = r < 0.45 ? 2 : r < 0.75 ? 4 : r < 0.9 ? 6 : 8; // 16분음표 단위 길이
+      if (onBeat) { // 박자 머리는 코드톤(루트/3도/5도) 중 가까운 음으로
+        const tones = [chordDeg + L, chordDeg + 2 + L, chordDeg + 4 + L, chordDeg + 2 * L];
+        deg = tones.reduce((a, b) => Math.abs(b - deg) < Math.abs(a - deg) ? b : a);
+      } else {
+        const stepPick = seeded(seed * 2000 + s * 13);
+        deg += stepPick < 0.35 ? 1 : stepPick < 0.7 ? -1 : stepPick < 0.85 ? 2 : stepPick < 0.95 ? -2 : (seeded(seed + s) < 0.5 ? 4 : -4);
+        deg = Math.max(L - 2, Math.min(2 * L + 2, deg));
+      }
+      motif.push({ s, deg, len: Math.min(len, 32 - s) });
+      s += Math.min(len, 32 - s);
+    }
+    motif.forEach(n => { mel[n.s] = n; });
+    motif.forEach(n => { // 3마디: 모티프를 +2도 올려 변형 (앞 절반만)
+      if (n.s < 16) mel[32 + n.s] = { s: 32 + n.s, deg: Math.min(n.deg + 2, 2 * L + 2), len: n.len };
     });
-    this.bass = Array.from({ length: 32 }, (_, i) =>
-      i % 4 === 0 ? bgm.root - 12 + mode[0] : (i % 4 === 2 ? bgm.root - 12 + mode[Math.min(3, mode.length - 1)] : 0));
-    const spb = 60 / bgm.tempo / 2; // 8분음표
+    // 4마디: 하행 스케일로 루트에 착지
+    let d4 = L + 4;
+    for (let s = 48; s < 64; s += 4) { mel[s] = { s, deg: d4, len: 4 }; d4 = Math.max(L, d4 - 1); }
+    mel[60] = { s: 60, deg: L, len: 4 };
+    return { prog, mel };
+  },
+  startBgm(bgm, intensity = 1) {
+    this.init(); if (!this.ctx || !bgm) return;
+    // 같은 곡이 이미 돌고 있으면 처음부터 다시 시작하지 않고 세기만 바꿈 (로비<->전투, 월드 이동)
+    if (this.musicTimer && this.bgm === bgm) { this.intensity = intensity; return; }
+    this.stopBgm();
+    this.bgm = bgm; this.intensity = intensity; this.step = 0; this.loopCount = 0;
+    this.nextTime = this.ctx.currentTime + 0.06;
+    if (this.echoDelay) this.echoDelay.delayTime.value = 60 / bgm.tempo * 0.75; // 점8분 에코
+    const { prog, mel } = this._composeBgm(bgm);
+    const spb = 60 / bgm.tempo / 4; // 16분음표
+    const barDur = spb * 16;
     this.musicTimer = setInterval(() => {
-      if (!this.ctx || this.muted) { this.nextTime = this.ctx ? this.ctx.currentTime + 0.06 : 0; return; }
+      if (!this.ctx) return;
+      if (this.muted || this.ctx.state !== 'running') { this.nextTime = this.ctx.currentTime + 0.06; return; }
+      // 백그라운드 복귀 등으로 스케줄이 한참 밀렸으면 몰아서 울리지 말고 지금부터 다시
+      if (this.nextTime < this.ctx.currentTime - 0.25) this.nextTime = this.ctx.currentTime + 0.06;
       while (this.nextTime < this.ctx.currentTime + 0.18) {
         const when = Math.max(0, this.nextTime - this.ctx.currentTime);
-        const m = this.melody[this.step % 32], b = this.bass[this.step % 32];
-        if (m) this.tone(440 * Math.pow(2, (m - 69) / 12), spb * 0.92, bgm.wave, 0.11, null, when, this.musicGain);
-        if (b) this.tone(440 * Math.pow(2, (b - 69) / 12), spb * 1.8, 'triangle', 0.16, null, when, this.musicGain);
-        if (this.step % 2 === 1) { // 하이햇
-          const t = this.ctx.currentTime + when, len = this.ctx.sampleRate * 0.03;
-          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-          const src = this.ctx.createBufferSource(); src.buffer = buf;
-          const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
-          const g = this.ctx.createGain(); g.gain.value = 0.05;
-          src.connect(f); f.connect(g); g.connect(this.musicGain); src.start(t);
+        const s = this.step % 64, bar = Math.floor(s / 16), bs = s % 16;
+        const chordDeg = prog[bar];
+        const full = this.intensity >= 0.9;              // 전투: 풀 레이어
+        const vary = this.loopCount % 2 === 1;           // 루프마다 살짝 변주
+        // 패드 코드 (마디 머리, 디튠 쌍으로 두껍게)
+        if (bs === 0) {
+          [0, 2, 4].forEach((iv, i) => {
+            const m = this._degMidi(bgm, chordDeg + iv, 0);
+            this._note(m, barDur * 1.05, 'triangle', 0.05, when, { attack: barDur * 0.25, detune: -6 });
+            this._note(m, barDur * 1.05, 'sine', 0.04, when, { attack: barDur * 0.3, detune: 6 });
+            if (i === 0) this._note(m - 12, barDur, 'sine', 0.06, when, { attack: 0.05 }); // 코드 루트 서브
+          });
         }
-        this.step++; this.nextTime += spb;
+        // 아르페지오 (8분음표, 코드톤 상행/하행)
+        if (bs % 2 === 0) {
+          const arpPat = [0, 2, 4, 2, 4, 2, 0, 2];
+          const iv = arpPat[(bs / 2) | 0] + (vary && bs === 14 ? 7 : 0);
+          this._note(this._degMidi(bgm, chordDeg + iv, 1), spb * 1.9, 'sine', full ? 0.055 : 0.045, when, { echo: 0.35 });
+        }
+        // 베이스 (싱코페이션 패턴)
+        const bassPat = { 0: 0, 3: 0, 6: 4, 8: 0, 11: 0, 14: 4 };
+        if (bs in bassPat) {
+          const m = this._degMidi(bgm, chordDeg + bassPat[bs], -1);
+          this._note(m, spb * 2.6, 'triangle', 0.20, when);
+          this._note(m, spb * 1.6, 'square', 0.05, when, { filter: 500 });
+        }
+        // 드럼
+        if (full) {
+          if (bs === 0 || bs === 8 || ((bar === 1 || bar === 3) && bs === 10)) this._drum('kick', 0.5, when);
+          if (bs === 4 || bs === 12) this._drum('snare', 0.30, when);
+          if (bar === 3 && bs >= 12) this._drum('snare', 0.10 + (bs - 12) * 0.07, when); // 마지막 마디 필인
+          if (bs % 2 === 0) this._drum('hat', bs % 4 === 2 ? 0.11 : 0.06, when);
+          else if (vary) this._drum('hat', 0.035, when);
+          if (bs === 14 && bar % 2 === 1) this._drum('openhat', 0.09, when);
+        } else { // 로비: 킥/햇만 가볍게
+          if (bs === 0 || bs === 8) this._drum('kick', 0.22, when);
+          if (bs % 4 === 2) this._drum('hat', 0.05, when);
+        }
+        // 멜로디 (+긴 음에는 3도 화음, 에코)
+        const n = mel[s];
+        if (n) {
+          const dur = spb * n.len * 0.95;
+          const wave = bgm.wave === 'sawtooth' ? 'sawtooth' : bgm.wave;
+          this._note(this._degMidi(bgm, n.deg, 0), dur, wave, 0.11, when,
+            { filter: wave === 'sine' ? 0 : 2800, echo: 0.6, attack: 0.012 });
+          this._note(this._degMidi(bgm, n.deg, 0), dur, 'sine', 0.07, when, { detune: 4 }); // 몸통 보강
+          if (n.len >= 4) this._note(this._degMidi(bgm, n.deg + 2, 0), dur, 'triangle', 0.045, when, { echo: 0.4 });
+        }
+        this.step++;
+        if (this.step % 64 === 0) this.loopCount++;
+        this.nextTime += spb;
       }
     }, 40);
   },
-  stopBgm() { if (this.musicTimer) clearInterval(this.musicTimer); this.musicTimer = null; },
+  stopBgm() {
+    if (this.musicTimer) clearInterval(this.musicTimer);
+    this.musicTimer = null; this.bgm = null;
+  },
+  /* 앱을 뒤로 보내거나 화면을 끄면 소리 전체를 멈추고, 돌아오면 이어서 재생 */
+  _bgSuspended: false,
+  suspendForBackground() {
+    if (this.ctx && this.ctx.state === 'running') { this._bgSuspended = true; this.ctx.suspend(); }
+  },
+  resumeFromBackground() {
+    if (this.ctx && this._bgSuspended) {
+      this._bgSuspended = false;
+      this.nextTime = this.ctx.currentTime + 0.06;
+      this.ctx.resume();
+    }
+  },
 };
 
 /* ================= 상태 / 저장 ================= */
@@ -2914,7 +3067,7 @@ function gotoLobby(view) {
   $('input-name').value = save.name || '';
   $('input-name').placeholder = `캐릭터 이름 (비우면 ${G.job.name})`;
   buildDungeonTabs(); buildStageCards();
-  AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
+  AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, 0.55);
 }
 const DUNGEON_THUMB = { forest:'thumb-forest', cave:'thumb-cave', volcano:'thumb-volcano', snow:'thumb-snow' };
 function dungeonThumb(d) { return hqSrc(DUNGEON_THUMB[d.id] || ('bg-' + d.id)); }
@@ -3038,7 +3191,7 @@ function enterWorld(di) {
   }
   if (!diffUnlocked(G.stageIdx, G.diff)) G.diff = maxUnlockedDiff(G.stageIdx);
   G.lobbyView = 'stage';
-  buildDungeonTabs(); buildStageCards(); AudioSys.startBgm(d.bgm);
+  buildDungeonTabs(); buildStageCards(); AudioSys.startBgm(d.bgm, 0.55);
 }
 function buildDungeonTabs() {
   const wrap = $('dungeon-tabs'); wrap.innerHTML = '';
@@ -3784,7 +3937,7 @@ function beginStageRun(title, objective) {
   $('objective').textContent = objective;
   $('boss-bar').classList.add('hidden');
   setupSkillButtons(); updateHud(); buildPartyFrames();
-  AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
+  AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, 1);
   toast(title, 2600);
   sendPartyState(true);
 }
@@ -6865,7 +7018,7 @@ function reviveWithGems() {
   const st = calcStats(G.job, p.ch);
   p.dead = false; p.deathT = 0; p.hp = st.maxHp; p.mp = st.maxMp; p.hurtT = 1.2;
   G.screen = 'game'; show(null); $('hud').classList.remove('hidden');
-  AudioSys.sfx('levelup'); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
+  AudioSys.sfx('levelup'); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, 1);
   toast('💎 부활했습니다! (보석 30개 사용)'); updateHud();
 }
 
@@ -7094,7 +7247,6 @@ bindBtn('btn-potion', usePotion);
 function enterFromTitle() {
   AudioSys.init(); AudioSys.sfx('clear');
   G.screen = 'job'; buildJobCards(); show('screen-job');
-  AudioSys.startBgm(DUNGEONS[0].bgm);
   // 전체화면 + 가로 고정 시도 (지원 기기에서만)
   const el = document.documentElement;
   if (el.requestFullscreen && matchMedia('(pointer: coarse)').matches) {
@@ -7107,7 +7259,7 @@ $('screen-title').addEventListener('pointerdown', e => { if (e.target.closest('#
 ['btn-settings-title','btn-settings-lobby','btn-settings-hud'].forEach(id => { const el = $(id); if (el) el.onclick = e => { e.stopPropagation(); AudioSys.init(); openSettings(); }; });
 $('btn-settings-close').onclick = closeSettings;
 document.querySelectorAll('#lang-options .lang-btn').forEach(b => b.onclick = () => { AudioSys.init(); AudioSys.sfx('click'); setLanguage(b.dataset.lang); });
-$('btn-back-job').onclick = () => { G.screen = 'job'; buildJobCards(); show('screen-job'); };
+$('btn-back-job').onclick = () => { AudioSys.stopBgm(); AudioSys.sfx('click'); G.screen = 'job'; buildJobCards(); show('screen-job'); };
 $('btn-lobby-back').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); G.lobbyView = 'world'; buildDungeonTabs(); buildStageCards(); };
 $('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
 $('btn-create-room').onclick = () => { AudioSys.init(); createRoom(); };
@@ -7159,7 +7311,7 @@ $('btn-inv-close').onclick = closeInventory;
 $('btn-sound').onclick = () => {
   AudioSys.init(); AudioSys.muted = !AudioSys.muted; save.sound = !AudioSys.muted; persist();
   $('btn-sound').textContent = AudioSys.muted ? '🔇' : '🔊';
-  if (!AudioSys.muted && G.screen === 'game') AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
+  if (!AudioSys.muted && (G.screen === 'game' || G.screen === 'lobby')) AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, G.screen === 'game' ? 1 : 0.55);
 };
 $('btn-full').onclick = () => {
   const el = document.documentElement;
@@ -7188,6 +7340,15 @@ $('btn-dead-retry').onclick = () => {
   startGame(G.stageIdx, G.diff);
 };
 document.addEventListener('pointerdown', () => AudioSys.init(), { once: true });
+/* 뒤로 보내기/화면 끄기/탭 전환 시 BGM이 계속 나오지 않게 정지, 복귀 시 재개 */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) AudioSys.suspendForBackground(); else AudioSys.resumeFromBackground();
+});
+window.addEventListener('pagehide', () => AudioSys.suspendForBackground());
+window.addEventListener('pageshow', () => AudioSys.resumeFromBackground());
+window.addEventListener('blur', () => AudioSys.suspendForBackground());
+window.addEventListener('focus', () => AudioSys.resumeFromBackground());
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) AudioSys.resumeFromBackground(); });
 
 /* ================= 메인 루프 / 부팅 ================= */
 let lastT = performance.now(), loopErrShown = false;
