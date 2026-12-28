@@ -524,3 +524,14 @@ input:focus{border-color:#ffd76a}
 .panel{background:linear-gradient(180deg,#16224a,#0a0d26)}
 #btn-start-solo{text-shadow:none;background:linear-gradient(180deg,#ffb84d,#e07a1f)}
 .card-thumb,.node-thumb,#lobby-avatar{filter:saturate(1.18) contrast(1.06)}
+/* 전체 퀄리티 업: 광택/깊이/호버 */
+.gold-btn{box-shadow:0 3px 0 #2c1c05,0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,242,184,.65),inset 0 -8px 14px rgba(0,0,0,.28);transition:filter .12s,transform .08s}
+.gold-btn:hover{filter:brightness(1.14)}
+.bar{box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.14)}
+.bar.hp>i{background:repeating-linear-gradient(115deg,rgba(255,255,255,.16) 0 7px,rgba(255,255,255,0) 7px 14px),linear-gradient(180deg,#ffb0a0,#d92b1f 55%,#8f1408)}
+.bar.mp>i{background:repeating-linear-gradient(115deg,rgba(255,255,255,.16) 0 7px,rgba(255,255,255,0) 7px 14px),linear-gradient(180deg,#b8e2ff,#1f6fd9 55%,#124a8f)}
+.skill-btn{transition:filter .1s,transform .08s}
+.skill-btn:hover{filter:brightness(1.16)}
+.skill-btn:active{transform:scale(.94)}
+.panel,.job-plate,#job-detail,#stage-detail,#party-panel{box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,170,.22)}
+.card-thumb,.node-thumb{box-shadow:inset 0 0 0 1px rgba(255,215,106,.3),0 6px 16px rgba(0,0,0,.5)}
