@@ -72,32 +72,36 @@
       </div>
     </div>
 
-    <!-- ===== Stage / party lobby ===== -->
+    <!-- ===== Stage / party lobby (시안 레이아웃) ===== -->
     <div id="screen-lobby" class="screen hidden">
-      <h2 class="screen-title">스테이지 선택</h2>
-      <div id="lobby-body">
-        <div id="stage-wrap">
-          <div id="dungeon-tabs"></div>
-          <div id="stage-cards"></div>
-          <div id="stage-detail"></div>
-          <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금 (테스트용)</button>
-        </div>
+      <div id="lobby-topbar">
+        <span class="lobby-tab on">📍 스테이지 선택</span>
+        <span class="lobby-tab">👥 파티 로비</span>
+        <span id="lobby-dungeon-name"></span>
+      </div>
+      <div id="dungeon-tabs"></div>
+      <div id="stage-cards"></div>
+      <div id="lobby-bottom">
         <div id="party-panel">
           <h3>👥 파티 (최대 4인)</h3>
-          <div class="row"><input id="input-name" maxlength="10" placeholder="캐릭터 이름"></div>
+          <div class="row"><input id="input-name" maxlength="10" placeholder="캐릭터 이름">
+            <button class="gold-btn" id="btn-create-room">방 만들기</button></div>
           <div class="row">
-            <button class="gold-btn" id="btn-create-room">방 만들기</button>
             <input id="input-room-code" maxlength="6" placeholder="방 코드" style="text-transform:uppercase">
             <button class="gold-btn" id="btn-join-room">입장</button>
           </div>
           <div id="room-info">서버 없이도 혼자 플레이할 수 있어요.</div>
           <ul id="member-list"></ul>
         </div>
-      </div>
-      <div class="row center">
-        <button class="gold-btn ghost" id="btn-back-job">← 직업 변경</button>
-        <button class="gold-btn big" id="btn-start-solo">▶ 혼자 시작</button>
-        <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
+        <div id="lobby-detail-wrap">
+          <div id="stage-detail"></div>
+          <div class="row center" id="lobby-actions">
+            <button class="gold-btn ghost" id="btn-back-job">← 직업 변경</button>
+            <button class="mini-btn" id="btn-unlock-all">🔓 전체 해금 (테스트용)</button>
+            <button class="gold-btn big hidden" id="btn-start-party">▶ 파티로 시작</button>
+            <button class="gold-btn big" id="btn-start-solo">⚔ 입장하기 ≫</button>
+          </div>
+        </div>
       </div>
       <p class="hint">이동: WASD/방향키 · ←/→ 두 번 = 대시 · 공격: J · 스킬: K / L / ; (또는 1·2·3) · 대시: Space · 인벤토리: I · 포션: Q</p>
     </div>

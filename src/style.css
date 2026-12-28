@@ -341,3 +341,31 @@ input:focus{border-color:#ffd76a}
 .card-thumb{height:48px}
 #stage-detail{font-size:11px;line-height:1.35;padding:6px 10px;overflow:hidden}
 #party-panel{padding:10px;gap:7px}
+
+
+/* ===== 시안 레이아웃 맞춤: 직업선택 비율 + 스테이지 배경 부각 ===== */
+#job-cards{align-items:flex-end}
+.job-3d{width:158px;height:171px}
+.job-plate{padding:8px 7px 9px}
+.job-short{font-size:11px;line-height:1.45;color:#d8ccff;min-height:32px;margin-top:3px}
+#screen-lobby{padding:1% 1.6%;justify-content:flex-start;background-size:cover;background-position:center}
+#lobby-topbar{display:flex;gap:8px;align-items:center;width:100%}
+.lobby-tab{background:rgba(8,10,34,.9);border:2px solid #8a6a2e;border-radius:10px;padding:6px 18px;
+  font-weight:900;font-size:17px;color:#cfc3ff}
+.lobby-tab.on{background:linear-gradient(180deg,#ffb84d,#d97a1f);color:#2c1c05;border-color:#ffe9b8}
+#lobby-dungeon-name{margin-left:auto;font-weight:900;color:#ffeec2;text-shadow:0 2px 5px #000;font-size:16px}
+#dungeon-tabs{margin-top:6px}
+.node-thumb{width:44px;height:44px}
+#stage-cards{gap:10px;margin-top:14px;width:100%}
+.stage-card{flex:1}
+.card-thumb{height:118px}
+.card-head{font-size:16px;padding:7px 2px}
+.card-meta{font-size:10.5px}
+#lobby-bottom{display:flex;gap:12px;width:100%;margin-top:10px;flex:1;min-height:0}
+#party-panel{width:300px;flex:none}
+#lobby-detail-wrap{flex:1;display:flex;flex-direction:column;min-width:0}
+#stage-detail{flex:1;margin-top:0;font-size:12px;line-height:1.5}
+#lobby-actions{margin-top:8px;gap:8px;align-items:center}
+#btn-start-solo{flex:1;background:linear-gradient(180deg,#ffb84d,#e07a1f);color:#2c1c05;
+  border-color:#ffe9b8;font-size:22px;padding:12px 10px}
+#screen-lobby .hint{margin-top:6px}
