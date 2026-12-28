@@ -1697,14 +1697,34 @@ function updateWaveHud() {
 /* ================= 전투 ================= */
 function playerAtk() { const st = calcStats(G.job, G.player.ch); return st.atk * (1 + G.player.buffAtk); }
 function addText(x, y, str, color, size = 17) { G.texts.push({ x, y, str, color, size, t: 0 }); }
-const JOB_PARTICLE = { swordsman:'shard', spearman:'needle', mage:'diamond', healer:'cross', gunner:'spark' };
+const JOB_PARTICLE = { swordsman:'dot', spearman:'dot', mage:'dot', healer:'dot', gunner:'dot' };
+/* 파편 도형(샤드/바늘/다이아 등) 제거: 작은 둥근 도트가 부드럽게 튄다.
+   적/플레이어 피격은 bloodBurst의 작은 피 방울로 표현한다. */
 function burst(x, y, color, n = 10, spd = 150, boost = false, shape) {
-  n = Math.max(2, Math.round(n * (boost ? 2.0 : FX_SCALE))); spd *= boost ? 1.15 : 0.8;
-  const pal = fxPal(color), cols = [pal.main, pal.alt, pal.light, pal.core, pal.accent, pal.gold, pal.deep];
-  const shp = shape || G._fxShape || 'orb';   // 직업마다 파편 형태가 다름 (검사 샤드/창 바늘/마법 다이아/힐러 십자/거너 스파크)
-  for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), v = rand(spd * 0.3, spd);
-    G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 45, t: 0, life: rand(0.25, 0.6),
-      color: cols[i % cols.length], size: boost ? randi(4, 9) : randi(2, 5), shape: shp }); }
+  n = Math.max(3, Math.round(n * (boost ? 2.4 : FX_SCALE * 1.6))); spd *= boost ? 1.0 : 0.75;
+  const pal = fxPal(color), cols = [pal.main, pal.alt, pal.light, pal.core, pal.accent];
+  for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), v = rand(spd * 0.25, spd);
+    G.particles.push({ x: x + rand(-6, 6), y: y + rand(-8, 8),
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v - 55, t: 0, life: rand(0.4, 0.85),
+      color: cols[i % cols.length], size: boost ? rand(1.1, 2.6) : rand(0.8, 1.9),
+      shape: 'dot', drag: 2.4, grav: 360 }); }
+}
+const BLOOD_COLS = ['#6e0a10', '#8f1016', '#a9141c', '#c21b22', '#d92b2b', '#e8453c'];
+function bloodBurst(x, y, dir = 1, n = 22, spd = 240) {
+  // 작은 피 방울: 대부분 0.8~1.8px, 가끔 조금 큰 방울. 공격 방향으로 부드럽게 튀고 공기저항으로 감속한다.
+  const d = dir >= 0 ? 1 : -1;
+  for (let i = 0; i < n; i++) {
+    const cone = Math.random() < 0.78;
+    const a = cone ? rand(-1.15, 0.45) : rand(0, Math.PI * 2);   // 주로 맞은 반대쪽으로, 일부는 사방으로
+    const v = rand(spd * 0.22, spd) * (cone ? 1 : 0.55);
+    const big = Math.random() < 0.12;
+    G.particles.push({ x: x + rand(-10, 10), y: y + rand(-20, 14),
+      vx: Math.cos(a) * v * d, vy: Math.sin(a) * v - rand(30, 110),
+      t: 0, life: rand(0.45, 0.95),
+      color: BLOOD_COLS[randi(0, BLOOD_COLS.length - 1)],
+      size: big ? rand(2.0, 2.9) : rand(0.75, 1.8),
+      shape: 'blood', drag: 2.6, grav: 520 });
+  }
 }
 function damageEnemy(e, mult, opts = {}) {
   if (e.hp <= 0) return;
@@ -1715,7 +1735,7 @@ function damageEnemy(e, mult, opts = {}) {
   if (!e.boss && !e.midboss) e.kbx += (opts.kb || 130) * (opts.dir || G.player.dir);
   G.combo++; G.comboTimer = 2.2; updateCombo();
   addText(e.x + rand(-14, 14), headY(e.y) + 8, fmt(dmg) + (crit ? ' 치명타!' : ''), crit ? '#ffb84d' : '#ffffff', crit ? 23 : 17);
-  burst(e.x, bodyCenterY(e.y), opts.color || '#ffe98a', crit ? 14 : 7, crit ? 220 : 150, false, opts.shape);
+  bloodBurst(e.x, bodyCenterY(e.y), opts.dir || G.player.dir, crit ? 34 : 20, crit ? 300 : 230);
   // 판정(명중) 결과 이펙트도 스킬마다 다른 형태: 베인 자국/관통 구멍/화염/서리/십자/탄흔 등
   if (opts.hitFx) G.effects.push({ kind: 'hitfx', fx: opts.hitFx, x: e.x, y: e.y, dir: opts.dir || G.player.dir,
     t: 0, life: 0.40, color: opts.color || '#ffe98a', r: crit ? 92 : 68 });
@@ -1727,7 +1747,7 @@ function damageEnemy(e, mult, opts = {}) {
 }
 function killEnemy(e) {
   G.kills++; updateWaveHud();
-  burst(e.x, bodyCenterY(e.y), e.color, e.boss ? 60 : 20, e.boss ? 320 : 210);
+  bloodBurst(e.x, bodyCenterY(e.y), G.player.dir, e.boss ? 90 : e.midboss ? 64 : 38, e.boss ? 360 : 280);
   AudioSys.sfx('die');
   gainExp(Math.round(e.exp));
   addText(e.x, headY(e.y) - 12, `+${fmt(e.exp)} EXP`, '#7ae0ff', 14);
@@ -1758,7 +1778,7 @@ function hurtPlayer(dmg) {
   const real = Math.max(1, Math.round(dmg * 100 / (100 + st.def * 2.2)));
   p.hp -= real; p.hurtT = 0.25; G.shake = Math.max(G.shake, 5);
   addText(p.x, p.y - 104, '-' + fmt(real), '#ff6a5c', 18);
-  burst(p.x, p.y - 50, '#ff6a5c', 8, 160);
+  bloodBurst(p.x, p.y - 50, -p.dir, 18, 210);
   AudioSys.sfx('hurt'); updateHud();
   if (p.hp <= 0) { p.hp = 0; p.dead = true; AudioSys.sfx('die'); AudioSys.stopBgm();
     setTimeout(() => { G.screen = 'dead'; show('screen-dead'); }, 900); }
@@ -2028,7 +2048,7 @@ function update(dt) {
     p.moveBlend += (moveMag - p.moveBlend) * Math.min(1, dt * 10);
     if (moveMag > 0.08) p.walkT += dt * 12.5 * (0.35 + moveMag * 0.65);
     if (p.dashT > 0) { p.dashT -= dt; p.x = clamp(p.x + p.dashDir * (p.dashSpeed || 760) * dt, 36, maxX);
-      G.particles.push({ x: p.x, y: p.y - 40, vx: -p.dashDir * 60, vy: 0, t: 0, life: 0.3, color: '#bfe9ff', size: 5 }); }
+      G.particles.push({ x: p.x, y: p.y - 40, vx: -p.dashDir * 60, vy: 0, t: 0, life: 0.3, color: '#bfe9ff', size: 1.8, shape: 'dot', drag: 2.0, grav: 0 }); }
     if (G.atkHeld) basicAttack();
   }
   p.atkTimer = Math.max(0, p.atkTimer - dt); p.atkAnim = Math.max(0, p.atkAnim - dt);
@@ -2074,7 +2094,7 @@ function update(dt) {
     } else if (e.chargeT > 0) {
       e.chargeT -= dt; e.moveBlend = 1; e.walkT += dt * 14;
       e.x = clamp(e.x + e.dir * 580 * dt, 40, WORLD_W - 40);
-      G.particles.push({ x: e.x, y: e.y - 6, vx: -e.dir * 90, vy: -30, t: 0, life: 0.4, color: '#c9b8a8', size: 5 });
+      G.particles.push({ x: e.x, y: e.y - 6, vx: -e.dir * 90, vy: -30, t: 0, life: 0.4, color: '#c9b8a8', size: 1.7, shape: 'dot', drag: 2.0, grav: 60 });
       if (!e.chargeHit && !p.dead && Math.abs(p.x - e.x) < 56 * e.scale && Math.abs(p.y - e.y) < 56) {
         e.chargeHit = true; hurtPlayer(e.atk * 1.35); }
     } else if (!p.dead && dist > range) {
@@ -2131,7 +2151,7 @@ function update(dt) {
   G.projectiles = G.projectiles.filter(pr => pr.life > 0);
   G.projectiles.forEach(pr => {
     pr.life -= dt; pr.x += pr.vx * dt; pr.y += pr.vy * dt;
-    if (Math.random() < FX_SCALE) G.particles.push({ x: pr.x, y: pr.y, vx: rand(-30, 30) - pr.vx * 0.08, vy: rand(-30, 30), t: 0, life: pr.kind === 'skill' ? 0.5 : 0.25, color: pr.color, size: pr.kind === 'skill' ? randi(4, 9) : 3 });
+    if (Math.random() < FX_SCALE) G.particles.push({ x: pr.x, y: pr.y, vx: rand(-30, 30) - pr.vx * 0.08, vy: rand(-30, 30), t: 0, life: pr.kind === 'skill' ? 0.5 : 0.25, color: pr.color, size: pr.kind === 'skill' ? rand(1.0, 2.2) : rand(0.7, 1.4), shape: 'dot', drag: 1.8, grav: 120 });
     if (pr.friendly) {
       G.enemies.forEach(e => { if (e.hp <= 0 || (pr.hitSet && pr.hitSet.has(e))) return;
         if (Math.abs(pr.x - e.x) < ANCHOR.hitHalfX + pr.r && Math.abs(pr.y - bodyCenterY(e.y)) < ANCHOR.hitHalfY) {
@@ -2154,10 +2174,10 @@ function update(dt) {
   G.effects = G.effects.filter(ef => ef.t < ef.life);
   G.effects.forEach(ef => { ef.t += dt;
     if ((ef.kind === 'wave' || ef.kind === 'moon') && ef.t >= 0) { ef.x += ef.vx * dt;
-      G.particles.push({ x: ef.x, y: ef.y - rand(0, 60), vx: -ef.dir * rand(40, 160), vy: rand(-90, 10), t: 0, life: rand(0.3, 0.6), color: ef.color, size: randi(4, 9) });
-      if (Math.random() < 0.7) G.particles.push({ x: ef.x - ef.dir * rand(20, 70), y: ef.y - rand(-30, 50), vx: -ef.dir * rand(80, 220), vy: rand(-120, 30), t: 0, life: rand(0.35, 0.7), color: fxPal(ef.color).accent, size: randi(4, 8) }); }
+      G.particles.push({ x: ef.x, y: ef.y - rand(0, 60), vx: -ef.dir * rand(40, 160), vy: rand(-90, 10), t: 0, life: rand(0.3, 0.6), color: ef.color, size: rand(1.0, 2.2), shape: 'dot', drag: 1.8, grav: 160 });
+      if (Math.random() < 0.7) G.particles.push({ x: ef.x - ef.dir * rand(20, 70), y: ef.y - rand(-30, 50), vx: -ef.dir * rand(80, 220), vy: rand(-120, 30), t: 0, life: rand(0.35, 0.7), color: fxPal(ef.color).accent, size: rand(0.9, 2.0), shape: 'dot', drag: 1.8, grav: 160 }); }
     if (ef.kind === 'rain' && !ef.hit && ef.t >= ef.life - 0.06) { ef.hit = true;
-      burst(ef.x, ef.y - 10, ef.color, 36, 380, false, ef.fx === 'spear' ? 'needle' : ef.fx === 'meteor' ? 'diamond' : 'spark');
+      burst(ef.x, ef.y - 10, ef.color, 36, 380);
       AudioSys.sfx('hit'); G.shake = Math.max(G.shake, 6);
       // 착탄 결과도 각자: 창=땅에 박힌 창+균열 / 메테오=용암 크레이터 / 폭탄=연기 크레이터
       G.effects.push({ kind: ef.fx === 'spear' ? 'spearStick' : ef.fx === 'meteor' ? 'crater' : 'smokeCrater',
@@ -2182,11 +2202,11 @@ function update(dt) {
       }
       persist(); updateHud(); }
   });
-  if (G.particles.length > 420) G.particles.splice(0, G.particles.length - 420);
+  if (G.particles.length > 650) G.particles.splice(0, G.particles.length - 650);
   if (G.effects.length > 90) G.effects.splice(0, G.effects.length - 90);
   if (G.texts.length > 40) G.texts.splice(0, G.texts.length - 40);
   G.particles = G.particles.filter(pt => (pt.t += dt) < pt.life);
-  G.particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 420 * dt; });
+  G.particles.forEach(pt => { const dr = 1 / (1 + (pt.drag || 0) * dt); pt.vx *= dr; pt.vy = pt.vy * dr + (pt.grav != null ? pt.grav : 420) * dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; });
   G.texts = G.texts.filter(t => (t.t += dt) < 0.95);
   G.shake = Math.max(0, G.shake - dt * 42);
   // 카메라
@@ -2402,31 +2422,22 @@ function render() {
         ctx.lineTo(-L * 0.78, W * 0.85); ctx.closePath(); ctx.fill(); }
       ctx.restore(); ctx.globalAlpha = 1;
     });
-    // 파티클: 직업별 형태 (샤드 삼각/바늘 선/다이아/십자/스파크/구) + 압출 그림자면으로 입체감
+    // 파티클: 작은 둥근 도트/피 방울. 속도 방향으로 살짝 늘어나는 물방울, 끝에서 부드럽게 사라진다.
     ctx.save(); ctx.globalCompositeOperation = 'source-over';
     G.particles.forEach(pt => {
       const dep = depthAt(clamp(pt.y + 46, LANE_TOP, LANE_BOT));
-      const rr = pt.size * 0.85 * dep * 0.5, pal = fxPal(pt.color);   // 이펙트 크기 절반
-      const px = pt.x - cam, py = pt.y, ang = Math.atan2(pt.vy, pt.vx);
-      ctx.save(); ctx.translate(px, py); ctx.rotate(ang); ctx.globalAlpha = 1;
-      const shapePath = (dx, dy, k) => {
-        ctx.beginPath();
-        if (pt.shape === 'shard') { ctx.moveTo(dx + rr * 2.1 * k, dy); ctx.lineTo(dx - rr * 1.1 * k, dy - rr * 0.75 * k); ctx.lineTo(dx - rr * 0.4 * k, dy); ctx.lineTo(dx - rr * 1.1 * k, dy + rr * 0.75 * k); }
-        else if (pt.shape === 'needle') { ctx.moveTo(dx + rr * 2.8 * k, dy); ctx.lineTo(dx - rr * 1.6 * k, dy - rr * 0.32 * k); ctx.lineTo(dx - rr * 1.6 * k, dy + rr * 0.32 * k); }
-        else if (pt.shape === 'diamond') { ctx.moveTo(dx, dy - rr * 1.7 * k); ctx.lineTo(dx + rr * 0.95 * k, dy); ctx.lineTo(dx, dy + rr * 1.7 * k); ctx.lineTo(dx - rr * 0.95 * k, dy); }
-        else if (pt.shape === 'cross') { const a2 = rr * 1.45 * k, b2 = rr * 0.48 * k;
-          ctx.moveTo(dx - b2, dy - a2); ctx.lineTo(dx + b2, dy - a2); ctx.lineTo(dx + b2, dy - b2); ctx.lineTo(dx + a2, dy - b2);
-          ctx.lineTo(dx + a2, dy + b2); ctx.lineTo(dx + b2, dy + b2); ctx.lineTo(dx + b2, dy + a2); ctx.lineTo(dx - b2, dy + a2);
-          ctx.lineTo(dx - b2, dy + b2); ctx.lineTo(dx - a2, dy + b2); ctx.lineTo(dx - a2, dy - b2); ctx.lineTo(dx - b2, dy - b2); }
-        else if (pt.shape === 'spark') { ctx.moveTo(dx + rr * 2.4 * k, dy); ctx.lineTo(dx - rr * 0.2 * k, dy - rr * 0.28 * k); ctx.lineTo(dx - rr * 1.9 * k, dy - rr * 0.95 * k); ctx.lineTo(dx - rr * 0.7 * k, dy); ctx.lineTo(dx - rr * 1.9 * k, dy + rr * 0.95 * k); ctx.lineTo(dx - rr * 0.2 * k, dy + rr * 0.28 * k); }
-        else { ctx.arc(dx, dy, rr * k, 0, 7); }
-        ctx.closePath();
-      };
-      shapePath(rr * 0.45, rr * 0.55, 1); ctx.fillStyle = pal.deep; ctx.fill();       // 압출 그림자면
-      const ptg = ctx.createLinearGradient(-rr * 2, -rr, rr * 2, rr);
-      ptg.addColorStop(0, pal.core); ptg.addColorStop(0.45, pal.main); ptg.addColorStop(0.78, pal.alt); ptg.addColorStop(1, pal.accent);
-      shapePath(0, 0, 1); ctx.fillStyle = ptg; ctx.fill();                             // 메인면 (다색 그라데이션)
-      shapePath(-rr * 0.3, -rr * 0.38, 0.5); ctx.fillStyle = pal.core; ctx.fill();    // 하이라이트면
+      const lifeK = clamp(pt.t / pt.life, 0, 1);
+      const fade = lifeK < 0.55 ? 1 : 1 - (lifeK - 0.55) / 0.45;        // 후반부만 부드럽게 페이드
+      const rr = Math.max(0.45, (pt.size || 1.5) * dep * (1 - lifeK * 0.35));
+      const px = pt.x - cam, py = pt.y;
+      const spd = Math.hypot(pt.vx, pt.vy), ang = Math.atan2(pt.vy, pt.vx);
+      const stretch = 1 + clamp(spd / 520, 0, 0.85);                    // 빠를수록 살짝 길쭉한 방울
+      ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+      ctx.globalAlpha = (pt.shape === 'blood' ? 0.94 : 0.88) * fade * fade;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.ellipse(0, 0, rr * stretch, rr, 0, 0, 7); ctx.fill();
+      if (rr > 1.55) { ctx.globalAlpha *= 0.55; ctx.fillStyle = pt.shape === 'blood' ? '#ff8a7a' : '#ffffff';
+        ctx.beginPath(); ctx.ellipse(-rr * 0.35, -rr * 0.4, rr * 0.38, rr * 0.26, 0, 0, 7); ctx.fill(); }
       ctx.restore();
     });
     ctx.restore(); ctx.globalAlpha = 1;
