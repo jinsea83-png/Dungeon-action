@@ -96,8 +96,7 @@ function fxPal(color){
 
 /* ================= HQ 그래픽 (시안 톤 스프라이트/배경) ================= */
 const HQ_SRC = {
-  'hero-swordsman':'assets/hq/hero-swordsman.webp','hero-spearman':'assets/hq/hero-spearman.webp',
-  'hero-mage':'assets/hq/hero-mage.webp','hero-healer':'assets/hq/hero-healer.webp','hero-gunner':'assets/hq/hero-gunner.webp',
+  'sheet-swordsman':'assets/hq/sheet-swordsman.webp','sheet-spearman':'assets/hq/sheet-spearman.webp','sheet-mage':'assets/hq/sheet-mage.webp','sheet-healer':'assets/hq/sheet-healer.webp','sheet-gunner':'assets/hq/sheet-gunner.webp',
   'mob-slime':'assets/hq/mob-slime.webp','mob-goblin':'assets/hq/mob-goblin.webp','mob-wolf':'assets/hq/mob-wolf.webp',
   'mob-bat':'assets/hq/mob-bat.webp','mob-treant':'assets/hq/mob-treant.webp','mob-crystalgolem':'assets/hq/mob-crystalgolem.webp','mob-magmaimp':'assets/hq/mob-magmaimp.webp','mob-yeti':'assets/hq/mob-yeti.webp','mob-mummy':'assets/hq/mob-mummy.webp','mob-octopus':'assets/hq/mob-octopus.webp','mob-harpy':'assets/hq/mob-harpy.webp','mob-demonimp':'assets/hq/mob-demonimp.webp','mob-skeleton':'assets/hq/mob-skeleton.webp','mob-cultist':'assets/hq/mob-cultist.webp','mob-wraith':'assets/hq/mob-cultist.webp','mob-brute':'assets/hq/mob-brute.webp',
   'bg-forest':'assets/hq/bg-forest.jpg','bg-cave':'assets/hq/bg-cave.jpg','bg-volcano':'assets/hq/bg-volcano.jpg','bg-snow':'assets/hq/bg-snow.jpg',
@@ -1530,7 +1529,7 @@ function buildJobCards() {
     wrap.appendChild(card);
     const g = cv.getContext('2d');
     g.fillStyle = 'rgba(8,10,34,.4)'; g.beginPath(); g.ellipse(95, 196, 62, 11, 0, 0, 7); g.fill();
-    drawRig3D(g, 'hero-' + job.id, 95, 198, 168, idlePose3D(job.id.length), { colors: charColors(job.id) });
+    drawSheetFrame(g, job.id, 95, 198, 168, charColors(job.id));
   });
   if (!G.job) selectJob(JOBS[0], true);
 }
@@ -1754,7 +1753,7 @@ function buildDungeonTabs() {
 function updateLobbyTop() {
   if (!G.job) return;
   const ch = charSave(G.job.id);
-  $('lobby-avatar').style.backgroundImage = `url(${hqSrc('hero-' + G.job.id)})`;
+  $('lobby-avatar').style.backgroundImage = `url(${hqSrc('sheet-' + G.job.id)})`; $('lobby-avatar').style.backgroundSize = '400% 600%'; $('lobby-avatar').style.backgroundPosition = '0% 0%';
   $('lobby-myname').textContent = displayName();
   $('lobby-mylv').textContent = `${G.job.name} Lv.${ch.level}`;
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
@@ -1777,7 +1776,7 @@ function buildPartySlots() {
     const job = JOBS.find(j => j.id === m.job) || JOBS[0];
     div.className = 'party-slot';
     div.innerHTML = `<div class="ps-ready">✔ ${m.solo ? '혼자 출발' : m.host ? '방장' : '준비 완료'}</div>` +
-      `<div class="ps-img" style="background-image:url(${hqSrc('hero-' + job.id)})"></div>` +
+      `<div class="ps-img" style="background-image:url(${hqSrc('sheet-' + job.id)});background-size:400% 600%;background-position:0% 0%"></div>` +
       `<div class="ps-txt"><b>${m.name}</b><small>${job.name} Lv.${m.level}</small></div>`;
     wrap.appendChild(div);
   }
@@ -3918,12 +3917,13 @@ function recolorHero(im, job, colors) {
                          : clamp(l + (t[2] - r[2]) * (kind === 'equip' ? 0.75 : 0.6), 0.04, 0.92);
     return hslRgb(nh, ns, nl);
   };
+  const cellH = im._sheet ? H / 6 : H, cellW = im._sheet ? W / 4 : W;
   for (let y = 0; y < H; y++) {
-    const yN = y / H;
+    const yN = (y % cellH) / cellH;
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4, a = d[i + 3];
       if (a < 24) continue;
-      const r = d[i], gg = d[i + 1], b = d[i + 2], xN = x / W;
+      const r = d[i], gg = d[i + 1], b = d[i + 2], xN = (x % cellW) / cellW;
       const [h, sat, l] = rgbHsl(r, gg, b);
       const skinLike = r > gg && gg >= b && r > 85 && r - b > 28 && h >= 8 && h <= 48 && sat >= 0.14 && sat <= 0.86 && l >= 0.32 && l <= 0.92;
       let hairLike = false;
@@ -4664,6 +4664,75 @@ const NAMED_MONSTERS = {   // 난이도별 네임드 (하드 1종 / 헬 추가 1
 const MIDBOSS_NAMES = { forest:'고블린 투사장', cave:'수정 수호자', volcano:'용암 투사', snow:'서리 술사장',
   desert:'태양 대사제', deepsea:'심해 파수꾼', sky:'폭풍 부선장', demon:'마왕군 대장군' };
 
+
+/* ================= 멀티프레임 스프라이트 시트 (플레이어 5직업) =================
+   시트 구성: 4열 x 6행. 행 = 대기/이동/기본공격/스킬/피격/사망, 열 = 프레임 1~4.
+   완성된 프레임을 넘겨 재생하므로 관절 절단 리그의 쪼개짐이 없다.
+   좌우 반전은 프레임 전체를 뒤집는다. 몬스터는 아직 리그 방식이다. */
+const SHEET_ROWS = { idle: 0, walk: 1, atk: 2, skill: 3, hurt: 4, death: 5 };
+function heroSheetSource(jobId, colors) {
+  const im = hqImg('sheet-' + jobId);
+  if (!im) return null;
+  if (!colors) return im;
+  im._sheet = true;
+  const job = JOBS.find(j => j.id === jobId);
+  return recolorHero(im, job, colors);
+}
+function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
+  const im = heroSheetSource(jobId, colors);
+  if (!im) return false;
+  const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
+  const cw = W / 4, ch = H / 6;
+  const e = ent || {};
+  let row = SHEET_ROWS.idle, frame = Math.floor(G.time * 2 + (e.seed || 0)) % 4;
+  const a = e.anim;
+  if (e.dead) { row = SHEET_ROWS.death; frame = clamp(Math.floor((e.deathT || 0) / 0.6 * 4), 0, 3); }
+  else if (a && a.kind === 'skill') {
+    row = SHEET_ROWS.skill;
+    const u = clamp(1 - a.t / a.dur, 0, 1);
+    frame = a.skillType === 'barrage' ? Math.floor(u * 12) % 4 : clamp(Math.floor(u * 4), 0, 3);
+  } else if (a && a.kind === 'atk') {
+    row = SHEET_ROWS.atk;
+    const u = clamp(1 - a.t / a.dur, 0, 1);
+    frame = clamp(Math.floor(u * 4), 0, 3);
+    if ((a.step || 0) === 1) frame = 3 - frame;   // 2타는 역순 재생으로 올려베기 느낌
+  } else if ((e.hurtT || 0) > 0) {
+    row = SHEET_ROWS.hurt;
+    frame = clamp(Math.floor((1 - e.hurtT / 0.25) * 4), 0, 3);
+  } else if ((e.dashT || 0) > 0 || (e.moveBlend || 0) > 0.15) {
+    row = SHEET_ROWS.walk;
+    frame = Math.floor((e.walkT || 0) * 0.9) % 4;
+  }
+  // 셀 안 캐릭터 높이 비율(약 208/256)에 맞춰 표시 높이 h가 실제 캐릭터 높이가 되게
+  const drawH = h / 0.8125, drawW = drawH * (cw / ch);
+  const pose = heroPose(jobId, e);
+  const k = h / 124;
+  ctx.save();
+  ctx.translate(x + dir * (pose.lunge || 0) * k, y + (pose.bob || 0) * k - (pose.jump || 0) * k);
+  ctx.scale(dir >= 0 ? 1 : -1, 1);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(im, frame * cw, row * ch, cw, ch, -drawW / 2, -drawH, drawW, drawH);
+  ctx.restore();
+  if ((pose.glow || 0) > 0.03) {
+    const gx = x + dir * h * 0.36, gy = y - h * 0.86, r = 8 + pose.glow * 15;
+    const gr = ctx.createRadialGradient(gx, gy, 1, gx, gy, r);
+    gr.addColorStop(0, fxPal(pose.glowColor || '#ffe98a').core + '99');
+    gr.addColorStop(0.35, (pose.glowColor || '#ffe98a') + 'cc');
+    gr.addColorStop(1, (pose.glowColor || '#ffe98a') + '00');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, r, 0, 7); ctx.fill();
+  }
+  return true;
+}
+
+function drawSheetFrame(g, jobId, x, y, h, colors, row = 0, frame = 0) {
+  const im = heroSheetSource(jobId, colors);
+  if (!im) return false;
+  const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
+  const cw = W / 4, ch = H / 6, drawH = h / 0.8125, drawW = drawH * (cw / ch);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(im, frame * cw, row * ch, cw, ch, x - drawW / 2, y - drawH, drawW, drawH);
+  return true;
+}
 function drawHero(x, y, jobId, dir, walkT, atkAnim, name, hpRatio, ent) {
   const job = JOBS.find(j => j.id === jobId) || JOBS[0];
   const frame = Math.floor(walkT) % 2, bob = Math.abs(Math.sin(walkT * Math.PI)) * -4;
@@ -4674,7 +4743,9 @@ function drawHero(x, y, jobId, dir, walkT, atkAnim, name, hpRatio, ent) {
     const h = ANCHOR.heroH*depth;
     const e2 = ent || { walkT, moveBlend: 0, seed: 0, anim: atkAnim>0 ? {kind:'atk',t:atkAnim,dur:0.3,step:0} : null };
     const face = e2.face !== undefined ? e2.face : dir;
-    drawPuppet('hero-'+jobId, x, y, h, face, heroPose(jobId, e2), { colors: (e2 && e2.colors) || charColors(jobId) });
+    // 전투/파티 캐릭터는 멀티프레임 스프라이트 시트로 재생 (시트 로딩 전엔 리그 폴백)
+    if (!drawHeroSheet(x, y, jobId, dir, e2, h, (e2 && e2.colors) || charColors(jobId)))
+      drawPuppet('hero-'+jobId, x, y, h, face, heroPose(jobId, e2), { colors: (e2 && e2.colors) || charColors(jobId) });
   } else {
     const sc = 4.6 * depth;
     ctx.save(); ctx.translate(x, y + bob); ctx.scale(dir * sc, sc);
@@ -4752,7 +4823,8 @@ function drawPlayer(cam) {
     118 * depthAt(p.y), BUFF_DROP[k].color, k, k.length * 1.7));
   if (p.buffT > 0) drawBuffWisps(p.x - cam, p.y + 2, 124 * depthAt(p.y), '#ffd76a', 'atk', 3.1);   // 힐러 축복도 반투명 오라로
   (p.ghosts || []).forEach(g => { ctx.globalAlpha = 0.30 * (1 - g.t / 0.28);
-    drawPuppet('hero-' + G.job.id, g.x - cam, g.y, ANCHOR.heroH*depthAt(g.y), g.dir, heroPose(G.job.id, p), { colors: charColors(G.job.id) }); });
+    if (!drawHeroSheet(g.x - cam, g.y, G.job.id, g.dir, p, ANCHOR.heroH*depthAt(g.y), charColors(G.job.id)))
+      drawPuppet('hero-' + G.job.id, g.x - cam, g.y, ANCHOR.heroH*depthAt(g.y), g.dir, heroPose(G.job.id, p), { colors: charColors(G.job.id) }); });
   ctx.globalAlpha = 1;
   if (p.hurtT > 0 && Math.floor(G.time * 18) % 2 === 0) ctx.globalAlpha = 0.45;
   drawHero(p.x - cam, p.y, G.job.id, p.dir, p.walkT, p.atkAnim, null, undefined, p);
@@ -5418,12 +5490,7 @@ function renderInventory() {
   $('inv-cap').textContent = `(${ch.inventory.length}/${invCap()})`;
   const cv = $('inv-portrait'), g = cv.getContext('2d');
   g.clearRect(0, 0, 144, 180);
-  const pim = hqImg('hero-' + G.job.id);
-  if (pim) { // 원본 비율 그대로 (늘어짐/관절 쪼개짐 없이 contain)
-    const sc = Math.min(132 / pim.naturalWidth, 168 / pim.naturalHeight);
-    const dw = pim.naturalWidth * sc, dh = pim.naturalHeight * sc;
-    g.drawImage(pim, (144 - dw) / 2, 176 - dh, dw, dh);
-  } else drawRig3D(g, 'hero-' + G.job.id, 72, 176, 168, idlePose3D(1), { colors: charColors(G.job.id) });
+  drawSheetFrame(g, G.job.id, 72, 176, 168, charColors(G.job.id));
   // 스탯 2열 그리드: 소재/세트 줄이 늘어나도 장비 슬롯 3개가 패널 밖으로 밀리지 않게
   $('inv-stats').innerHTML =
     `<span class="wide">${displayName()} · ${G.job.name} Lv.${ch.level}</span>` +
