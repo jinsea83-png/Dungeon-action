@@ -302,6 +302,12 @@ const SAVE_KEY = 'dungeon-action-save-v1';
 let save = { chars: {}, unlocked: 0, name: '', sound: true };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+/* 버그 수정: 예전 버전이 이름 칸이 비면 직업명(예: 검사)을 캐릭터 이름으로 저장해,
+   다른 직업(창술사)을 골라도 로비·파티 슬롯에 옛 직업명이 이름처럼 남았다.
+   저장된 이름이 직업명과 같으면 자동 저장된 것으로 보고 비운다(표시는 현재 직업명). */
+if (JOBS.some(j => j.name === save.name)) { save.name = ''; persist(); }
+function displayName() { return save.name || (G.job ? G.job.name : ''); }
+function syncNameFromInput() { save.name = $('input-name').value.trim(); persist(); }
 function charSave(jobId) {
   if (!save.chars[jobId]) save.chars[jobId] = { level: 1, exp: 0, gold: 100, inventory: [], equip: { weapon: null, armor: null, acc: null }, colors: { equip: null, skin: null, hair: null } };
   if (!save.chars[jobId].colors) save.chars[jobId].colors = { equip: null, skin: null, hair: null };
@@ -525,6 +531,7 @@ const SUB_CONCEPTS = ['🚪 입구 — 첫 교전', '🌑 깊은 곳 — 매복 
 function gotoLobby() {
   G.screen = 'lobby'; show('screen-lobby');
   $('input-name').value = save.name || '';
+  $('input-name').placeholder = `캐릭터 이름 (비우면 ${G.job.name})`;
   buildDungeonTabs(); buildStageCards();
   AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm);
 }
@@ -549,7 +556,7 @@ function updateLobbyTop() {
   if (!G.job) return;
   const ch = charSave(G.job.id);
   $('lobby-avatar').style.backgroundImage = `url(${hqSrc('hero-' + G.job.id)})`;
-  $('lobby-myname').textContent = save.name || G.job.name;
+  $('lobby-myname').textContent = displayName();
   $('lobby-mylv').textContent = `${G.job.name} Lv.${ch.level}`;
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
   $('lobby-gold').textContent = `🪙 ${fmt(ch.gold)}`;
@@ -558,7 +565,7 @@ function updateLobbyTop() {
 function buildPartySlots() {
   const wrap = $('party-slots'); if (!wrap || !G.job) return;
   const members = G.party.members.length ? G.party.members
-    : [{ name: save.name || G.job.name, job: G.job.id, level: charSave(G.job.id).level, host: true, solo: true }];
+    : [{ name: displayName(), job: G.job.id, level: charSave(G.job.id).level, host: true, solo: true }];
   $('party-count').textContent = `(${members.length}/4)`;
   wrap.innerHTML = '';
   for (let i = 0; i < 4; i++) {
@@ -612,7 +619,7 @@ function startGame(stageIdx) {
   const ch = charSave(G.job.id), st = calcStats(G.job, ch);
   G.player = { ch, x: 140, y: 430, dir: 1, hp: st.maxHp, mp: st.maxMp, vx: 0, vy: 0,
     atkTimer: 0, atkAnim: 0, comboStep: 0, cd: [0, 0, 0], dashCd: 0, dashT: 0,
-    buffAtk: 0, buffSpeed: 0, buffT: 0, hurtT: 0, walkT: 0, dead: false, name: save.name || G.job.name,
+    buffAtk: 0, buffSpeed: 0, buffT: 0, hurtT: 0, walkT: 0, dead: false, name: displayName(),
     face: 1, moveBlend: 0, seed: 0, anim: null, deathT: 0, ghosts: [], atkLockT: 0, lockDir: 1 };
   G.enemies = []; G.projectiles = []; G.particles = []; G.texts = []; G.drops = []; G.effects = [];
   G.camX = 0; G.kills = 0; G.combo = 0; G.cleared = false; G.bossRef = null; G.paused = false;
@@ -821,7 +828,8 @@ function useSkill(i) {
   AudioSys.sfx(sk.sfx);
   addText(p.x, headY(p.y) - 34, (i === 2 ? '★ ' : '') + sk.name + '!', sk.color, i === 2 ? 30 : 24);
   G.effects.push({ kind: 'shockwave', x: p.x, y: p.y, t: 0, life: 0.55, color: sk.color, r: i === 2 ? 250 : 170 });
-  if (sk.type === 'heal' || sk.type === 'buff' || sk.type === 'rain')
+  // 세 번째 스킬(궁극기)은 캐릭터 주변 기둥 이펙트 없음 — 치유/축복(1·2번)만 빛기둥 유지
+  if (i !== 2 && (sk.type === 'heal' || sk.type === 'buff'))
     G.effects.push({ kind: 'pillar', x: p.x, y: p.y, t: 0, life: 0.95, color: sk.color, r: 96 });
   burst(p.x + p.dir * 34, weaponY(p.y), sk.color, i === 2 ? 95 : 55, 470, G.job.id === 'swordsman');
   G.shake = Math.max(G.shake, i === 2 ? 14 : 8); G.hitstop = Math.max(G.hitstop, 0.05);
@@ -905,7 +913,7 @@ function useSkill(i) {
       G.effects.push({ kind, x: p.x, y: p.y, t: 0, life: sk.fx === 'vortex' ? 0.85 : 0.75, color: sk.color, r: sk.radius, dir: p.dir });
       G.effects.push({ kind: 'ring', x: p.x, y: cy, t: 0, life: 0.75, color: sk.color, r: sk.radius });
       if (sk.fx === 'vortex') for (let n = 0; n < 3; n++)
-        G.effects.push({ kind: 'slash', x: p.x, y: wy, dir: n % 2 ? -1 : 1, t: -n * 0.11, life: 0.34, color: sk.color, r: sk.radius * 0.92, big: true });
+        G.effects.push({ kind: 'slash', x: p.x, y: wy, dir: n % 2 ? -1 : 1, t: -n * 0.11, life: 0.34, color: sk.color, r: sk.radius * 0.92, big: true, dense: true }); // 창술사: 반반투명(더 진하게)
       burst(p.x, cy, sk.color, 80, 460);
       const hits = sk.fx === 'vortex' ? 4 : 1;   // 회전 창격은 회전하며 4단 히트
       for (let n = 0; n < hits; n++) scheduleSkill(n * 0.16, () => {
@@ -2631,6 +2639,7 @@ function drawEffect(ef, cam) {
   };
 
   if (ef.kind === 'slash') {
+    const aMul = ef.dense ? 1.6 : 1;   // 창술사 회전 창격 베기는 반반투명(더 진하게), 검사 베기는 기존 반투명 유지
     const R = ef.r * dep * (0.5 + p * 0.62), thick = (ef.big ? 86 : 42) * dep;
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); if (ef.rot) ctx.rotate(ef.rot);
     ctx.transform(1, 0, -0.10, 0.94, 0, 0);   // 원근 기울기 (3D 느낌)
@@ -2639,15 +2648,15 @@ function drawEffect(ef, cam) {
     for (let i = 2; i >= 1; i--) {
       ctx.save(); ctx.translate(-R * 0.045 * i, 4.5 * dep * i);
       crescent(R * (0.86 - i * 0.012), thick * (0.94 - i * 0.07),
-        -1.30 + p * 0.85 - i * 0.16, 0.95 + p * 0.85 - i * 0.16, 0.20);
+        -1.30 + p * 0.85 - i * 0.16, 0.95 + p * 0.85 - i * 0.16, Math.min(0.55, 0.20 * aMul));
       ctx.restore();
     }
-    crescent(R * 0.90, thick, -1.3 + p * 0.85, 0.95 + p * 0.85, 0.52);       // 메인 검기 면 (반투명)
-    crescent(R * 0.62, thick * 0.55, -1.18 + p * 0.85, 0.82 + p * 0.85, 0.42); // 안쪽 보조 검기
-    crescent(R * 1.04, thick * 0.30, -1.22 + p * 0.85, 0.88 + p * 0.85, 0.48); // 바깥 얇은 검기
+    crescent(R * 0.90, thick, -1.3 + p * 0.85, 0.95 + p * 0.85, Math.min(0.88, 0.52 * aMul)); // 메인 면 (베기 반투명 / 창술사 반반투명)
+    crescent(R * 0.62, thick * 0.55, -1.18 + p * 0.85, 0.82 + p * 0.85, Math.min(0.75, 0.42 * aMul)); // 안쪽 보조
+    crescent(R * 1.04, thick * 0.30, -1.22 + p * 0.85, 0.88 + p * 0.85, Math.min(0.82, 0.48 * aMul)); // 바깥 얇은 면
     // 소용돌이 아크: 검기 안쪽을 감는 빛 띠
     for (let i = 0; i < 3; i++) {
-      ctx.globalAlpha = 0.55; ctx.strokeStyle = i % 2 ? pal.accent : pal.core;
+      ctx.globalAlpha = Math.min(0.9, 0.55 * aMul); ctx.strokeStyle = i % 2 ? pal.accent : pal.core;
       ctx.lineWidth = (7 - i * 1.6) * dep;
       ctx.beginPath(); ctx.arc(0, 0, R * (0.52 + i * 0.13), -1.05 + p * 0.85 + i * 0.22, 0.55 + p * 0.85 + i * 0.22); ctx.stroke();
     }
@@ -2659,7 +2668,7 @@ function drawEffect(ef, cam) {
       ctx.beginPath(); ctx.moveTo(sz * 1.7, 0); ctx.lineTo(-sz * 0.7, -sz * 0.45);
       ctx.lineTo(-sz * 0.2, 0); ctx.lineTo(-sz * 0.7, sz * 0.45); ctx.closePath(); ctx.fill(); ctx.restore(); }
     // 중심 섬광 코어 (입체 구)
-    orbBlast(R * 0.30, -6 * dep, (ef.big ? 30 : 18) * dep * Math.sin(Math.min(1, p * 1.4) * Math.PI), 0.65);
+    orbBlast(R * 0.30, -6 * dep, (ef.big ? 30 : 18) * dep * Math.sin(Math.min(1, p * 1.4) * Math.PI), Math.min(0.92, 0.65 * aMul));
   } else if (ef.kind === 'wave') {
     const R = ef.r * dep;
     ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
@@ -2711,13 +2720,13 @@ function drawEffect(ef, cam) {
     };
     if (ef.fx === 'spear') { // 창의 비: 수평으로 날아오는 황금 창 (낙하 아님)
       // 속도선 잔상 (불투명 면)
-      for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.45; ctx.fillStyle = i === 1 ? pal.light : pal.main;   // 창의 비 = 반투명
+      for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.75; ctx.fillStyle = i === 1 ? pal.light : pal.main;   // 창의 비 = 반반투명(더 진하게)
         const ly = hy + (i - 1) * 15 * dep, lw = (190 - i * 36) * dep;
         ctx.beginPath(); ctx.moveTo(hx - dirR * lw, ly); ctx.lineTo(hx, ly - 4 * dep);
         ctx.lineTo(hx, ly + 4 * dep); ctx.closePath(); ctx.fill(); }
       ctx.save(); ctx.translate(hx, hy); ctx.scale(dirR, 1); ctx.rotate(1.35);
-      const okS = drawFxImg('fx-spear', 0, 0, 170 * dep, 170 * dep, 0, 0.62); ctx.restore();
-      if (!okS) orbBlast(hx, hy, 40 * dep, 0.55);
+      const okS = drawFxImg('fx-spear', 0, 0, 170 * dep, 170 * dep, 0, 0.88); ctx.restore();
+      if (!okS) orbBlast(hx, hy, 40 * dep, 0.82);
     } else if (ef.fx === 'bomb') { // 융단 폭격: 곡사로 날아오는 폭탄 + 연기 궤적
       for (let i = 1; i <= 4; i++) { const bf = clamp(fall - i * 0.07, 0, 1);
         const bx2 = x - dirR * 300 * (1 - bf), by2 = ef.y - 24 - Math.sin(bf * Math.PI) * 300;
@@ -2847,11 +2856,11 @@ function drawEffect(ef, cam) {
     ctx.translate(x, bodyCenterY(ef.y));
     for (let i = 0; i < 4; i++) {
       const rr = ef.r * dep * (0.35 + p * 0.65) * (1 - i * 0.14), a0 = G.time * 13 + i * 1.7, yy = (i - 1.5) * 17 * dep;
-      ctx.globalAlpha = 0.5; ctx.strokeStyle = pal.deep; ctx.lineWidth = (14 - i * 2.5) * dep;
+      ctx.globalAlpha = 0.80; ctx.strokeStyle = pal.deep; ctx.lineWidth = (14 - i * 2.5) * dep;  // 회전 창격 = 반반투명
       ctx.beginPath(); ctx.ellipse(0, yy + 7 * dep, rr, rr * 0.42, 0, a0, a0 + 3.8); ctx.stroke();
-      ctx.globalAlpha = 0.58; ctx.strokeStyle = i % 2 ? pal.light : pal.main;
+      ctx.globalAlpha = 0.88; ctx.strokeStyle = i % 2 ? pal.light : pal.main;
       ctx.beginPath(); ctx.ellipse(0, yy, rr, rr * 0.42, 0, a0, a0 + 3.8); ctx.stroke();
-      ctx.globalAlpha = 0.8; ctx.strokeStyle = pal.core; ctx.lineWidth = (5 - i) * dep;
+      ctx.globalAlpha = 0.96; ctx.strokeStyle = pal.core; ctx.lineWidth = (5 - i) * dep;
       ctx.beginPath(); ctx.ellipse(0, yy - 5 * dep, rr * 0.99, rr * 0.42, 0, a0 + 0.2, a0 + 3.4); ctx.stroke();
     }
     groundGlow(0, 58 * dep, ef.r * dep * p * 0.9, (1 - p) * 0.5);
@@ -3122,11 +3131,11 @@ const Net = {
     return data;
   },
 };
-function myInfo() { return { name: save.name || G.job.name, job: G.job.id, level: charSave(G.job.id).level, colors: charSave(G.job.id).colors }; }
+function myInfo() { return { name: displayName(), job: G.job.id, level: charSave(G.job.id).level, colors: charSave(G.job.id).colors }; }
 async function createRoom() {
   if (!Net.available) { $('room-info').innerHTML = '⚠ 정적 파일 모드에서는 파티를 쓸 수 없어요. <b>node server.js</b>로 실행하세요. 혼자 플레이는 가능합니다.'; return; }
   try {
-    save.name = $('input-name').value.trim() || G.job.name; persist();
+    syncNameFromInput();
     const r = await Net.post('/api/rooms', myInfo());
     joinRoomStream(r.roomId, r.playerId, true);
     $('room-info').innerHTML = `방 코드 <b>${r.roomId}</b> — 친구에게 알려주세요! (최대 4인)`;
@@ -3137,7 +3146,7 @@ async function joinRoom() {
   const code = $('input-room-code').value.trim().toUpperCase();
   if (!code) { toast('방 코드를 입력하세요'); return; }
   try {
-    save.name = $('input-name').value.trim() || G.job.name; persist();
+    syncNameFromInput();
     const r = await Net.post(`/api/rooms/${code}/join`, myInfo());
     joinRoomStream(code, r.playerId, false);
     $('room-info').innerHTML = `방 <b>${code}</b>에 입장했어요. 방장이 시작하면 함께 출발합니다!`;
@@ -3317,12 +3326,13 @@ function enterFromTitle() {
 }
 $('screen-title').addEventListener('pointerdown', enterFromTitle);
 $('btn-back-job').onclick = () => { G.screen = 'job'; buildJobCards(); show('screen-job'); };
+$('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
 $('btn-create-room').onclick = () => { AudioSys.init(); createRoom(); };
 $('btn-join-room').onclick = () => { AudioSys.init(); joinRoom(); };
 $('btn-unlock-all').onclick = () => { save.unlocked = 39; persist(); buildDungeonTabs(); buildStageCards(); toast('🔓 전체 스테이지 해금 (테스트용)'); };
 function beginSoloOrParty(party) {
   AudioSys.init();
-  save.name = $('input-name').value.trim() || G.job.name; persist();
+  syncNameFromInput();
   if (party && G.party.roomId) sendPartyAction({ type: 'start', stageIdx: G.stageIdx });
   startGame(G.stageIdx);
 }
