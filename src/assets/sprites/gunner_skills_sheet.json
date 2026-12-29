@@ -1,0 +1,88 @@
+{
+ "version": "endward-stage15-1.0",
+ "job": "gunner",
+ "image": "assets/sprites/gunner_skills_sheet.webp",
+ "imageW": 1649,
+ "imageH": 960,
+ "refH": 384,
+ "note": "ENDWARD 1.5단계 스킬 전용 포즈 시트 — sk1 2f · sk2 1f · sk3 2f (5f)",
+ "scaleFactor": 0.9094,
+ "clips": {
+  "sk1": {
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    0,
+    1
+   ],
+   "cuts": [
+    0.42
+   ]
+  },
+  "sk2": {
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    2
+   ]
+  },
+  "sk3": {
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    3,
+    4
+   ],
+   "cuts": [
+    0.45
+   ]
+  }
+ },
+ "frames": [
+  {
+   "i": 0,
+   "clip": "sk1",
+   "x": 1244,
+   "y": 6,
+   "w": 399,
+   "h": 366,
+   "ax": 115.7
+  },
+  {
+   "i": 1,
+   "clip": "sk1",
+   "x": 411,
+   "y": 6,
+   "w": 331,
+   "h": 437,
+   "ax": 125.0
+  },
+  {
+   "i": 2,
+   "clip": "sk2",
+   "x": 6,
+   "y": 594,
+   "w": 406,
+   "h": 360,
+   "ax": 128.6
+  },
+  {
+   "i": 3,
+   "clip": "sk3",
+   "x": 6,
+   "y": 6,
+   "w": 399,
+   "h": 582,
+   "ax": 149.8
+  },
+  {
+   "i": 4,
+   "clip": "sk3",
+   "x": 748,
+   "y": 6,
+   "w": 490,
+   "h": 413,
+   "ax": 169.0
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "version": "endward-stage15-1.0",
+ "job": "fighter",
+ "image": "assets/sprites/fighter_skills_sheet.webp",
+ "imageW": 1583,
+ "imageH": 447,
+ "refH": 384,
+ "note": "DUNGEON BLAZE 2F 여성 격투가 스킬 전용 포즈 시트 — sk1 2f · sk2 1f · sk3 2f (5f)",
+ "scaleFactor": 0.6255,
+ "clips": {
+  "sk1": {
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    0,
+    1
+   ],
+   "cuts": [
+    0.42
+   ]
+  },
+  "sk2": {
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    2
+   ]
+  },
+  "sk3": {
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    3,
+    4
+   ],
+   "cuts": [
+    0.45
+   ]
+  }
+ },
+ "frames": [
+  {
+   "i": 0,
+   "clip": "sk1",
+   "x": 581,
+   "y": 6,
+   "w": 352,
+   "h": 367,
+   "ax": 131.9
+  },
+  {
+   "i": 1,
+   "clip": "sk1",
+   "x": 268,
+   "y": 6,
+   "w": 307,
+   "h": 372,
+   "ax": 125.4
+  },
+  {
+   "i": 2,
+   "clip": "sk2",
+   "x": 1298,
+   "y": 6,
+   "w": 279,
+   "h": 350,
+   "ax": 145.5
+  },
+  {
+   "i": 3,
+   "clip": "sk3",
+   "x": 6,
+   "y": 6,
+   "w": 256,
+   "h": 435,
+   "ax": 81.2
+  },
+  {
+   "i": 4,
+   "clip": "sk3",
+   "x": 939,
+   "y": 6,
+   "w": 353,
+   "h": 367,
+   "ax": 144.8
+  }
+ ]
+}

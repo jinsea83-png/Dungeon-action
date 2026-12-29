@@ -1,0 +1,88 @@
+{
+ "version": "endward-stage15-1.0",
+ "job": "spearman",
+ "image": "assets/sprites/spearman_skills_sheet.webp",
+ "imageW": 1994,
+ "imageH": 601,
+ "refH": 384,
+ "note": "ENDWARD 1.5단계 스킬 전용 포즈 시트 — sk1 2f · sk2 1f · sk3 2f (5f)",
+ "scaleFactor": 0.869,
+ "clips": {
+  "sk1": {
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    0,
+    1
+   ],
+   "cuts": [
+    0.42
+   ]
+  },
+  "sk2": {
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    2
+   ]
+  },
+  "sk3": {
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    3,
+    4
+   ],
+   "cuts": [
+    0.45
+   ]
+  }
+ },
+ "frames": [
+  {
+   "i": 0,
+   "clip": "sk1",
+   "x": 1182,
+   "y": 6,
+   "w": 372,
+   "h": 251,
+   "ax": 180.1
+  },
+  {
+   "i": 1,
+   "clip": "sk1",
+   "x": 1560,
+   "y": 6,
+   "w": 428,
+   "h": 247,
+   "ax": 130.1
+  },
+  {
+   "i": 2,
+   "clip": "sk2",
+   "x": 804,
+   "y": 6,
+   "w": 372,
+   "h": 314,
+   "ax": 194.1
+  },
+  {
+   "i": 3,
+   "clip": "sk3",
+   "x": 6,
+   "y": 6,
+   "w": 274,
+   "h": 589,
+   "ax": 163.4
+  },
+  {
+   "i": 4,
+   "clip": "sk3",
+   "x": 286,
+   "y": 6,
+   "w": 512,
+   "h": 316,
+   "ax": 181.1
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "version": "dungeon-blaze-1.55",
+ "sheets": {
+  "sw_aura": {
+   "file": "assets/vfx/sw_aura.webp",
+   "w": 1536,
+   "h": 384,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "sw_slash": {
+   "file": "assets/vfx/sw_slash.webp",
+   "w": 1280,
+   "h": 320,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 320,
+   "frameH": 320,
+   "mode": "add"
+  },
+  "sw_final": {
+   "file": "assets/vfx/sw_final.webp",
+   "w": 2560,
+   "h": 512,
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "frameW": 512,
+   "frameH": 512,
+   "mode": "add"
+  },
+  "mt_impact": {
+   "file": "assets/vfx/mt_impact.webp",
+   "w": 2560,
+   "h": 512,
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "frameW": 512,
+   "frameH": 512,
+   "mode": "add"
+  },
+  "mt_crater": {
+   "file": "assets/vfx/mt_crater.webp",
+   "w": 1152,
+   "h": 384,
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  }
+ }
+}

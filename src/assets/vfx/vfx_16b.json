@@ -1,0 +1,192 @@
+{
+ "version": "dungeon-blaze-1.6b",
+ "sheets": {
+  "sw_moon": {
+   "file": "assets/vfx/sw_moon.webp",
+   "w": 1792,
+   "h": 252,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "sw_quake": {
+   "file": "assets/vfx/sw_quake.webp",
+   "w": 1792,
+   "h": 252,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "sp_thrust": {
+   "file": "assets/vfx/sp_thrust.webp",
+   "w": 1792,
+   "h": 252,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "sp_vortex": {
+   "file": "assets/vfx/sp_vortex.webp",
+   "w": 1536,
+   "h": 384,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "sp_rain": {
+   "file": "assets/vfx/sp_rain.webp",
+   "w": 960,
+   "h": 320,
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "frameW": 320,
+   "frameH": 320,
+   "mode": "add"
+  },
+  "sp_final": {
+   "file": "assets/vfx/sp_final.webp",
+   "w": 1440,
+   "h": 512,
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "frameW": 288,
+   "frameH": 512,
+   "mode": "add"
+  },
+  "mg_cast": {
+   "file": "assets/vfx/mg_cast.webp",
+   "w": 672,
+   "h": 224,
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "frameW": 224,
+   "frameH": 224,
+   "mode": "add"
+  },
+  "mg_fire": {
+   "file": "assets/vfx/mg_fire.webp",
+   "w": 1536,
+   "h": 384,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "mg_frost": {
+   "file": "assets/vfx/mg_frost.webp",
+   "w": 1536,
+   "h": 384,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "hl_strike": {
+   "file": "assets/vfx/hl_strike.webp",
+   "w": 1792,
+   "h": 252,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "hl_heal": {
+   "file": "assets/vfx/hl_heal.webp",
+   "w": 1536,
+   "h": 384,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "hl_judge": {
+   "file": "assets/vfx/hl_judge.webp",
+   "w": 1680,
+   "h": 448,
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "frameW": 336,
+   "frameH": 448,
+   "mode": "add"
+  },
+  "hl_bolt": {
+   "file": "assets/vfx/hl_bolt.webp",
+   "w": 864,
+   "h": 384,
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "frameW": 288,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "gn_rail": {
+   "file": "assets/vfx/gn_rail.webp",
+   "w": 1792,
+   "h": 252,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "gn_flame": {
+   "file": "assets/vfx/gn_flame.webp",
+   "w": 1792,
+   "h": 252,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "gn_bomb": {
+   "file": "assets/vfx/gn_bomb.webp",
+   "w": 2240,
+   "h": 252,
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "frameW": 448,
+   "frameH": 252,
+   "mode": "add"
+  },
+  "gn_smoke": {
+   "file": "assets/vfx/gn_smoke.webp",
+   "w": 768,
+   "h": 256,
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "frameW": 256,
+   "frameH": 256,
+   "mode": "add"
+  }
+ }
+}

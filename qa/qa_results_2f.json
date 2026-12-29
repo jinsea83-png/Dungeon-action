@@ -1,0 +1,2563 @@
+{
+ "checks": {
+  "main_boot": {
+   "title": "던전 블레이즈 (DUNGEON BLAZE) — 끝을 향한 4인 파티 액션",
+   "logo": [
+    1100,
+    275,
+    true,
+    "data:image/webp;base64"
+   ],
+   "logoBlend": [
+    "screen",
+    "0.94"
+   ],
+   "logoRect": [
+    282,
+    16,
+    717,
+    179
+   ],
+   "loadingRect": [
+    346,
+    583,
+    589,
+    19
+   ],
+   "startRect": [
+    491,
+    622,
+    297,
+    40
+   ],
+   "footRect": [
+    339,
+    678,
+    603,
+    20
+   ],
+   "brandOld": false,
+   "foot": "검사 · 창술사 · 마법사 · 힐러 · 거너 · 격투가 — 8던전 × 5스테이지, 총 40스테이지",
+   "jobs": [
+    "swordsman:검사",
+    "spearman:창술사",
+    "mage:마법사",
+    "healer:힐러",
+    "gunner:거너",
+    "fighter:격투가"
+   ],
+   "mfState": {
+    "swordsman": "ok 1934x993",
+    "spearman": "ok 1692x1062",
+    "mage": "ok 2006x760",
+    "healer": "ok 1920x996",
+    "gunner": "ok 1841x732",
+    "fighter": "ok 1846x733"
+   },
+   "skState": {
+    "swordsman": "ok 1922x870",
+    "spearman": "ok 1994x601",
+    "mage": "ok 2026x641",
+    "healer": "ok 2031x681",
+    "gunner": "ok 1649x960",
+    "fighter": "ok 1583x447"
+   },
+   "vfxState": {
+    "sw_aura": "ok 1536x384",
+    "sw_slash": "ok 1280x320",
+    "sw_final": "ok 2560x512",
+    "mt_impact": "ok 2560x512",
+    "mt_crater": "ok 1152x384",
+    "fb_hit": "ok 1280x320",
+    "fb_aura": "ok 1536x384",
+    "fb_lotus": "ok 2560x512",
+    "fb_quake": "ok 1152x384",
+    "sw_moon": "ok 1792x252",
+    "sw_quake": "ok 1792x252",
+    "sp_thrust": "ok 1792x252",
+    "sp_vortex": "ok 1536x384",
+    "sp_rain": "ok 960x320",
+    "sp_final": "ok 1440x512",
+    "mg_cast": "ok 672x224",
+    "mg_fire": "ok 1536x384",
+    "mg_frost": "ok 1536x384",
+    "hl_strike": "ok 1792x252",
+    "hl_heal": "ok 1536x384",
+    "hl_judge": "ok 1680x448",
+    "hl_bolt": "ok 864x384",
+    "gn_rail": "ok 1792x252",
+    "gn_flame": "ok 1792x252",
+    "gn_bomb": "ok 2240x252",
+    "gn_smoke": "ok 768x256"
+   },
+   "titleBg": [
+    1280,
+    720
+   ],
+   "depth": [
+    1,
+    1,
+    1
+   ],
+   "smooth": "high",
+   "renderScale": 1.5,
+   "stageScale": 1.333
+  },
+  "job_select_6classes": {
+   "n": 6,
+   "names": [
+    "검사",
+    "창술사",
+    "마법사",
+    "힐러",
+    "거너",
+    "격투가"
+   ],
+   "namesEn": [
+    "SWORDSMAN",
+    "SPEARWOMAN",
+    "MAGE",
+    "HEALER",
+    "GUNNER",
+    "BRAWLER"
+   ],
+   "rects": [
+    [
+     26,
+     318,
+     137,
+     343
+    ],
+    [
+     172,
+     327,
+     137,
+     343
+    ],
+    [
+     318,
+     327,
+     137,
+     343
+    ],
+    [
+     465,
+     327,
+     137,
+     343
+    ],
+    [
+     611,
+     322,
+     137,
+     343
+    ],
+    [
+     757,
+     327,
+     137,
+     343
+    ]
+   ],
+   "overlaps": [],
+   "plates": [
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   "detRect": [
+    908,
+    18,
+    347,
+    684
+   ],
+   "leftRect": [
+    26,
+    18,
+    869,
+    684
+   ],
+   "cardsInsideLeft": true,
+   "detInsideViewport": true,
+   "stageScroll": [
+    960,
+    960,
+    540,
+    540
+   ],
+   "docOverflowX": false
+  },
+  "job_detail_all6": [
+   {
+    "h3": "검사 SWORDSMAN",
+    "skills": [
+     "월광참",
+     "검파진",
+     "천검폭풍"
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   },
+   {
+    "h3": "창술사 SPEARWOMAN",
+    "skills": [
+     "연쇄 관통",
+     "창풍 소용돌이",
+     "천창 폭우"
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   },
+   {
+    "h3": "마법사 MAGE",
+    "skills": [
+     "작열 화염구",
+     "빙결 감옥",
+     "유성우"
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   },
+   {
+    "h3": "힐러 HEALER",
+    "skills": [
+     "성광 강타",
+     "치유의 빛",
+     "신성 심판"
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   },
+   {
+    "h3": "거너 GUNNER",
+    "skills": [
+     "철갑 관통탄",
+     "화염 산탄",
+     "융단 폭격"
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   },
+   {
+    "h3": "격투가 BRAWLER",
+    "skills": [
+     "질풍연격",
+     "파쇄격",
+     "홍련폭쇄권"
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   }
+  ],
+  "combat_start_swordsman": {
+   "skill1": [
+    "월광참",
+    false,
+    53
+   ],
+   "skill2": [
+    "검파진",
+    false,
+    53
+   ],
+   "skill3": [
+    "천검폭풍",
+    false,
+    66
+   ],
+   "screen": "game",
+   "job": "swordsman",
+   "enemies": 4,
+   "smooth": "high",
+   "vfxReadyCount": 26,
+   "vfxTotal": 26
+  },
+  "rollback_mf0_enabled": false,
+  "rollback_mf0": {
+   "enabled": false,
+   "rec_total_after_skill": 0,
+   "sheet10x6": true,
+   "vfxCall": {
+    "sw_moon": 44
+   },
+   "screen": "game",
+   "job": "swordsman",
+   "pass": true
+  },
+  "static": {
+   "title_strings": {
+    "index_title": true,
+    "src_index_title": true,
+    "manifest_name": "던전 블레이즈 (DUNGEON BLAZE)",
+    "manifest_short": "던전 블레이즈",
+    "package_desc": "던전 블레이즈 (DUNGEON BLAZE) — 횡스크롤 파티 액션 RPG, 직업 6종(검사·창술사·마법사·힐러·거너·격투가), 4인 파티 · 1.6B 5직업 스킬 15종+격투가 3종 VFX 시트",
+    "logo_img_single": true,
+    "logo_img_src": true,
+    "logo_alt": true,
+    "foot_has_fighter": true,
+    "old_brand_in_single": false,
+    "old_brand_in_src_ui": false,
+    "endward_mf_rollback_key_kept": true
+   },
+   "six_jobs": {
+    "job_ids": [
+     "swordsman",
+     "spearman",
+     "mage",
+     "healer",
+     "gunner",
+     "fighter",
+     "forest",
+     "cave",
+     "volcano",
+     "snow",
+     "desert",
+     "deepsea",
+     "sky",
+     "demon",
+     "normal",
+     "forest",
+     "cave",
+     "volcano",
+     "snow",
+     "desert",
+     "deepsea",
+     "sky",
+     "demon",
+     "crystal",
+     "material",
+     "coin",
+     "exp"
+    ],
+    "fighter_in_cfg": true,
+    "fighter_skills": true,
+    "fighter_mf_embed": true,
+    "fighter_icons_embed": true,
+    "sheet_fighter_embed": true,
+    "weapon_fighter_embed": true
+   },
+   "depth_code": {
+    "depthAt_uniform": true,
+    "no_078_depth": true,
+    "single_has_uniform": true
+   },
+   "sharpness_code": {
+    "smoothing_reapply_in_fitstage": true,
+    "dpr_cap3": true,
+    "render_scale_cap3": true
+   },
+   "vfx_code": {
+    "vfx_155_sheets": true,
+    "vfx_16a_sheets": true,
+    "vfx_16b_sheets": true,
+    "single_embed_vfx_16b": true,
+    "single_embed_vfx_total": 26,
+    "sheets_meta_files": true
+   },
+   "forbidden_words": {
+    "count": 0,
+    "hits": {},
+    "files_scanned": 10
+   },
+   "size": {
+    "index_bytes": 9848388,
+    "index_mib": 9.39,
+    "under_10mb": true,
+    "under_10mb_decimal": true
+   },
+   "stage2": {
+    "mob_sprite_files": true,
+    "mob_rig_defs_in_game": true,
+    "old_rig_aliases_removed": true,
+    "limb_channels": true,
+    "flash_silhouette": true,
+    "death_pose_fn": true,
+    "shard_particle": true,
+    "aura_fn": true,
+    "pose_cases_15": true,
+    "icon_fist_src": true,
+    "icon_fist_in_src_hqsrc": true,
+    "icon_fist_embed_single": true,
+    "attack_icon_fighter_branch": true,
+    "single_has_rigs_15": true,
+    "single_has_death_pose": true,
+    "pass": true
+   },
+   "female_2f": {
+    "sheet_sizes": {
+     "fighter_sheet": [
+      1846,
+      733
+     ],
+     "fighter_skills_sheet": [
+      1583,
+      447
+     ],
+     "sheet10x6": [
+      900,
+      648
+     ]
+    },
+    "sheet_bytes": {
+     "fighter_sheet": 299992,
+     "fighter_skills_sheet": 183978,
+     "sheet10x6": 131788,
+     "splash": 153632
+    },
+    "frames13": 13,
+    "frames_sk": 5,
+    "clips13": {
+     "idle": 2,
+     "run": 6,
+     "attack": 3,
+     "dash": 1,
+     "hit": 1
+    },
+    "clips_sk": {
+     "sk1": 2,
+     "sk2": 1,
+     "sk3": 2
+    },
+    "clips13_ok": true,
+    "clips_sk_ok": true,
+    "mf_game_matches_json": true,
+    "embed_sheets_match_files": {
+     "13f": true,
+     "skills": true,
+     "sheet10x6": true,
+     "splash": true
+    },
+    "magenta_halo": {
+     "fighter_sheet": 0,
+     "fighter_skills_sheet": 0,
+     "sheet10x6": 0
+    },
+    "feet_baseline_bad_frames": {
+     "13f": [],
+     "skills": []
+    },
+    "anchor_ax_max_err_px": {
+     "13f": 0.04,
+     "skills": 0.04
+    },
+    "changed_src_files": [
+     "src/assets/hq/sheet-fighter.webp",
+     "src/assets/splash.webp",
+     "src/assets/sprites/fighter_sheet.json",
+     "src/assets/sprites/fighter_sheet.webp",
+     "src/assets/sprites/fighter_skills_sheet.json",
+     "src/assets/sprites/fighter_skills_sheet.webp",
+     "src/game.js"
+    ],
+    "only_expected_src_changed": true,
+    "pass": true
+   }
+  },
+  "main_pass": true,
+  "female_splash": {
+   "mean_abs_diff": 4.36,
+   "strong_px": 6461,
+   "strong_bbox": [
+    889,
+    1033,
+    352,
+    560
+   ],
+   "strong_outside_fighter_zone": 0,
+   "frac_strong": 0.007,
+   "mean_diff_other5_left": 3.5,
+   "mean_diff_doors_top": 2.99,
+   "mean_diff_gunner_right": 3.16,
+   "sharp_title_base": 1330.7,
+   "sharp_title_2f": 1388.2,
+   "sharp_ratio": 1.043,
+   "logo_blend": "screen",
+   "logo_opacity": "0.94",
+   "logo_natural": [
+    1100,
+    275
+   ],
+   "splash_natural": [
+    1280,
+    720
+   ],
+   "title": "던전 블레이즈 (DUNGEON BLAZE) — 끝을 향한 4인 파티 액션",
+   "foot": "검사 · 창술사 · 마법사 · 힐러 · 거너 · 격투가 — 8던전 × 5스테이지, 총 40스테이지",
+   "pass": true
+  },
+  "female_job_select": {
+   "n": 6,
+   "names": [
+    "검사",
+    "창술사",
+    "마법사",
+    "힐러",
+    "거너",
+    "격투가"
+   ],
+   "namesEn": [
+    "SWORDSMAN",
+    "SPEARWOMAN",
+    "MAGE",
+    "HEALER",
+    "GUNNER",
+    "BRAWLER"
+   ],
+   "rects": [
+    [
+     26,
+     327,
+     137,
+     343
+    ],
+    [
+     172,
+     327,
+     137,
+     343
+    ],
+    [
+     318,
+     327,
+     137,
+     343
+    ],
+    [
+     465,
+     327,
+     137,
+     343
+    ],
+    [
+     611,
+     327,
+     137,
+     343
+    ],
+    [
+     757,
+     318,
+     137,
+     343
+    ]
+   ],
+   "overlaps": [],
+   "plates": [
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ],
+    [
+     false,
+     false
+    ]
+   ],
+   "detRect": [
+    908,
+    18,
+    347,
+    684
+   ],
+   "cardsInsideLeft": true,
+   "detInsideViewport": true,
+   "docOverflowX": false,
+   "fighterDetail": {
+    "h3": "격투가 BRAWLER",
+    "role": "근접 · 연타 · Lv.1",
+    "skills": [
+     "질풍연격",
+     "파쇄격",
+     "홍련폭쇄권"
+    ],
+    "icons": [
+     [
+      96,
+      96
+     ],
+     [
+      96,
+      96
+     ],
+     [
+      96,
+      96
+     ]
+    ],
+    "overflow": [
+     false,
+     false
+    ],
+    "btnInside": true
+   },
+   "fighterCanvas": [
+    190,
+    205,
+    true
+   ],
+   "pass": true
+  },
+  "female_combat_clips": {
+   "total": 52,
+   "clips": [
+    "attack",
+    "dash",
+    "hit",
+    "idle",
+    "run",
+    "sk1",
+    "sk2",
+    "sk3"
+   ],
+   "frames": [
+    "idle:0",
+    "idle:1",
+    "run:2",
+    "run:3",
+    "run:4",
+    "run:5",
+    "run:6",
+    "run:7",
+    "attack:8",
+    "attack:9",
+    "attack:10",
+    "dash:11",
+    "hit:12",
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "state": {
+    "status": "ok",
+    "w": 1846,
+    "h": 733
+   },
+   "skillState": {
+    "status": "ok",
+    "w": 1583,
+    "h": 447
+   },
+   "screen": "game",
+   "job": "fighter",
+   "h3": "격투가 BRAWLER",
+   "btnAtk": "공격",
+   "clips_expected": [
+    "attack",
+    "dash",
+    "hit",
+    "idle",
+    "run",
+    "sk1",
+    "sk2",
+    "sk3"
+   ],
+   "pass": true
+  },
+  "female_flip_anchor": {
+   "plus": {
+    "x0": 589,
+    "x1": 691,
+    "w": 103,
+    "y0": 386,
+    "y1": 550,
+    "h": 165,
+    "foot_cx": 643.5
+   },
+   "minus": {
+    "x0": 588,
+    "x1": 690,
+    "w": 103,
+    "y0": 386,
+    "y1": 550,
+    "h": 165,
+    "foot_cx": 636.4
+   },
+   "player_screen_x": 640.0,
+   "player_screen_y": 553.3,
+   "foot_mirror_err_px": 0.1,
+   "width_diff_px": 0,
+   "bottom_diff_px": 0,
+   "bottom_vs_ground_px": {
+    "plus": -3.3,
+    "minus": -3.3
+   },
+   "height_diff_px": 0,
+   "pass": true
+  },
+  "female_pass": true,
+  "skill_swordsman_1": {
+   "job": "swordsman",
+   "job_i": 0,
+   "idx": 0,
+   "skill": "월광참",
+   "fx": "moonRift",
+   "snap": {
+    "anim": "moonRift",
+    "cinema": false,
+    "mp": 105,
+    "cd": 4.2
+   },
+   "damage": 279,
+   "vfx": {
+    "sw_moon": 44
+   },
+   "fxSeen": [
+    "moonRift",
+    "hitfx:cut"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1"
+   ],
+   "pass": true
+  },
+  "skill_swordsman_2": {
+   "job": "swordsman",
+   "job_i": 0,
+   "idx": 1,
+   "skill": "검파진",
+   "fx": "swordQuake",
+   "snap": {
+    "anim": "swordQuake",
+    "cinema": false,
+    "mp": 97,
+    "cd": 8.2
+   },
+   "damage": 231,
+   "vfx": {
+    "sw_quake": 21
+   },
+   "fxSeen": [
+    "swordQuake",
+    "hitfx:stun"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "swordQuake",
+    "pt": 0.35,
+    "file": "swordsman_2f.png",
+    "ok": true,
+    "p": 0.37
+   }
+  },
+  "skill_swordsman_3": {
+   "job": "swordsman",
+   "job_i": 0,
+   "idx": 2,
+   "skill": "천검폭풍",
+   "fx": "swordStorm",
+   "snap": {
+    "anim": "swordStorm",
+    "cinema": true,
+    "mp": 76,
+    "cd": 17.8
+   },
+   "damage": 639,
+   "vfx": {
+    "sw_aura": 46,
+    "sw_slash": 306,
+    "sw_final": 11
+   },
+   "fxSeen": [
+    "swordStormAura",
+    "swordStormSlash",
+    "hitfx:cut",
+    "swordStormFinal",
+    "hitfx:xcut"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "swordStormFinal",
+    "pt": 0.32,
+    "file": null,
+    "ok": true,
+    "p": 0.33
+   }
+  },
+  "skills_table": [
+   {
+    "job": "swordsman",
+    "idx": 0,
+    "skill": "월광참",
+    "fx": "moonRift",
+    "damage": 279,
+    "vfx": {
+     "sw_moon": 44
+    },
+    "fxSeen": [
+     "moonRift",
+     "hitfx:cut"
+    ],
+    "pass": true
+   },
+   {
+    "job": "swordsman",
+    "idx": 1,
+    "skill": "검파진",
+    "fx": "swordQuake",
+    "damage": 231,
+    "vfx": {
+     "sw_quake": 21
+    },
+    "fxSeen": [
+     "swordQuake",
+     "hitfx:stun"
+    ],
+    "pass": true
+   },
+   {
+    "job": "swordsman",
+    "idx": 2,
+    "skill": "천검폭풍",
+    "fx": "swordStorm",
+    "damage": 639,
+    "vfx": {
+     "sw_aura": 46,
+     "sw_slash": 306,
+     "sw_final": 11
+    },
+    "fxSeen": [
+     "swordStormAura",
+     "swordStormSlash",
+     "hitfx:cut",
+     "swordStormFinal",
+     "hitfx:xcut"
+    ],
+    "pass": true
+   },
+   {
+    "job": "spearman",
+    "idx": 0,
+    "skill": "연쇄 관통",
+    "fx": "thrustCombo",
+    "damage": 344,
+    "vfx": {
+     "sp_thrust": 49
+    },
+    "fxSeen": [
+     "spearThrust",
+     "hitfx:pierce"
+    ],
+    "pass": true
+   },
+   {
+    "job": "spearman",
+    "idx": 1,
+    "skill": "창풍 소용돌이",
+    "fx": "spearVortex",
+    "damage": 237,
+    "vfx": {
+     "sp_vortex": 23
+    },
+    "fxSeen": [
+     "spearVortex",
+     "hitfx:spiral"
+    ],
+    "pass": true
+   },
+   {
+    "job": "spearman",
+    "idx": 2,
+    "skill": "천창 폭우",
+    "fx": "spearRain",
+    "damage": 2653,
+    "vfx": {
+     "sp_rain": 488,
+     "sp_final": 10
+    },
+    "fxSeen": [
+     "rain:spearRain",
+     "spearStick",
+     "hitfx:pierce",
+     "spearRainFinal"
+    ],
+    "pass": true
+   },
+   {
+    "job": "mage",
+    "idx": 0,
+    "skill": "작열 화염구",
+    "fx": "fireball",
+    "damage": 887,
+    "vfx": {
+     "mg_fire": 137,
+     "mg_cast": 10
+    },
+    "fxSeen": [
+     "fireCast",
+     "hitfx:flame",
+     "fireBurst"
+    ],
+    "pass": true
+   },
+   {
+    "job": "mage",
+    "idx": 1,
+    "skill": "빙결 감옥",
+    "fx": "frostPrison",
+    "damage": 365,
+    "vfx": {
+     "mg_frost": 26
+    },
+    "fxSeen": [
+     "frostPrison",
+     "hitfx:frost"
+    ],
+    "pass": true
+   },
+   {
+    "job": "mage",
+    "idx": 2,
+    "skill": "유성우",
+    "fx": "meteor",
+    "damage": 2474,
+    "vfx": {
+     "mt_crater": 789,
+     "mt_impact": 353
+    },
+    "fxSeen": [
+     "rain:meteor",
+     "crater",
+     "hitfx:craterHit",
+     "meteorFinal"
+    ],
+    "pass": true
+   },
+   {
+    "job": "healer",
+    "idx": 0,
+    "skill": "성광 강타",
+    "fx": "holyStrike",
+    "damage": 189,
+    "vfx": {
+     "hl_strike": 22
+    },
+    "fxSeen": [
+     "holyStrike",
+     "hitfx:holy"
+    ],
+    "pass": true
+   },
+   {
+    "job": "healer",
+    "idx": 1,
+    "skill": "치유의 빛",
+    "fx": "healBloom",
+    "damage": 106,
+    "vfx": {
+     "hl_heal": 25
+    },
+    "fxSeen": [
+     "healBloom",
+     "realfx:fx-dove",
+     "hitfx:holy"
+    ],
+    "pass": true
+   },
+   {
+    "job": "healer",
+    "idx": 2,
+    "skill": "신성 심판",
+    "fx": "holyJudgment",
+    "damage": 691,
+    "vfx": {
+     "hl_judge": 32,
+     "hl_bolt": 59
+    },
+    "fxSeen": [
+     "holyJudgment",
+     "holyBolt",
+     "hitfx:holy"
+    ],
+    "pass": true
+   },
+   {
+    "job": "gunner",
+    "idx": 0,
+    "skill": "철갑 관통탄",
+    "fx": "railPierce",
+    "damage": 319,
+    "vfx": {
+     "gn_rail": 11
+    },
+    "fxSeen": [
+     "railBeam",
+     "realfx:fx-muzzle",
+     "hitfx:bullet"
+    ],
+    "pass": true
+   },
+   {
+    "job": "gunner",
+    "idx": 1,
+    "skill": "화염 산탄",
+    "fx": "flameShotgun",
+    "damage": 393,
+    "vfx": {
+     "gn_flame": 9
+    },
+    "fxSeen": [
+     "flameCone",
+     "realfx:fx-muzzle",
+     "hitfx:pellet"
+    ],
+    "pass": true
+   },
+   {
+    "job": "gunner",
+    "idx": 2,
+    "skill": "융단 폭격",
+    "fx": "bomb",
+    "damage": 2559,
+    "vfx": {
+     "gn_smoke": 593,
+     "gn_bomb": 10
+    },
+    "fxSeen": [
+     "rain:bomb",
+     "muzzle:bomb",
+     "realfx:fx-muzzle",
+     "smokeCrater",
+     "hitfx:bombHit",
+     "bombFinal"
+    ],
+    "pass": true
+   },
+   {
+    "job": "fighter",
+    "idx": 0,
+    "skill": "질풍연격",
+    "fx": "galeCombo",
+    "damage": 242,
+    "vfx": {
+     "fb_hit": 54
+    },
+    "fxSeen": [
+     "galeHit",
+     "hitfx:cut"
+    ],
+    "pass": true
+   },
+   {
+    "job": "fighter",
+    "idx": 1,
+    "skill": "파쇄격",
+    "fx": "crushQuake",
+    "damage": 248,
+    "vfx": {
+     "fb_quake": 23
+    },
+    "fxSeen": [
+     "crushQuake",
+     "hitfx:stun"
+    ],
+    "pass": true
+   },
+   {
+    "job": "fighter",
+    "idx": 2,
+    "skill": "홍련폭쇄권",
+    "fx": "lotusFist",
+    "damage": 681,
+    "vfx": {
+     "fb_aura": 44,
+     "fb_hit": 126,
+     "fb_lotus": 10
+    },
+    "fxSeen": [
+     "lotusAura",
+     "lotusHit",
+     "hitfx:cut",
+     "lotusFinal",
+     "hitfx:xcut"
+    ],
+    "pass": true
+   }
+  ],
+  "skill_spearman_1": {
+   "job": "spearman",
+   "job_i": 1,
+   "idx": 0,
+   "skill": "연쇄 관통",
+   "fx": "thrustCombo",
+   "snap": {
+    "anim": "thrustCombo",
+    "cinema": false,
+    "mp": 115,
+    "cd": 4.3
+   },
+   "damage": 344,
+   "vfx": {
+    "sp_thrust": 49
+   },
+   "fxSeen": [
+    "spearThrust",
+    "hitfx:pierce"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1"
+   ],
+   "pass": true
+  },
+  "skill_spearman_2": {
+   "job": "spearman",
+   "job_i": 1,
+   "idx": 1,
+   "skill": "창풍 소용돌이",
+   "fx": "spearVortex",
+   "snap": {
+    "anim": "spearVortex",
+    "cinema": false,
+    "mp": 107,
+    "cd": 8.7
+   },
+   "damage": 237,
+   "vfx": {
+    "sp_vortex": 23
+   },
+   "fxSeen": [
+    "spearVortex",
+    "hitfx:spiral"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2"
+   ],
+   "pass": true
+  },
+  "skill_spearman_3": {
+   "job": "spearman",
+   "job_i": 1,
+   "idx": 2,
+   "skill": "천창 폭우",
+   "fx": "spearRain",
+   "snap": {
+    "anim": "spearRain",
+    "cinema": true,
+    "mp": 84,
+    "cd": 17.6
+   },
+   "damage": 2653,
+   "vfx": {
+    "sp_rain": 488,
+    "sp_final": 10
+   },
+   "fxSeen": [
+    "rain:spearRain",
+    "spearStick",
+    "hitfx:pierce",
+    "spearRainFinal"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "spearRainFinal",
+    "pt": 0.42,
+    "file": "spearman_2f.png",
+    "ok": true,
+    "p": 0.44
+   }
+  },
+  "skill_mage_1": {
+   "job": "mage",
+   "job_i": 2,
+   "idx": 0,
+   "skill": "작열 화염구",
+   "fx": "fireball",
+   "snap": {
+    "anim": "fireball",
+    "cinema": false,
+    "mp": 204,
+    "cd": 4.3
+   },
+   "damage": 887,
+   "vfx": {
+    "mg_fire": 137,
+    "mg_cast": 10
+   },
+   "fxSeen": [
+    "fireCast",
+    "hitfx:flame",
+    "fireBurst"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1"
+   ],
+   "pass": true
+  },
+  "skill_mage_2": {
+   "job": "mage",
+   "job_i": 2,
+   "idx": 1,
+   "skill": "빙결 감옥",
+   "fx": "frostPrison",
+   "snap": {
+    "anim": "frostPrison",
+    "cinema": false,
+    "mp": 196,
+    "cd": 9.3
+   },
+   "damage": 365,
+   "vfx": {
+    "mg_frost": 26
+   },
+   "fxSeen": [
+    "frostPrison",
+    "hitfx:frost"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "frostPrison",
+    "pt": 0.42,
+    "file": "mage_2f.png",
+    "ok": true,
+    "p": 0.42
+   }
+  },
+  "skill_mage_3": {
+   "job": "mage",
+   "job_i": 2,
+   "idx": 2,
+   "skill": "유성우",
+   "fx": "meteor",
+   "snap": {
+    "anim": "meteor",
+    "cinema": true,
+    "mp": 165,
+    "cd": 19.6
+   },
+   "damage": 2474,
+   "vfx": {
+    "mt_crater": 789,
+    "mt_impact": 353
+   },
+   "fxSeen": [
+    "rain:meteor",
+    "crater",
+    "hitfx:craterHit",
+    "meteorFinal"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "meteorFinal",
+    "pt": 0.35,
+    "file": null,
+    "ok": true,
+    "p": 0.36
+   }
+  },
+  "skill_healer_1": {
+   "job": "healer",
+   "job_i": 3,
+   "idx": 0,
+   "skill": "성광 강타",
+   "fx": "holyStrike",
+   "snap": {
+    "anim": "holyStrike",
+    "cinema": false,
+    "mp": 229,
+    "cd": 4.1
+   },
+   "damage": 189,
+   "vfx": {
+    "hl_strike": 22
+   },
+   "fxSeen": [
+    "holyStrike",
+    "hitfx:holy"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1"
+   ],
+   "pass": true
+  },
+  "skill_healer_2": {
+   "job": "healer",
+   "job_i": 3,
+   "idx": 1,
+   "skill": "치유의 빛",
+   "fx": "healBloom",
+   "snap": {
+    "anim": "healBloom",
+    "cinema": false,
+    "mp": 215,
+    "cd": 8.6
+   },
+   "damage": 106,
+   "vfx": {
+    "hl_heal": 25
+   },
+   "fxSeen": [
+    "healBloom",
+    "realfx:fx-dove",
+    "hitfx:holy"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2"
+   ],
+   "pass": true
+  },
+  "skill_healer_3": {
+   "job": "healer",
+   "job_i": 3,
+   "idx": 2,
+   "skill": "신성 심판",
+   "fx": "holyJudgment",
+   "snap": {
+    "anim": "holyJudgment",
+    "cinema": true,
+    "mp": 187,
+    "cd": 17.7
+   },
+   "damage": 691,
+   "vfx": {
+    "hl_judge": 32,
+    "hl_bolt": 59
+   },
+   "fxSeen": [
+    "holyJudgment",
+    "holyBolt",
+    "hitfx:holy"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "holyJudgment",
+    "pt": 0.45,
+    "file": "healer_2f.png",
+    "ok": true,
+    "p": 0.48
+   }
+  },
+  "skill_gunner_1": {
+   "job": "gunner",
+   "job_i": 4,
+   "idx": 0,
+   "skill": "철갑 관통탄",
+   "fx": "railPierce",
+   "snap": {
+    "anim": "railPierce",
+    "cinema": false,
+    "mp": 136,
+    "cd": 4.2
+   },
+   "damage": 319,
+   "vfx": {
+    "gn_rail": 11
+   },
+   "fxSeen": [
+    "railBeam",
+    "realfx:fx-muzzle",
+    "hitfx:bullet"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1"
+   ],
+   "pass": true
+  },
+  "skill_gunner_2": {
+   "job": "gunner",
+   "job_i": 4,
+   "idx": 1,
+   "skill": "화염 산탄",
+   "fx": "flameShotgun",
+   "snap": {
+    "anim": "flameShotgun",
+    "cinema": false,
+    "mp": 128,
+    "cd": 7.2
+   },
+   "damage": 393,
+   "vfx": {
+    "gn_flame": 9
+   },
+   "fxSeen": [
+    "flameCone",
+    "realfx:fx-muzzle",
+    "hitfx:pellet"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2"
+   ],
+   "pass": true
+  },
+  "skill_gunner_3": {
+   "job": "gunner",
+   "job_i": 4,
+   "idx": 2,
+   "skill": "융단 폭격",
+   "fx": "bomb",
+   "snap": {
+    "anim": "bomb",
+    "cinema": true,
+    "mp": 96,
+    "cd": 18.6
+   },
+   "damage": 2559,
+   "vfx": {
+    "gn_smoke": 593,
+    "gn_bomb": 10
+   },
+   "fxSeen": [
+    "rain:bomb",
+    "muzzle:bomb",
+    "realfx:fx-muzzle",
+    "smokeCrater",
+    "hitfx:bombHit",
+    "bombFinal"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "bombFinal",
+    "pt": 0.45,
+    "file": "gunner_2f.png",
+    "ok": true,
+    "p": 0.46
+   }
+  },
+  "skill_fighter_1": {
+   "job": "fighter",
+   "job_i": 5,
+   "idx": 0,
+   "skill": "질풍연격",
+   "fx": "galeCombo",
+   "snap": {
+    "anim": "galeCombo",
+    "cinema": false,
+    "mp": 115,
+    "cd": 4.2
+   },
+   "damage": 242,
+   "vfx": {
+    "fb_hit": 54
+   },
+   "fxSeen": [
+    "galeHit",
+    "hitfx:cut"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1"
+   ],
+   "pass": true
+  },
+  "skill_fighter_2": {
+   "job": "fighter",
+   "job_i": 5,
+   "idx": 1,
+   "skill": "파쇄격",
+   "fx": "crushQuake",
+   "snap": {
+    "anim": "crushQuake",
+    "cinema": false,
+    "mp": 107,
+    "cd": 8.2
+   },
+   "damage": 248,
+   "vfx": {
+    "fb_quake": 23
+   },
+   "fxSeen": [
+    "crushQuake",
+    "hitfx:stun"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2"
+   ],
+   "pass": true
+  },
+  "skill_fighter_3": {
+   "job": "fighter",
+   "job_i": 5,
+   "idx": 2,
+   "skill": "홍련폭쇄권",
+   "fx": "lotusFist",
+   "snap": {
+    "anim": "lotusFist",
+    "cinema": true,
+    "mp": 86,
+    "cd": 17.8
+   },
+   "damage": 681,
+   "vfx": {
+    "fb_aura": 44,
+    "fb_hit": 126,
+    "fb_lotus": 10
+   },
+   "fxSeen": [
+    "lotusAura",
+    "lotusHit",
+    "hitfx:cut",
+    "lotusFinal",
+    "hitfx:xcut"
+   ],
+   "skillRec": [
+    "sk1:0",
+    "sk1:1",
+    "sk2:2",
+    "sk3:3",
+    "sk3:4"
+   ],
+   "pass": true,
+   "rep_shot": {
+    "kind": "lotusFinal",
+    "pt": 0.45,
+    "file": "fighter_2f.png",
+    "ok": true,
+    "p": 0.46
+   }
+  },
+  "skills_all_pass": true,
+  "depth": {
+   "build_2f_fighter": {
+    "depthTop": 1,
+    "depthBot": 1,
+    "depthMid": 1,
+    "lane": [
+     338,
+     502
+    ],
+    "renderScale": 1.5,
+    "job": "fighter",
+    "hero_px": [
+     {
+      "y0": 289,
+      "y1": 452,
+      "h": 164,
+      "x0": 590,
+      "x1": 691
+     },
+     {
+      "y0": 497,
+      "y1": 660,
+      "h": 164,
+      "x0": 590,
+      "x1": 691
+     }
+    ]
+   },
+   "fighter": {
+    "top_px": 164,
+    "bot_px": 164,
+    "ratio_bot_over_top": 1.0,
+    "pct_change": 0.0
+   },
+   "pass": true
+  },
+  "sharpness": {
+   "base": {
+    "title_lap_var": 1372.6,
+    "combat_lap_var": 111.0
+   },
+   "2f": {
+    "title_lap_var": 1370.5,
+    "combat_lap_var": 111.1
+   },
+   "improvement": {
+    "title_x": 1.0,
+    "combat_x": 1.0
+   },
+   "pass": true,
+   "errors": []
+  },
+  "bgm": {
+   "ctx_before": "running",
+   "cap_listeners": [
+    "appStateChange",
+    "backButton"
+   ],
+   "blur": [
+    "running",
+    "suspended"
+   ],
+   "pagehide": [
+    "running",
+    "suspended"
+   ],
+   "beforeunload": [
+    "running",
+    "suspended"
+   ],
+   "freeze": [
+    "running",
+    "suspended"
+   ],
+   "visibilitychange_hidden": [
+    "running",
+    "suspended"
+   ],
+   "cap_appStateChange": [
+    "running",
+    "suspended"
+   ],
+   "cap_backButton": [
+    "running",
+    "suspended"
+   ],
+   "resume_after": "running",
+   "pass": true,
+   "resume_ok": true
+  },
+  "portrait": {
+   "job_select": {
+    "n": 6,
+    "names": [
+     "검사",
+     "창술사",
+     "마법사",
+     "힐러",
+     "거너",
+     "격투가"
+    ],
+    "overlaps": [],
+    "plates": [
+     [
+      false,
+      false
+     ],
+     [
+      false,
+      false
+     ],
+     [
+      false,
+      false
+     ],
+     [
+      false,
+      false
+     ],
+     [
+      false,
+      false
+     ],
+     [
+      false,
+      false
+     ]
+    ],
+    "detailOverflow": [
+     false,
+     false
+    ],
+    "stage": [
+     0,
+     91,
+     412,
+     732
+    ],
+    "inner": [
+     412,
+     915
+    ],
+    "cardsInStage": true
+   },
+   "game": {
+    "screen": "game",
+    "inner": [
+     412,
+     915
+    ],
+    "dpr": 2,
+    "renderScale": 1.525925925925926,
+    "canvas": [
+     1465,
+     824
+    ],
+    "job": "fighter",
+    "stage": [
+     0,
+     91,
+     412,
+     732
+    ],
+    "btns": [
+     [
+      "질풍연격",
+      false
+     ],
+     [
+      "파쇄격",
+      false
+     ],
+     [
+      "홍련폭쇄권",
+      false
+     ]
+    ],
+    "vfxCall": {
+     "fb_hit": 54
+    }
+   },
+   "pass": true
+  },
+  "attack_icon": {
+   "swordsman": {
+    "job": "swordsman",
+    "weapon": "sword",
+    "label": "공격",
+    "bgIsFist": false,
+    "bgIsSlash": true,
+    "bgHead": "url(\"data:image/webp;base64,UklGRvoEAABXRUJQVl",
+    "iconLoaded": true,
+    "iconNatural": [
+     128,
+     128
+    ],
+    "pass": true
+   },
+   "spearman": {
+    "job": "spearman",
+    "weapon": "spear",
+    "label": "공격",
+    "bgIsFist": false,
+    "bgIsSlash": true,
+    "bgHead": "url(\"data:image/webp;base64,UklGRvoEAABXRUJQVl",
+    "iconLoaded": true,
+    "iconNatural": [
+     128,
+     128
+    ],
+    "pass": true
+   },
+   "mage": {
+    "job": "mage",
+    "weapon": "staff",
+    "label": "공격",
+    "bgIsFist": false,
+    "bgIsSlash": true,
+    "bgHead": "url(\"data:image/webp;base64,UklGRvoEAABXRUJQVl",
+    "iconLoaded": true,
+    "iconNatural": [
+     128,
+     128
+    ],
+    "pass": true
+   },
+   "healer": {
+    "job": "healer",
+    "weapon": "mace",
+    "label": "공격",
+    "bgIsFist": false,
+    "bgIsSlash": true,
+    "bgHead": "url(\"data:image/webp;base64,UklGRvoEAABXRUJQVl",
+    "iconLoaded": true,
+    "iconNatural": [
+     128,
+     128
+    ],
+    "pass": true
+   },
+   "gunner": {
+    "job": "gunner",
+    "weapon": "gun",
+    "label": "공격",
+    "bgIsFist": false,
+    "bgIsSlash": true,
+    "bgHead": "url(\"data:image/webp;base64,UklGRvoEAABXRUJQVl",
+    "iconLoaded": true,
+    "iconNatural": [
+     128,
+     128
+    ],
+    "pass": true
+   },
+   "fighter": {
+    "job": "fighter",
+    "weapon": "glove",
+    "label": "공격",
+    "bgIsFist": true,
+    "bgIsSlash": false,
+    "bgHead": "url(\"data:image/png;base64,iVBORw0KGgoAAAANSUh",
+    "iconLoaded": true,
+    "iconNatural": [
+     128,
+     128
+    ],
+    "pass": true
+   },
+   "pass": true
+  },
+  "src_http": {
+   "mfState": {
+    "swordsman": "ok 1934x993",
+    "spearman": "ok 1692x1062",
+    "mage": "ok 2006x760",
+    "healer": "ok 1920x996",
+    "gunner": "ok 1841x732",
+    "fighter": "ok 1846x733"
+   },
+   "skState": {
+    "swordsman": "ok 1922x870",
+    "spearman": "ok 1994x601",
+    "mage": "ok 2026x641",
+    "healer": "ok 2031x681",
+    "gunner": "ok 1649x960",
+    "fighter": "ok 1583x447"
+   },
+   "vfx": {
+    "sw_aura": "ok 1536x384",
+    "sw_slash": "ok 1280x320",
+    "sw_final": "ok 2560x512",
+    "mt_impact": "ok 2560x512",
+    "mt_crater": "ok 1152x384",
+    "fb_hit": "ok 1280x320",
+    "fb_aura": "ok 1536x384",
+    "fb_lotus": "ok 2560x512",
+    "fb_quake": "ok 1152x384",
+    "sw_moon": "ok 1792x252",
+    "sw_quake": "ok 1792x252",
+    "sp_thrust": "ok 1792x252",
+    "sp_vortex": "ok 1536x384",
+    "sp_rain": "ok 960x320",
+    "sp_final": "ok 1440x512",
+    "mg_cast": "ok 672x224",
+    "mg_fire": "ok 1536x384",
+    "mg_frost": "ok 1536x384",
+    "hl_strike": "ok 1792x252",
+    "hl_heal": "ok 1536x384",
+    "hl_judge": "ok 1680x448",
+    "hl_bolt": "ok 864x384",
+    "gn_rail": "ok 1792x252",
+    "gn_flame": "ok 1792x252",
+    "gn_bomb": "ok 2240x252",
+    "gn_smoke": "ok 768x256"
+   },
+   "logo": [
+    1100,
+    275
+   ],
+   "title": "던전 블레이즈 (DUNGEON BLAZE) — 끝을 향한 4인 파티 액션",
+   "vfx_calls": {
+    "sw_moon": 44
+   },
+   "pass": true
+  },
+  "vfx_missing_canvas_fallback": {
+   "vfxStates": {
+    "sw_aura": "error",
+    "sw_slash": "error",
+    "sw_final": "error",
+    "mt_impact": "error",
+    "mt_crater": "error",
+    "fb_hit": "error",
+    "fb_aura": "error",
+    "fb_lotus": "error",
+    "fb_quake": "error",
+    "sw_moon": "error",
+    "sw_quake": "error",
+    "sp_thrust": "error",
+    "sp_vortex": "error",
+    "sp_rain": "error",
+    "sp_final": "error",
+    "mg_cast": "error",
+    "mg_fire": "error",
+    "mg_frost": "error",
+    "hl_strike": "error",
+    "hl_heal": "error",
+    "hl_judge": "error",
+    "hl_bolt": "error",
+    "gn_rail": "error",
+    "gn_flame": "error",
+    "gn_bomb": "error",
+    "gn_smoke": "error"
+   },
+   "screen": "game",
+   "fxSeen": [
+    "moonRift",
+    "hitfx:cut",
+    "swordQuake",
+    "hitfx:stun"
+   ],
+   "vfxCalls": {},
+   "pass": true
+  },
+  "skill_sheet_missing_fallback": {
+   "rec": {
+    "all": [
+     "fighter:idle:1",
+     "fighter:idle:0",
+     "fighter:hit:12",
+     "fighter:attack:8",
+     "fighter:attack:9"
+    ],
+    "total": 9,
+    "screen": "game"
+   },
+   "used_attack_clip": true,
+   "screen": "game",
+   "pass": true
+  },
+  "all_mf_sheet_missing_fallback": {
+   "rec_total": 0,
+   "screen": "game",
+   "sheet_fallback_drawn": true,
+   "pass": true
+  },
+  "rig_fallback": {
+   "rec_total": 0,
+   "sheet_missing": true,
+   "screen": "game",
+   "pass": true
+  },
+  "fallbacks_pass": true,
+  "monster_poses": {
+   "slime": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [],
+    "idleAlive": true,
+    "idleDelta": 1.3132,
+    "walkDelta": 11.9369,
+    "walkAlive": true,
+    "windupDelta": 0.3296,
+    "atkDelta": 44.0374,
+    "hurtDelta": 0.3437,
+    "hurtFlash": true,
+    "deathDelta": 1.9191,
+    "deathRot": 0,
+    "deathSquashY": 0.45,
+    "pass": true
+   },
+   "goblin": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "legF",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 1.6614,
+    "walkDelta": 10.4659,
+    "walkAlive": true,
+    "windupDelta": 7.7239,
+    "atkDelta": 31.1288,
+    "hurtDelta": 0.6617,
+    "hurtFlash": true,
+    "deathDelta": 2.3281,
+    "deathRot": -0.7467,
+    "deathSquashY": 0.8667,
+    "pass": true
+   },
+   "wolf": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "tail",
+     "legB",
+     "legF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 2.4241,
+    "walkDelta": 3.8357,
+    "walkAlive": true,
+    "windupDelta": 3.8,
+    "atkDelta": 77.7618,
+    "hurtDelta": 0.6617,
+    "hurtFlash": true,
+    "deathDelta": 3.0937,
+    "deathRot": -0.8,
+    "deathSquashY": 0.8827,
+    "pass": true
+   },
+   "bat": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "wingL",
+     "legF",
+     "wingR",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 5.8318,
+    "walkDelta": 0.1,
+    "walkAlive": true,
+    "windupDelta": 2.9253,
+    "atkDelta": 52.3321,
+    "hurtDelta": 0.6619,
+    "hurtFlash": true,
+    "deathDelta": 15.8498,
+    "deathRot": -0.4836,
+    "deathSquashY": 0.904,
+    "pass": true
+   },
+   "skeleton": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "legB",
+     "armB",
+     "legF",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 2.3545,
+    "walkDelta": 8.3407,
+    "walkAlive": true,
+    "windupDelta": 7.0809,
+    "atkDelta": 23.4049,
+    "hurtDelta": 0.6619,
+    "hurtFlash": true,
+    "deathDelta": 4.6068,
+    "deathRot": -0.7467,
+    "deathSquashY": 0.8667,
+    "pass": true
+   },
+   "cultist": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "legB",
+     "armB",
+     "legF",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 0.1683,
+    "walkDelta": 7.5876,
+    "walkAlive": true,
+    "windupDelta": 1.2875,
+    "atkDelta": 1.1296,
+    "hurtDelta": 0.6617,
+    "hurtFlash": true,
+    "deathDelta": 4.9041,
+    "deathRot": -0.7467,
+    "deathSquashY": 0.8667,
+    "pass": true
+   },
+   "brute": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "armF2",
+     "legF",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 0.7903,
+    "walkDelta": 11.2935,
+    "walkAlive": true,
+    "windupDelta": 15.5922,
+    "atkDelta": 34.0148,
+    "hurtDelta": 0.6618,
+    "hurtFlash": true,
+    "deathDelta": 1.5081,
+    "deathRot": -0.4039,
+    "deathSquashY": 0.84,
+    "pass": true
+   },
+   "treant": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "legF",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 1.7482,
+    "walkDelta": 6.4915,
+    "walkAlive": true,
+    "windupDelta": 7.3464,
+    "atkDelta": 28.4803,
+    "hurtDelta": 0.6619,
+    "hurtFlash": true,
+    "deathDelta": 3.8236,
+    "deathRot": -0.4039,
+    "deathSquashY": 0.84,
+    "pass": true
+   },
+   "crystalgolem": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "legF",
+     "armF",
+     "tail",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 0.5505,
+    "walkDelta": 8.399,
+    "walkAlive": true,
+    "windupDelta": 7.1265,
+    "atkDelta": 26.9497,
+    "hurtDelta": 0.662,
+    "hurtFlash": true,
+    "deathDelta": 3.2713,
+    "deathRot": -0.4039,
+    "deathSquashY": 0.84,
+    "pass": true
+   },
+   "magmaimp": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "armF2",
+     "legF",
+     "armF",
+     "tail",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 1.1347,
+    "walkDelta": 7.9203,
+    "walkAlive": true,
+    "windupDelta": 3.7203,
+    "atkDelta": 57.0935,
+    "hurtDelta": 0.6618,
+    "hurtFlash": true,
+    "deathDelta": 5.5657,
+    "deathRot": -0.7467,
+    "deathSquashY": 0.8667,
+    "pass": true
+   },
+   "yeti": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "legF",
+     "armF",
+     "tail",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 1.9861,
+    "walkDelta": 7.7063,
+    "walkAlive": true,
+    "windupDelta": 8.4911,
+    "atkDelta": 27.7895,
+    "hurtDelta": 0.6617,
+    "hurtFlash": true,
+    "deathDelta": 4.4307,
+    "deathRot": -0.4039,
+    "deathSquashY": 0.84,
+    "pass": true
+   },
+   "mummy": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "legB",
+     "legF",
+     "armF",
+     "tail",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 0.6098,
+    "walkDelta": 6.9356,
+    "walkAlive": true,
+    "windupDelta": 5.8991,
+    "atkDelta": 23.2567,
+    "hurtDelta": 0.6617,
+    "hurtFlash": true,
+    "deathDelta": 16.9653,
+    "deathRot": -0.7467,
+    "deathSquashY": 0.8667,
+    "pass": true
+   },
+   "octopus": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "armB",
+     "limbA",
+     "limbB",
+     "limbC",
+     "limbD",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 3.2591,
+    "walkDelta": 3.9605,
+    "walkAlive": true,
+    "windupDelta": 4.7943,
+    "atkDelta": 36.0817,
+    "hurtDelta": 0.662,
+    "hurtFlash": true,
+    "deathDelta": 3.9145,
+    "deathRot": 0,
+    "deathSquashY": 0.776,
+    "pass": true
+   },
+   "harpy": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "wingL",
+     "legB",
+     "legF",
+     "wingR",
+     "armF",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 2.9524,
+    "walkDelta": 0.06,
+    "walkAlive": true,
+    "windupDelta": 3.6158,
+    "atkDelta": 50.0243,
+    "hurtDelta": 0.6619,
+    "hurtFlash": true,
+    "deathDelta": 16.4344,
+    "deathRot": -0.4836,
+    "deathSquashY": 0.904,
+    "pass": true
+   },
+   "demonimp": {
+    "rigDefined": true,
+    "rigUnique": true,
+    "rigParts": [
+     "wingL",
+     "legB",
+     "wingR",
+     "legF",
+     "armF",
+     "tail",
+     "head"
+    ],
+    "idleAlive": true,
+    "idleDelta": 10.9975,
+    "walkDelta": 0.1,
+    "walkAlive": true,
+    "windupDelta": 1.0787,
+    "atkDelta": 47.422,
+    "hurtDelta": 0.6619,
+    "hurtFlash": true,
+    "deathDelta": 21.1972,
+    "deathRot": -0.4836,
+    "deathSquashY": 0.904,
+    "pass": true
+   }
+  },
+  "monster_poses_pass": true,
+  "monster_live": {
+   "spawned": 15,
+   "per_type": {
+    "slime": {
+     "idle": 30,
+     "walk": 77,
+     "windup": 31,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "goblin": {
+     "idle": 42,
+     "walk": 66,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 30,
+     "flash": 18,
+     "death": 21,
+     "frames": 175
+    },
+    "wolf": {
+     "idle": 32,
+     "walk": 69,
+     "windup": 37,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "bat": {
+     "idle": 69,
+     "walk": 39,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "skeleton": {
+     "idle": 30,
+     "walk": 78,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "cultist": {
+     "idle": 87,
+     "walk": 0,
+     "windup": 38,
+     "atk": 29,
+     "hurt": 0,
+     "flash": 0,
+     "death": 21,
+     "frames": 175
+    },
+    "brute": {
+     "idle": 56,
+     "walk": 52,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "treant": {
+     "idle": 30,
+     "walk": 96,
+     "windup": 14,
+     "atk": 14,
+     "hurt": 30,
+     "flash": 18,
+     "death": 21,
+     "frames": 175
+    },
+    "crystalgolem": {
+     "idle": 2,
+     "walk": 134,
+     "windup": 16,
+     "atk": 14,
+     "hurt": 30,
+     "flash": 18,
+     "death": 21,
+     "frames": 175
+    },
+    "magmaimp": {
+     "idle": 61,
+     "walk": 47,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "yeti": {
+     "idle": 18,
+     "walk": 108,
+     "windup": 14,
+     "atk": 14,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "mummy": {
+     "idle": 96,
+     "walk": 0,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 0,
+     "flash": 0,
+     "death": 21,
+     "frames": 175
+    },
+    "octopus": {
+     "idle": 86,
+     "walk": 0,
+     "windup": 38,
+     "atk": 30,
+     "hurt": 30,
+     "flash": 18,
+     "death": 21,
+     "frames": 175
+    },
+    "harpy": {
+     "idle": 49,
+     "walk": 55,
+     "windup": 34,
+     "atk": 28,
+     "hurt": 40,
+     "flash": 24,
+     "death": 21,
+     "frames": 175
+    },
+    "demonimp": {
+     "idle": 37,
+     "walk": 71,
+     "windup": 30,
+     "atk": 28,
+     "hurt": 30,
+     "flash": 18,
+     "death": 21,
+     "frames": 175
+    }
+   },
+   "types_observed": 15,
+   "types_idle": 15,
+   "types_walk": 12,
+   "types_windup": 15,
+   "types_atk": 15,
+   "types_hurt": 13,
+   "types_flash": 13,
+   "types_death": 15,
+   "shard_particles_peak": 63,
+   "kills": 15,
+   "errs": [],
+   "pass": true
+  }
+ },
+ "errors": {
+  "main": [],
+  "rollback_mf0": [],
+  "female_splash": [],
+  "female_combat": [],
+  "female_flip": [],
+  "skills_swordsman": [],
+  "skills_spearman": [],
+  "skills_mage": [],
+  "skills_healer": [],
+  "skills_gunner": [],
+  "skills_fighter": [],
+  "depth": [],
+  "bgm": [],
+  "portrait": [],
+  "icon": [],
+  "src_http": [],
+  "vfx_missing": [],
+  "skill_sheet_missing": [],
+  "all_mf_sheet_missing": [],
+  "rig_fallback": [],
+  "monsters": []
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "version": "endward-stage15-1.0",
+ "job": "mage",
+ "image": "assets/sprites/mage_skills_sheet.webp",
+ "imageW": 2026,
+ "imageH": 641,
+ "refH": 384,
+ "note": "ENDWARD 1.5단계 스킬 전용 포즈 시트 — sk1 2f · sk2 1f · sk3 2f (5f)",
+ "scaleFactor": 0.9263,
+ "clips": {
+  "sk1": {
+   "fps": 12,
+   "loop": false,
+   "frames": [
+    0,
+    1
+   ],
+   "cuts": [
+    0.42
+   ]
+  },
+  "sk2": {
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    2
+   ]
+  },
+  "sk3": {
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    3,
+    4
+   ],
+   "cuts": [
+    0.45
+   ]
+  }
+ },
+ "frames": [
+  {
+   "i": 0,
+   "clip": "sk1",
+   "x": 899,
+   "y": 6,
+   "w": 292,
+   "h": 411,
+   "ax": 113.6
+  },
+  {
+   "i": 1,
+   "clip": "sk1",
+   "x": 1541,
+   "y": 6,
+   "w": 479,
+   "h": 313,
+   "ax": 128.3
+  },
+  {
+   "i": 2,
+   "clip": "sk2",
+   "x": 1197,
+   "y": 6,
+   "w": 338,
+   "h": 368,
+   "ax": 171.0
+  },
+  {
+   "i": 3,
+   "clip": "sk3",
+   "x": 6,
+   "y": 6,
+   "w": 353,
+   "h": 629,
+   "ax": 184.3
+  },
+  {
+   "i": 4,
+   "clip": "sk3",
+   "x": 365,
+   "y": 6,
+   "w": 528,
+   "h": 455,
+   "ax": 170.6
+  }
+ ]
+}

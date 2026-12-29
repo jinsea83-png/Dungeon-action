@@ -29,14 +29,15 @@ input:focus{border-color:#ffd76a}
 #title-loading-fill{height:100%;width:0;background:linear-gradient(90deg,#c98a2b,#ffd76a,#fff2b8);animation:title-load 1.6s ease-out forwards}
 @keyframes title-load{to{width:100%}}
 #title-icon{width:74px;height:74px;border-radius:16px;border:3px solid #ffd76a;box-shadow:0 6px 24px #000}
-#title-logo h1{font-size:76px;letter-spacing:14px;color:#ffd76a;text-shadow:0 4px 0 #7a4a12,0 8px 22px #000,-2px 0 0 #3a2405,2px 0 0 #3a2405}
-#title-logo p{font-weight:bold;letter-spacing:3px;color:#e8ddff;text-shadow:0 2px 6px #000}
+/* 1.6B: 영문 전용 타이틀 워드마크(DUNGEON BLAZE) — 어두운 던전 스플래시 배경에 스크린 블렌딩으로 녹아들게 */
+#title-logo{position:absolute;z-index:2;top:2.2%;left:50%;transform:translateX(-50%);width:56%;pointer-events:none}
+#title-logo img{display:block;width:100%;height:auto;opacity:.94;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 78% 84% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 78% 84% at 50% 50%,#000 58%,transparent 100%)}
 #title-start{position:relative;z-index:2;margin-top:1.6%;margin-bottom:4.5%;font-size:26px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.35}}
 #title-foot{position:absolute;z-index:2;bottom:3%;font-size:13px;color:#cfc3ff;text-shadow:0 1px 4px #000}
 
 /* job select */
-#screen-job{background:linear-gradient(180deg,rgba(10,6,28,.88),rgba(10,6,28,.96)),url(assets/splash.jpg) center/cover}
+#screen-job{background:linear-gradient(180deg,rgba(10,6,28,.88),rgba(10,6,28,.96)),url(assets/splash.webp) center/cover}
 #job-cards{display:flex;gap:12px}
 .job-card{width:158px;padding:12px 8px 10px;background:linear-gradient(180deg,rgba(38,28,72,.95),rgba(18,12,40,.95));border:2px solid #554a7a;border-radius:12px;text-align:center;cursor:pointer;transition:transform .12s,border-color .12s}
 .job-card:hover,.job-card.sel{border-color:#ffd76a;transform:translateY(-5px);box-shadow:0 10px 24px rgba(0,0,0,.6)}
@@ -48,7 +49,7 @@ input:focus{border-color:#ffd76a}
 #job-detail b{color:#ffd76a}
 
 /* lobby */
-#screen-lobby{background:linear-gradient(180deg,rgba(10,6,28,.9),rgba(10,6,28,.97)),url(assets/splash.jpg) center/cover;justify-content:flex-start;padding-top:2.2%}
+#screen-lobby{background:linear-gradient(180deg,rgba(10,6,28,.9),rgba(10,6,28,.97)),url(assets/splash.webp) center/cover;justify-content:flex-start;padding-top:2.2%}
 #lobby-body{display:flex;gap:16px;width:100%;margin-top:12px;flex:1;min-height:0}
 #stage-wrap{flex:1.55;display:flex;flex-direction:column;min-width:0}
 #dungeon-tabs{display:flex;gap:5px;flex-wrap:wrap}
@@ -159,7 +160,7 @@ input:focus{border-color:#ffd76a}
 #game{image-rendering:auto}
 .screen-title,.game-title{background:linear-gradient(180deg,#fff2b8,#ffd76a 45%,#c98a2b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5e3c10) drop-shadow(0 6px 14px #000)}
 /* 직업 선택 */
-#screen-job{background:linear-gradient(180deg,rgba(8,5,24,.55),rgba(8,5,24,.92)),url(assets/hq/bg-forest.jpg) center/cover;justify-content:flex-start;padding-top:1.6%}
+#screen-job{background:linear-gradient(180deg,rgba(8,5,24,.55),rgba(8,5,24,.92)),url(assets/hq/bg-forest.webp) center/cover;justify-content:flex-start;padding-top:1.6%}
 #job-cards{gap:10px}
 .job-card{width:172px;padding:8px 6px 10px;background:linear-gradient(180deg,rgba(20,28,64,.92),rgba(10,8,34,.96));border:2px solid #8a6a2e;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,215,106,.25),0 8px 22px rgba(0,0,0,.55)}
 .job-card.sel{border-color:#ffd76a;box-shadow:0 0 22px rgba(255,215,106,.55),inset 0 0 18px rgba(255,215,106,.18)}
@@ -231,7 +232,7 @@ input:focus{border-color:#ffd76a}
 .skill-btn{padding:0;background-origin:border-box;background-clip:padding-box}
 .skill-btn .sk-icon{display:none}
 .skill-btn .sk-name{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;margin:0;z-index:2;
-  background:rgba(5,3,15,.78);border-radius:9px;padding:1px 7px;font-size:10.5px;white-space:nowrap;max-width:96%}
+  background:rgba(5,3,15,.78);border-radius:9px;padding:1px 5px;font-size:10px;letter-spacing:-.2px;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden;text-overflow:clip}
 .skill-btn.atk .sk-name{font-size:13px;bottom:8px}
 .skill-btn .sk-mp{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:2;
   font-size:9.5px;font-weight:bold;color:#9ae6ff;background:rgba(5,3,15,.72);border-radius:8px;padding:0 6px;white-space:nowrap}
@@ -275,8 +276,8 @@ input:focus{border-color:#ffd76a}
 .skill-cards{display:flex;gap:7px}
 .skill-card{flex:1;text-align:center;background:rgba(10,7,26,.85);border:1.5px solid #8a6a2e;border-radius:10px;padding:6px 2px}
 .skill-card img{width:44px;height:44px;border-radius:50%;border:2px solid #ffd76a;display:block;margin:0 auto 3px}
-.skill-card b{display:block;font-size:12px;color:#fff}
-.skill-card small{font-size:10px;color:#9ae6ff}
+.skill-card b{display:block;font-size:11.5px;line-height:1.15;color:#fff;word-break:keep-all}
+.skill-card small{font-size:9px;letter-spacing:-.3px;white-space:nowrap;color:#9ae6ff}
 .job-start{margin-top:auto;width:100%;background:linear-gradient(180deg,#ffb84d,#d97a1f);color:#2c1c05;
   border-color:#ffe9b8;font-size:19px;padding:13px 8px}
 
@@ -947,3 +948,28 @@ input:focus{border-color:#ffd76a}
 .pframe .pname{overflow:hidden;text-overflow:ellipsis}
 .skill-btn.small .sk-name{font-size:9.5px}
 .gacha-banner>div:first-child{min-width:0}
+
+/* ===== 1.6A: 6직업 선택 카드 레이아웃 (1280×720 · 412×915 강제 가로 공통) ===== */
+#job-cards{gap:7px}
+.job-plate{display:flex;flex-direction:column;align-items:center;min-height:146px}
+.job-en{font-size:9.5px;letter-spacing:1.1px;white-space:nowrap;max-width:100%}
+.job-short{font-size:10.5px;line-height:1.34;min-height:42px;max-height:42px;margin-top:2px;overflow:hidden;word-break:keep-all}
+.job-plate .role{font-size:10.5px;letter-spacing:-.2px;white-space:nowrap;max-width:100%}
+.job-plate .lv{margin-top:auto}
+
+/* ===== 1.6A: 6직업 상세 패널 압축 — 스킬 3종·컬러 커스터마이징·시작 버튼까지 스크롤 없이 표시 ===== */
+#job-detail{gap:4px;padding:9px 13px}
+#job-detail h3{font-size:23px}
+.job-role{font-size:12px;line-height:1.15}
+.job-desc2{font-size:11.5px;line-height:1.36}
+#job-detail .stat-bars{gap:2px}
+#job-detail .stat-row{font-size:11.5px;line-height:1.15}
+#job-detail .skill-title{margin-top:0;font-size:12px}
+#job-detail .skill-card{padding:4px 2px}
+#job-detail .skill-card img{width:28px;height:28px}
+#job-detail .skill-card b{font-size:11px}
+#job-detail .skill-card small{font-size:8.5px}
+#job-detail .color-custom{gap:2px}
+#job-detail .color-row>span{font-size:11px}
+#job-detail .swatch{width:14px;height:14px}
+#job-detail .job-start{padding:7px 8px;font-size:16px}

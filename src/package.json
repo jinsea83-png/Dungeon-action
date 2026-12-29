@@ -1,7 +1,7 @@
 {
-  "name": "endward",
-  "version": "1.0.0",
-  "description": "ENDWARD — 횡스크롤 파티 액션 RPG, 직업 5종, 4인 파티",
+  "name": "dungeon-blaze",
+  "version": "1.6b",
+  "description": "던전 블레이즈 (DUNGEON BLAZE) — 횡스크롤 파티 액션 RPG, 직업 6종(검사·창술사·마법사·힐러·거너·격투가), 4인 파티 · 1.6B 5직업 스킬 15종+격투가 3종 VFX 시트",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

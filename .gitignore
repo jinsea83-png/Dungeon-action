@@ -1,0 +1,11 @@
+# dependencies / generated build outputs
+node_modules/
+android/
+www/
+out/
+build-output/
+*.apk
+*.keystore
+__pycache__/
+*.pyc
+.DS_Store

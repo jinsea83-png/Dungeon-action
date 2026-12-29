@@ -1,0 +1,24 @@
+{
+  "name": "dungeon-blaze",
+  "version": "2.0.0",
+  "androidVersionCode": 2,
+  "private": true,
+  "description": "《던전 블레이즈 (DUNGEON BLAZE)》 2F — 횡스크롤 파티 액션 RPG, 직업 6종(검사·창술사·마법사·힐러·거너·격투가), 4인 파티 · 여성 격투가 18f(13f+스킬 5f) · 1.6B VFX 26종 · 스테이지 2 몬스터 15종 전용 리그",
+  "license": "UNLICENSED",
+  "scripts": {
+    "www": "python3 tools/prepare_www.py",
+    "cap:add": "cap add android",
+    "cap:sync": "cap sync android",
+    "apk:debug": "cd android && ./gradlew assembleDebug",
+    "android:configure": "python3 tools/android-configure.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "typescript": "~5.9.3"
+  }
+}

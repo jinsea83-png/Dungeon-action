@@ -1,0 +1,49 @@
+{
+ "version": "dungeon-blaze-1.6a",
+ "sheets": {
+  "fb_hit": {
+   "file": "assets/vfx/fb_hit.webp",
+   "w": 1280,
+   "h": 320,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 320,
+   "frameH": 320,
+   "mode": "add"
+  },
+  "fb_aura": {
+   "file": "assets/vfx/fb_aura.webp",
+   "w": 1536,
+   "h": 384,
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  },
+  "fb_lotus": {
+   "file": "assets/vfx/fb_lotus.webp",
+   "w": 2560,
+   "h": 512,
+   "cols": 5,
+   "rows": 1,
+   "frames": 5,
+   "frameW": 512,
+   "frameH": 512,
+   "mode": "add"
+  },
+  "fb_quake": {
+   "file": "assets/vfx/fb_quake.webp",
+   "w": 1152,
+   "h": 384,
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "frameW": 384,
+   "frameH": 384,
+   "mode": "add"
+  }
+ }
+}
