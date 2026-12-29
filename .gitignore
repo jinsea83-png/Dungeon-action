@@ -9,3 +9,6 @@ build-output/
 __pycache__/
 *.pyc
 .DS_Store
+
+# QA screenshots (generated)
+qa/screenshots/

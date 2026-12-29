@@ -108,13 +108,13 @@ const HQ_SRC = {
   /* 2단계: 격투가 기본 공격 버튼 전용 주먹/건틀릿 아이콘 */
   'icon-fist':'assets/hq/icon-fist.png',
   /* 1.5단계 신규 스킬 아이콘 15종 (5직업 × 3스킬) — 단독 실행본은 window.__EW_HQ_EXTRA 로 주입 */
-  'sk-swordsman-1':'assets/hq/sk-swordsman-1.png','sk-swordsman-2':'assets/hq/sk-swordsman-2.png','sk-swordsman-3':'assets/hq/sk-swordsman-3.png',
-  'sk-spearman-1':'assets/hq/sk-spearman-1.png','sk-spearman-2':'assets/hq/sk-spearman-2.png','sk-spearman-3':'assets/hq/sk-spearman-3.png',
-  'sk-mage-1':'assets/hq/sk-mage-1.png','sk-mage-2':'assets/hq/sk-mage-2.png','sk-mage-3':'assets/hq/sk-mage-3.png',
-  'sk-healer-1':'assets/hq/sk-healer-1.png','sk-healer-2':'assets/hq/sk-healer-2.png','sk-healer-3':'assets/hq/sk-healer-3.png',
-  'sk-gunner-1':'assets/hq/sk-gunner-1.png','sk-gunner-2':'assets/hq/sk-gunner-2.png','sk-gunner-3':'assets/hq/sk-gunner-3.png',
+  'sk-swordsman-1':'assets/hq/sk-swordsman-1.webp','sk-swordsman-2':'assets/hq/sk-swordsman-2.webp','sk-swordsman-3':'assets/hq/sk-swordsman-3.webp',
+  'sk-spearman-1':'assets/hq/sk-spearman-1.webp','sk-spearman-2':'assets/hq/sk-spearman-2.webp','sk-spearman-3':'assets/hq/sk-spearman-3.webp',
+  'sk-mage-1':'assets/hq/sk-mage-1.webp','sk-mage-2':'assets/hq/sk-mage-2.webp','sk-mage-3':'assets/hq/sk-mage-3.webp',
+  'sk-healer-1':'assets/hq/sk-healer-1.webp','sk-healer-2':'assets/hq/sk-healer-2.webp','sk-healer-3':'assets/hq/sk-healer-3.webp',
+  'sk-gunner-1':'assets/hq/sk-gunner-1.webp','sk-gunner-2':'assets/hq/sk-gunner-2.webp','sk-gunner-3':'assets/hq/sk-gunner-3.webp',
   /* 1.6A 신규 직업 격투가 스킬 아이콘 3종 */
-  'sk-fighter-1':'assets/hq/sk-fighter-1.png','sk-fighter-2':'assets/hq/sk-fighter-2.png','sk-fighter-3':'assets/hq/sk-fighter-3.png',
+  'sk-fighter-1':'assets/hq/sk-fighter-1.webp','sk-fighter-2':'assets/hq/sk-fighter-2.webp','sk-fighter-3':'assets/hq/sk-fighter-3.webp',
   'fx-ice':'assets/hq/fx-ice.webp','fx-meteor':'assets/hq/fx-meteor.webp',
   'fx-moon':'assets/hq/fx-moon.webp','fx-holy':'assets/hq/fx-holy.webp','fx-orb':'assets/hq/fx-orb.webp',
   'fx-lightning':'assets/hq/fx-lightning.webp','fx-flame':'assets/hq/fx-flame.webp','fx-dove':'assets/hq/fx-dove.webp','fx-muzzle':'assets/hq/fx-muzzle.webp',
@@ -728,7 +728,51 @@ const AudioSys = {
     mel[60] = { s: 60, deg: L, len: 4 };
     return { prog, mel };
   },
+  /* ===== 3단계 공통 규칙: 배경음악(BGM) =====
+     · 기존 WebAudio 합성(오실레이터) BGM 은 **기본 무음**이다. (useSynthBgm=true 일 때만 합성)
+     · 실제 악기 MP3 는 src/assets/audio/<key>.mp3 슬롯으로 연결한다 — 빌드 시 tracks.json/manifest 가
+       있으면 window.__EW_BGM_MANIFEST / __EW_AUDIO_EMBED 로 주입되어 startBgm(key) 이 그 트랙을 재생한다.
+     · 백그라운드 전환(웹 5종 이벤트 + Capacitor 2종) 시 suspendForBackground() 가 <audio> 와 WebAudio 를 함께 멈춘다. */
+  useSynthBgm: false,      // 합성 BGM 스위치(기본 꺼짐 = 무음)
+  trackAudio: null, trackKey: null, _bgTrackWasPlaying: false,
+  _bgmKeyOf(bgm) {
+    if (!bgm) return null;
+    const dk = (typeof DUNGEONS !== 'undefined') && DUNGEONS.find(d => d.bgm === bgm);
+    return dk ? dk.id : (bgm.id || null);
+  },
+  _playTrack(key) {
+    const man = (window.__EW_BGM_MANIFEST && window.__EW_BGM_MANIFEST[key]) || null;
+    if (!man) return false;                       // 연결된 실제 음원 슬롯이 없으면 무음 유지
+    const src = (window.__EW_AUDIO_EMBED && window.__EW_AUDIO_EMBED[key]) || man.file || ('assets/audio/' + key + '.mp3');
+    if (!this.trackAudio) this.trackAudio = new Audio();
+    const a = this.trackAudio;
+    if (this.trackKey !== key) {
+      this.trackKey = key; a.src = src; a.loop = man.loop !== false; a.preload = 'auto';
+    }
+    a.volume = clamp((man.volume === undefined ? 0.55 : man.volume) * (this.intensity >= 0.9 ? 1 : 0.8), 0, 1);
+    a.muted = !!this.muted;
+    if (this.muted) { try { a.pause(); } catch (e) {} return true; }
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+    return true;
+  },
+  _stopTrack() {
+    if (this.trackAudio) { try { this.trackAudio.pause(); this.trackAudio.currentTime = 0; } catch (e) {} }
+    this.trackKey = null; this._bgTrackWasPlaying = false;
+  },
+  applyMuteToTrack() {
+    if (!this.trackAudio) return;
+    this.trackAudio.muted = !!this.muted;
+    if (this.muted) { try { this.trackAudio.pause(); } catch (e) {} }
+    else if (this.trackKey) { const pr = this.trackAudio.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  },
   startBgm(bgm, intensity = 1) {
+    this.intensity = intensity; this.bgm = bgm;
+    const key = this._bgmKeyOf(bgm);
+    if (this._playTrack(key)) { if (this.musicTimer) this.stopSynthBgmOnly(); return; }   // 실제 음원 재생
+    if (!this.useSynthBgm) { if (this.musicTimer) this.stopSynthBgmOnly(); return; }       // 기본: 무음
+    this._startSynthBgm(bgm, intensity);
+  },
+  _startSynthBgm(bgm, intensity = 1) {
     this.init(); if (!this.ctx || !bgm) return;
     // 같은 곡이 이미 돌고 있으면 처음부터 다시 시작하지 않고 세기만 바꿈 (로비<->전투, 월드 이동)
     if (this.musicTimer && this.bgm === bgm) { this.intensity = intensity; return; }
@@ -804,16 +848,26 @@ const AudioSys = {
       }
     }, 40);
   },
-  stopBgm() {
+  stopSynthBgmOnly() {
     if (this.musicTimer) clearInterval(this.musicTimer);
-    this.musicTimer = null; this.bgm = null;
+    this.musicTimer = null;
+  },
+  stopBgm() {
+    this.stopSynthBgmOnly();
+    this._stopTrack();
+    this.bgm = null;
   },
   /* 앱을 뒤로 보내거나 화면을 끄면 소리 전체를 멈추고, 돌아오면 이어서 재생 */
   _bgSuspended: false,
   suspendForBackground() {
+    if (this.trackAudio && !this.trackAudio.paused) { this._bgTrackWasPlaying = true; try { this.trackAudio.pause(); } catch (e) {} }
     if (this.ctx && this.ctx.state === 'running') { this._bgSuspended = true; this.ctx.suspend(); }
   },
   resumeFromBackground() {
+    if (this._bgTrackWasPlaying && this.trackAudio && !this.muted) {
+      this._bgTrackWasPlaying = false;
+      const pr = this.trackAudio.play(); if (pr && pr.catch) pr.catch(() => {});
+    }
     if (this.ctx && this._bgSuspended) {
       this._bgSuspended = false;
       this.nextTime = this.ctx.currentTime + 0.06;
@@ -826,7 +880,8 @@ const AudioSys = {
 const SAVE_KEY = 'dungeon-action-save-v1';
 let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto',
   materials: { ore: 0, crystal: 0, core: 0 }, special: { date: '', used: {} },
-  stamina: { cur: STAMINA_MAX, adDate: '', lastAt: Date.now() } };
+  stamina: { cur: STAMINA_MAX, adDate: '', lastAt: Date.now() },
+  skillLv: {}, skillSlots: {}, attend: { lastDate: '', streak: 0 }, daily: null, mailClaimed: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = { ...save, ...s }; } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 /* ================= 언어 설정 (한국어/영어/일본어/중국어, 기본=단말기 언어 자동) ================= */
@@ -1110,6 +1165,18 @@ const I18N_DICT = {
 '악마 제단':['Demon Altar','悪魔祭壇','恶魔祭坛'],
 '마왕 왕좌':['Demon King Throne','魔王玉座','魔王王座'],
 };
+/* 3단계 메뉴 개편 신규 문자열 (허브 · 스킬 · 출석/미션/우편함) */
+Object.assign(I18N_DICT, {
+  '메인 로비':['Main Lobby','メインロビー','主大厅'],
+  '출석':['Attendance','出席','签到'],'미션':['Missions','ミッション','任务'],'우편함':['Mailbox','メールボックス','邮箱'],
+  '던전 출격':['Sortie','ダンジョン出撃','地牢出击'],'장비 · 가방':['Gear · Bag','装備・カバン','装备·背包'],
+  '스킬':['Skills','スキル','技能'],'상점 · 보상':['Shop · Rewards','ショップ・報酬','商店·奖励'],
+  '전투력':['Power','戦闘力','战斗力'],'직업 변경':['Change Class','クラス変更','更换职业'],'← 로비':['← Lobby','← ロビー','← 大厅'],'← 로비로':['← To Lobby','← ロビーへ','← 返回大厅'],
+  '스킬 강화':['Skill Up','スキル強化','技能强化'],'스킬 슬롯':['Skill Slots','スキルスロット','技能槽位'],
+  '오늘 출석 체크':['Check In Today','今日の出席チェック','今日签到'],'받기':['Claim','受け取る','领取'],'받음':['Claimed','受取済','已领取'],
+  '진행 중':['In Progress','進行中','进行中'],'메인 메뉴':['Main Menu','メインメニュー','主菜单'],
+  '오늘의 미션':['Daily Missions','今日のミッション','今日任务'],
+});
 const LANGS = ['ko','en','ja','zh'];
 function deviceLang() {
   const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
@@ -1175,6 +1242,7 @@ function setLanguage(lang) {
   save.lang = LANGS.includes(lang) || lang === 'auto' ? lang : 'auto'; persist(); applyLanguage();
   if (typeof buildJobCards === 'function' && G && G.screen === 'job') buildJobCards();
   if (typeof buildDungeonTabs === 'function' && G && G.screen === 'lobby') { buildDungeonTabs(); buildStageCards(); buildPartySlots(); updateLobbyTop(); }
+  if (typeof updateHub === 'function' && G && G.screen === 'hub') updateHub();
   if (typeof updateHud === 'function' && G && G.screen === 'game') updateHud();
   translateSubtree(document.body);
 }
@@ -1285,6 +1353,7 @@ let staminaNeed = 0, adTimer = null;
 function updateStaminaUI() {
   const cur = staminaCur(), pct = cur / STAMINA_MAX * 100;
   [['lobby-stamina', 'lobby-stamina-num', 'lobby-stamina-fill'],
+   ['hub-stamina', 'hub-stamina-num', 'hub-stamina-fill'],
    ['shop-stamina', 'shop-stamina-num', null]].forEach(([pill, num, fill]) => {
     const el = $(pill); if (!el) return;
     el.classList.toggle('low', cur < STAMINA_COST);
@@ -1374,6 +1443,7 @@ function spendStamina() {
   if (staminaCur() < STAMINA_COST) { openStamina(STAMINA_COST); return false; }
   save.stamina.cur = staminaCur() - STAMINA_COST;
   persist(); updateStaminaUI();
+  dailyInc('run');
   return true;
 }
 function checkStamina() {   // 파티 시작처럼 '보내기 전' 확인용 (차감 없음)
@@ -1410,6 +1480,7 @@ const G = {
   cinema: null,   // 궁극기 임팩트 연출(짧은 화면 암전 + 집중선 + 타이틀) — 1.5단계
   remote: new Map(), party: { roomId: null, playerId: null, host: false, members: [], es: null },
   keys: {}, joy: { x: 0, y: 0, active: false }, atkHeld: false,
+  titleReady: false, jobFromHub: false,
 };
 const WORLD_W = 5400, LANE_TOP = 338, LANE_BOT = 502;   // 스테이지 길이 2배 (구간 수·몬스터 수·맵 폭 모두 2배)
 /* 1.55단계: Y/Z축 깊이 원근 스케일링 완전 제거 — 위/아래 레인 어느 깊이에서도 균일 크기(scale = 1 고정).
@@ -1575,7 +1646,7 @@ function gainExp(amount) {
 
 /* ================= 화면 전환 / 레이아웃 ================= */
 function show(id) {
-  ['screen-title', 'screen-job', 'screen-lobby', 'screen-inv', 'screen-shop', 'screen-result', 'screen-dead']
+  ['screen-title', 'screen-job', 'screen-hub', 'screen-lobby', 'screen-inv', 'screen-shop', 'screen-result', 'screen-dead']
     .forEach(s => $(s).classList.toggle('hidden', s !== id));
   $('hud').classList.toggle('hidden', !(G.screen === 'game'));
 }
@@ -1624,6 +1695,7 @@ const JOB_EN = { swordsman:'SWORDSMAN', spearman:'SPEARWOMAN', mage:'MAGE', heal
 const JOB_STARS = { swordsman:5, spearman:4, mage:5, healer:4, gunner:4, fighter:4 };
 function buildJobCards() {
   const wrap = $('job-cards'); wrap.innerHTML = '';
+  const toHubBtn = $('btn-job-tohub'); if (toHubBtn) toHubBtn.classList.toggle('hidden', !G.jobFromHub);
   _mfCardJobs.length = 0; _mfCardLastFrame = -1; _mfCardLastReady = null;
   JOBS.forEach(job => {
     const ch = save.chars[job.id];
@@ -1642,7 +1714,7 @@ function buildJobCards() {
       `<div class="role">${job.role}</div><div class="job-stars">${'★'.repeat(JOB_STARS[job.id])}${'☆'.repeat(5 - JOB_STARS[job.id])}</div>` +
       `<div class="lv">${ch ? 'Lv.' + ch.level : '새 캐릭터'}</div></div>`);
     card.onclick = () => { AudioSys.init(); AudioSys.sfx('click'); selectJob(job); };
-    card.ondblclick = () => { selectJob(job); gotoLobby('world'); };
+    card.ondblclick = () => { selectJob(job); gotoHub(); };
     wrap.appendChild(card);
     const g = cv.getContext('2d');
     g.fillStyle = 'rgba(8,10,34,.4)'; g.beginPath(); g.ellipse(95, 196, 62, 11, 0, 0, 7); g.fill();
@@ -1671,7 +1743,9 @@ function selectJob(job, silent) {
         `</div></div>`;
     }).join('') +
     `</div><button class="gold-btn big job-start" id="btn-job-ok">⚔ 이 클래스로 시작 ▶</button>`;
-  $('btn-job-ok').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); gotoLobby('world'); };
+  $('btn-job-ok').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); G.jobFromHub = false; gotoHub(); };
+  const toHub = $('btn-job-tohub'); if (toHub) toHub.classList.toggle('hidden', !G.jobFromHub);
+  if (toHub) toHub.onclick = () => { AudioSys.sfx('click'); G.jobFromHub = false; gotoHub(); };
   document.querySelectorAll('#job-detail .swatch').forEach(btn => {
     btn.onclick = () => {
       AudioSys.init(); AudioSys.sfx('click');
@@ -2015,15 +2089,16 @@ function setupSkillButtons() {
     b.style.backgroundPosition = 'center 38%';    // 아래 이름표와 겹치지 않게 살짝 위 중심
     b.style.backgroundRepeat = 'no-repeat';
   };
-  G.job.skills.forEach((sk, i) => {
+  for (let i = 0; i < 3; i++) {
+    const si = skillSlotAt(G.job.id, i), sk = G.job.skills[si];
     const b = $('btn-skill' + (i + 1));
     b.querySelector('.sk-icon').textContent = '';
     b.querySelector('.sk-name').textContent = sk.btn || sk.name;
     const mp = b.querySelector('.sk-mp'); if (mp) mp.textContent = 'MP ' + sk.mp;
     b.title = `${sk.name} (MP ${sk.mp}, 쿨 ${sk.cd}초)` + (sk.desc ? `\n${sk.desc}` : '');
-    const icon = skillIcon(G.job, sk, i);
+    const icon = skillIcon(G.job, sk, si);
     setIcon(b, icon);
-  });
+  }
   setIcon($('btn-atk'), (G.job.weapon === 'glove' || G.job.id === 'fighter') ? 'icon-fist' : 'icon-slash');   // 2단계: 격투가는 주먹/건틀릿 아이콘
   setIcon($('btn-potion'), 'icon-potion');
   setIcon($('btn-dash'), 'icon-dash');
@@ -2307,26 +2382,30 @@ function applyEnemyControl(e, stun, bind) {
   if (bind) e.bindT = Math.max(e.bindT || 0, bind * k);
 }
 function useSkill(i) {
-  const p = G.player, sk = G.job.skills[i];
+  const p = G.player;
   if (!p || p.dead || G.paused || G.screen !== 'game') return;
+  const si = skillSlotAt(G.job.id, i);                       // 장착 슬롯(1·2·3) → 직업 스킬 인덱스
+  const baseSk = G.job.skills[si] || G.job.skills[i];
+  const slv = skillLvOf(G.job.id)[si] || 0;                  // 스킬 강화 레벨(0~10): 레벨당 위력 +8%
+  const sk = slv > 0 ? Object.assign({}, baseSk, { mult: baseSk.mult * (1 + slv * SKILL_LV_BONUS) }) : baseSk;
   if (p.cd[i] > 0) return;
   if (p.mp < sk.mp) { toast('MP가 부족합니다'); return; }
   const mvSk = resolveMoveInput();
   if (Math.abs(mvSk.x) > 0.35) p.dir = mvSk.x > 0 ? 1 : -1;
   else if (p.atkLockT <= 0) faceNearestEnemy(p, 560);
-  let animT = sk.animT || (i === 2 ? 0.95 : 0.58);
+  let animT = sk.animT || (si === 2 ? 0.95 : 0.58);
   if (sk.fx === 'swordStorm' || sk.fx === 'lotusFist') animT = 1.5;
   p.lockDir = p.dir; p.atkLockT = Math.max(p.atkLockT, animT + 0.12);
   p.mp -= sk.mp; p.cd[i] = sk.cd; p.atkAnim = 0.3;
-  p.anim = { kind: 'skill', t: animT, dur: animT, skillType: sk.type, skillIdx: i, fx: sk.fx, color: sk.color };
-  if (i === 2) startUltCinema(sk, animT);
+  p.anim = { kind: 'skill', t: animT, dur: animT, skillType: sk.type, skillIdx: si, fx: sk.fx, color: sk.color };
+  if (si === 2) startUltCinema(sk, animT);
   AudioSys.sfx(sk.sfx);
-  addText(p.x, headY(p.y) - 34, (i === 2 ? '★ ' : '') + sk.name + '!', sk.color, i === 2 ? 30 : 24);
+  addText(p.x, headY(p.y) - 34, (si === 2 ? '★ ' : '') + sk.name + '!', sk.color, si === 2 ? 30 : 24);
   G._fxShape = JOB_PARTICLE[G.job.id];
-  burst(p.x + p.dir * 34, weaponY(p.y), sk.color, i === 2 ? 80 : 44, i === 2 ? 520 : 430, G.job.id === 'swordsman');
-  G.shake = Math.max(G.shake, i === 2 ? (sk.shake || 14) : Math.min(12, (sk.shake || 8)));
-  G.hitstop = Math.max(G.hitstop, i === 2 ? (sk.hitstop || 0.07) : 0.035);
-  sendPartyAction({ type: 'skill', skill: i, x: p.x, y: p.y, dir: p.dir });
+  burst(p.x + p.dir * 34, weaponY(p.y), sk.color, si === 2 ? 80 : 44, si === 2 ? 520 : 430, G.job.id === 'swordsman');
+  G.shake = Math.max(G.shake, si === 2 ? (sk.shake || 14) : Math.min(12, (sk.shake || 8)));
+  G.hitstop = Math.max(G.hitstop, si === 2 ? (sk.hitstop || 0.07) : 0.035);
+  sendPartyAction({ type: 'skill', skill: si, x: p.x, y: p.y, dir: p.dir });
   const st = calcStats(G.job, p.ch);
   const wy = weaponY(p.y), cy = bodyCenterY(p.y);
   const acc = sk.accent || sk.color;
@@ -2361,7 +2440,7 @@ function useSkill(i) {
       break; }
     case 'swordStorm': { // 천검폭풍: 16연타 + 십자 대폭발
       const per = (sk.mult * 0.72) / sk.hits, fin = sk.mult * 0.28;
-      p.anim = { kind: 'skill', t: 1.5, dur: 1.5, skillType: 'barrage', skillIdx: i, fx: sk.fx, color: sk.color };
+      p.anim = { kind: 'skill', t: 1.5, dur: 1.5, skillType: 'barrage', skillIdx: si, fx: sk.fx, color: sk.color };
       G.effects.push({ kind: 'swordStormAura', x: p.x, y: p.y, dir: p.dir, t: 0, life: 1.42, color: sk.color, accent: acc, r: sk.radius });
       for (let n = 0; n < sk.hits; n++) scheduleSkill(0.08 + n * 0.075, () => {
         if (p.dead) return;
@@ -2568,7 +2647,7 @@ function useSkill(i) {
       break; }
     case 'lotusFist': { // 홍련폭쇄권: 14연타 + 홍련 불꽃 대폭발
       const per = (sk.mult * 0.72) / sk.hits, fin = sk.mult * 0.28;
-      p.anim = { kind: 'skill', t: 1.5, dur: 1.5, skillType: 'barrage', skillIdx: i, fx: sk.fx, color: sk.color };
+      p.anim = { kind: 'skill', t: 1.5, dur: 1.5, skillType: 'barrage', skillIdx: si, fx: sk.fx, color: sk.color };
       G.effects.push({ kind: 'lotusAura', x: p.x, y: p.y, dir: p.dir, t: 0, life: 1.42, color: sk.color, accent: acc, r: sk.radius });
       for (let n = 0; n < sk.hits; n++) scheduleSkill(0.08 + n * 0.085, () => {
         if (p.dead) return;
@@ -2637,6 +2716,7 @@ function stageClear() {
   const gemReward = st.special ? 0 : (firstDiffClear ? curDiff().gemFirst : 0) + (st.bossStage ? 10 : 0);
   if (gemReward) save.gems += gemReward;
   if (firstDiffClear) save.cleared[st.index] = G.diff;
+  dailyInc('clear');
   const nextDiffOpened = firstDiffClear && G.diff < 2;
   if (!st.special && st.index === save.unlocked && st.index < 39) save.unlocked = st.index + 1;   // 최전선 스테이지를 깼을 때만 다음 해금 (점프 금지)
   gainExp(st.clearExp); persist();
@@ -2890,6 +2970,7 @@ function enhanceSelected() {
   const rate = ENHANCE.rate(plus);
   const ok = Math.random() * 100 < rate;
   if (ok) it.plus = plus + 1;
+  if (ok) dailyInc('enh');
   persist();
   forgeEffect(ok, ok && it.plus >= 7);
   $('forge-result').innerHTML =
@@ -3187,13 +3268,14 @@ function updateCombo() {
 const DASH_CD = 2.0;   // 전 직업 공통 대시 쿨타임 (초)
 function updateSkillCdUi() {
   if (!G.player) return;
-  G.job.skills.forEach((sk, i) => {
+  for (let i = 0; i < 3; i++) {
+    const sk = G.job.skills[skillSlotAt(G.job.id, i)];
     const b = $('btn-skill' + (i + 1)), cd = G.player.cd[i];
     const overlay = b.querySelector('.sk-cd');
     overlay.style.height = cd > 0 ? (cd / sk.cd * 100) + '%' : '0';
     overlay.textContent = cd > 0 ? Math.ceil(cd) : '';
     b.classList.toggle('no-mp', G.player.mp < sk.mp);
-  });
+  }
   const dashBtn = $('btn-dash'), dashCd = G.player.dashCd || 0;
   const dashOverlay = dashBtn.querySelector('.sk-cd');
   if (dashOverlay) { dashOverlay.style.height = dashCd > 0 ? (dashCd / DASH_CD * 100) + '%' : '0';
@@ -3263,6 +3345,7 @@ const canvas = $('game'), ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='high';
 function render() {
   if (G.screen === 'job' && _mfCardJobs.length) mfTickJobCards();   // 직업 선택 카드 idle 호흡(1단계 시트)
+  if (G.screen === 'hub') drawHubHero();                             // 3단계: 메인 로비 허브 영웅 프리뷰(호흡 프레임)
   const d = DUNGEONS[G.dungeonTab] || DUNGEONS[0];
   const cam = G.screen === 'game' || G.player ? G.camX : (G.time * 24) % 600;
   ctx.save();
@@ -4334,6 +4417,7 @@ function mfNotify() {
   _mfCardLastReady = null;
   try {
     if (G.screen === 'lobby' && G.job) { updateLobbyTop(); buildPartySlots(); }
+    if (G.screen === 'hub' && G.job) updateHub();
     if (G.screen === 'job' && _mfCardJobs.length) mfTickJobCards();
   } catch (e) {}
 }
@@ -7065,7 +7149,7 @@ let invSel = -1, invFrom = 'game';   // 'game' | 'lobby' — 로비에서도 가
 function curChar() { return (G.player && G.screen === 'game') || invFrom === 'game' && G.player ? G.player.ch : charSave(G.job.id); }
 function openInventory(from) {
   if (!G.job) return;
-  invFrom = from || (G.screen === 'lobby' ? 'lobby' : 'game');
+  invFrom = from || (G.screen === 'lobby' ? 'lobby' : G.screen === 'hub' ? 'hub' : 'game');
   if (invFrom === 'game' && !G.player) return;
   G.paused = true; invSel = -1; bulkArm = false; invMsg = '';
   show('screen-inv');
@@ -7075,6 +7159,7 @@ function openInventory(from) {
 function closeInventory() {
   G.paused = false;
   if (invFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
+  else if (invFrom === 'hub') { G.screen = 'hub'; show('screen-hub'); updateHub(); }
   else { show(null); $('hud').classList.remove('hidden'); updateHud(); }
 }
 function renderInventory() {
@@ -7243,7 +7328,7 @@ function openShop(from) {
   if (!G.job) return;
   clearTimeout(gachaRevealTimer); gachaRevealing = false; lastGacha = []; gachaRevealRefresh = null;
   const reveal = $('gacha-reveal'); if (reveal) reveal.classList.add('hidden');
-  shopFrom = from || (G.screen === 'lobby' ? 'lobby' : 'game');
+  shopFrom = from || (G.screen === 'lobby' ? 'lobby' : G.screen === 'hub' ? 'hub' : 'game');
   if (shopFrom === 'game') G.paused = true;
   show('screen-shop');
   if (shopFrom === 'game') $('hud').classList.remove('hidden');
@@ -7258,6 +7343,7 @@ function closeShop() {
     else show(back);
   }
   else if (shopFrom === 'lobby') { G.screen = 'lobby'; show('screen-lobby'); updateLobbyTop(); buildPartySlots(); }
+  else if (shopFrom === 'hub') { G.screen = 'hub'; show('screen-hub'); updateHub(); }
   else if (shopFrom === 'inv') { show('screen-inv'); if (invFrom === 'game') $('hud').classList.remove('hidden'); renderInventory(); }
   else { G.paused = false; show(null); $('hud').classList.remove('hidden'); updateHud(); }
 }
@@ -7272,6 +7358,7 @@ function doGacha(n) {
   if (save.gems < cost) { shopMsg = `💎 보석이 ${cost - save.gems}개 부족해요. 아래에서 충전하거나 스테이지 첫 클리어·보스 처치로 모을 수 있어요.`; renderShop(); return; }
   if (ch.inventory.length + n > invCap()) { shopMsg = `🎒 가방 공간이 부족해요 (${ch.inventory.length}/${invCap()}). 비우거나 아래에서 가방을 확장하세요.`; renderShop(); return; }
   save.gems -= cost;
+  dailyInc('gacha');
   const items = [];
   for (let i = 0; i < n; i++) {
     save.gachaPity++;
@@ -7585,7 +7672,12 @@ addEventListener('keydown', e => {
     else if (!$('screen-shop').classList.contains('hidden')) closeShop();
     else if (!$('screen-inv').classList.contains('hidden')) closeInventory();
     else if (G.screen === 'game') openInventory('game');
-    else if (G.screen === 'lobby') openInventory('lobby'); }
+    else if (G.screen === 'lobby') openInventory('lobby');
+    else if (G.screen === 'hub') { if (!$('screen-skill').classList.contains('hidden')) closeSkill();
+      else if (!$('screen-attend').classList.contains('hidden')) closeAttend();
+      else if (!$('screen-mission').classList.contains('hidden')) closeMission();
+      else if (!$('screen-mail').classList.contains('hidden')) closeMail();
+      else openInventory('hub'); } }
   else if ((e.code === 'Enter' || e.code === 'Space') && G.screen === 'title') enterFromTitle();
 });
 addEventListener('keyup', e => {
@@ -7680,9 +7772,345 @@ bindBtn('btn-skill3', () => useSkill(2));
 bindBtn('btn-dash', doDash);
 bindBtn('btn-potion', usePotion);
 
+/* ============================================================================
+   3단계: 던파 모바일 레퍼런스 메뉴 — 메인 로비 허브 · 스킬(정보/강화/장착) · 출석/미션/우편함
+   ============================================================================ */
+/* ---------- 타이틀 로딩 게이트: 실제 대기가 있을 때만 게이지 바를 보여주고 완료 즉시 숨긴다 ---------- */
+function initTitleLoading() {
+  const bar = $('title-loading'), fill = $('title-loading-fill'), start = $('title-start');
+  if (!bar || !fill || !start) { G.titleReady = true; return; }
+  const pending = Array.from(document.images).filter(im => !(im.complete && im.naturalWidth > 0));
+  let finished = false, guard = null;
+  const finish = () => {
+    if (finished) return; finished = true;
+    if (guard) clearTimeout(guard);
+    fill.style.width = '100%';
+    bar.classList.add('hidden');           // 완료 즉시 로딩 바 숨김
+    start.classList.remove('hidden');      // 시작 안내 표시
+    G.titleReady = true;
+  };
+  if (!pending.length && document.readyState === 'complete') { finish(); return; }
+  bar.classList.remove('hidden'); start.classList.add('hidden');   // 진짜 기다리는 동안만 표시
+  let done = pending.length ? 0 : 1; const total = pending.length || 1;
+  const tick = () => { fill.style.width = Math.min(100, Math.round(done / total * 100)) + '%'; };
+  const finishSoon = () => { if (finished) return; tick(); setTimeout(finish, 50); };
+  const onDone = () => { done++; tick(); if (done >= total) finishSoon(); };
+  tick();
+  pending.forEach(im => { im.addEventListener('load', onDone, { once: true }); im.addEventListener('error', onDone, { once: true }); });
+  if (document.readyState === 'complete') finishSoon(); else addEventListener('load', () => finishSoon(), { once: true });
+  guard = setTimeout(finishSoon, 2500);    // 안전장치: 로딩이 지연돼도 2.5초 뒤에는 시작 허용
+}
+
+/* ---------- 전투력 ---------- */
+function combatPower(st) {
+  if (!st) return 0;
+  return Math.round((st.atk || 0) * 10 + (st.maxHp || 0) * 0.8 + (st.def || 0) * 6 + (st.crit || 0) * 8 + (st.critDmg || 0) * 0.2);
+}
+
+/* ---------- 메인 로비 허브 ---------- */
+function gotoHub() {
+  closeSpecial(); closeForge(); closeStamina();
+  closeSkill(); closeAttend(); closeMission(); closeMail();
+  if (!G.job) { G.screen = 'job'; buildJobCards(); show('screen-job'); return; }
+  G.screen = 'hub'; show('screen-hub');
+  updateHub();
+  if (window.__EW_BGM_MANIFEST && window.__EW_BGM_MANIFEST.hub) AudioSys.startBgm({ id: 'hub' }, 0.55);   // 실제 음원 슬롯이 있을 때만 로비 BGM
+}
+function updateHub() {
+  if (!G.job) return;
+  const ch = charSave(G.job.id), st = calcStats(G.job, ch);
+  $('hub-nick').textContent = displayName();
+  $('hub-jobname').textContent = G.job.name;
+  $('hub-lv').textContent = 'Lv.' + ch.level;
+  $('hub-power-num').textContent = fmt(combatPower(st));
+  const need = BALANCE.expNeed(ch.level);
+  $('hub-expfill').style.width = (ch.level >= BALANCE.maxLevel ? 100 : Math.min(100, ch.exp / need * 100)) + '%';
+  $('hub-gold').textContent = '🪙 ' + fmt(ch.gold);
+  $('hub-gems').textContent = '💎 ' + fmt(save.gems);
+  updateStaminaUI();
+  const diffClears = Object.values(save.cleared || {}).reduce((a, v) => a + v + 1, 0);
+  $('hub-progress').textContent = `⭐ ${Math.min(save.unlocked, 39) + 1}/40 · 🏆 ${diffClears}/120`;
+  // 빠른 메뉴 알림 점
+  $('qf-attend-dot').classList.toggle('hidden', !attendCanClaim());
+  $('qf-mail-dot').classList.toggle('hidden', !MAIL_LIST.some(m => !(save.mailClaimed || {})[m.id]));
+  $('qf-mission-dot').classList.toggle('hidden', !DAILY_MISSIONS.some(m => missionClaimable(m)));
+}
+function drawHubHero() {
+  const cv = $('hub-hero-canvas'); if (!cv || !G.job) return;
+  const g = cv.getContext('2d'), W = 440, H = 380, sc = 2;
+  if (cv.width !== W * sc) { cv.width = W * sc; cv.height = H * sc; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(sc, 0, 0, sc, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const cx = W / 2, feet = H - 24;
+  // 바닥 마법진 글로우 + 회전 링
+  g.save(); g.translate(cx, feet); g.scale(1, 0.3);
+  const rg = g.createRadialGradient(0, 0, 6, 0, 0, 168);
+  rg.addColorStop(0, 'rgba(255,214,120,.46)'); rg.addColorStop(0.45, 'rgba(255,150,60,.18)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 168, 0, Math.PI * 2); g.fill();
+  g.rotate(G.time * 0.35);
+  g.strokeStyle = 'rgba(255,215,106,.55)'; g.lineWidth = 2.5;
+  g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
+  g.setLineDash([16, 12]); g.strokeStyle = 'rgba(255,236,180,.5)';
+  g.beginPath(); g.arc(0, 0, 136, 0, Math.PI * 2); g.stroke();
+  g.setLineDash([]);
+  g.restore();
+  // 캐릭터: 13f 시트 idle 2프레임 호흡 (시트 로드 전엔 10×6 폴백)
+  const fi = Math.floor(G.time * 2.2) % 2;
+  const hh = 300, bob = Math.sin(G.time * 2.2 * Math.PI) * 1.5;
+  let ok = false;
+  // 2F 유산 보정: 거너 대기 프레임(0·1)은 원본이 저해상도 → 허브 프리뷰는 고해상도 정지 조준 프레임(8)을 쓴다
+  const HUB_HERO_FRAME = { gunner: [8, 8] };
+  const ov = HUB_HERO_FRAME[G.job.id];
+  if (ov && mfReady(G.job.id)) {
+    const def = MF_SHEETS[G.job.id], f = def.frames[ov[fi % ov.length]], im = mfImg(G.job.id);
+    if (f && im) {
+      const s = hh / def.refH;
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(im, f.x, f.y, f.w, f.h, cx - f.ax * s, feet + 4 + bob - f.h * s, f.w * s, f.h * s);
+      ok = true;
+    }
+  }
+  if (!ok) ok = drawSheetFrameMF(g, G.job.id, cx, feet + 4 + bob, hh, fi);
+  if (!ok) ok = drawSheetFrame(g, G.job.id, cx, feet + 4, hh, charColors(G.job.id), 0, fi);
+}
+
+/* ---------- 스킬: 정보 · 강화 · 장착 ---------- */
+const SKILL_LV_MAX = 10, SKILL_LV_BONUS = 0.08;   // 레벨당 위력 +8%
+function skillLvOf(jobId) {
+  if (!save.skillLv || typeof save.skillLv !== 'object') save.skillLv = {};
+  const a = save.skillLv[jobId];
+  if (!Array.isArray(a) || a.length !== 3) save.skillLv[jobId] = [0, 0, 0];
+  return save.skillLv[jobId];
+}
+function skillSlotMapOf(jobId) {
+  if (!save.skillSlots || typeof save.skillSlots !== 'object') save.skillSlots = {};
+  const m = save.skillSlots[jobId];
+  if (!Array.isArray(m) || m.length !== 3 || new Set(m).size !== 3 || m.some(i => !(i >= 0 && i <= 2))) save.skillSlots[jobId] = [0, 1, 2];
+  return save.skillSlots[jobId];
+}
+function skillSlotAt(jobId, slot) { return skillSlotMapOf(jobId)[slot]; }
+function skillUpCost(lv) { return 400 + lv * 350; }
+let skillSel = 0, skillMsg = '';
+function openSkill() {
+  if (!G.job) return;
+  skillSel = skillSlotMapOf(G.job.id)[0]; skillMsg = '';
+  renderSkill();
+  $('screen-skill').classList.remove('hidden');
+}
+function closeSkill() { const el = $('screen-skill'); if (el) el.classList.add('hidden'); }
+function renderSkill() {
+  if (!G.job) return;
+  const job = G.job, lvs = skillLvOf(job.id), slots = skillSlotMapOf(job.id);
+  $('skill-job-tag').textContent = `${job.name} · ${job.role}`;
+  const cards = $('skill-cards');
+  cards.innerHTML = job.skills.map((sk, i) => {
+    const lv = lvs[i];
+    return `<button class="sk-item${i === skillSel ? ' sel' : ''}" data-si="${i}">` +
+      `<img src="${hqSrc(skillIcon(job, sk, i))}" alt="">` +
+      `<span class="sk-nm"><b>${sk.name}</b><small>MP ${sk.mp} · 쿨 ${sk.cd}초 · ${i === 2 ? '궁극기' : '일반 스킬'}</small></span>` +
+      `<span class="sk-lv">Lv.${lv}${lv >= SKILL_LV_MAX ? ' MAX' : ''}</span></button>`;
+  }).join('');
+  cards.querySelectorAll('.sk-item').forEach(b => b.onclick = () => { AudioSys.sfx('click'); skillSel = +b.dataset.si; skillMsg = ''; renderSkill(); });
+  const sk = job.skills[skillSel], lv = lvs[skillSel], cost = skillUpCost(lv);
+  const curMult = (sk.mult * (1 + lv * SKILL_LV_BONUS)).toFixed(2), baseMult = sk.mult.toFixed(2);
+  const nextMult = lv < SKILL_LV_MAX ? (sk.mult * (1 + (lv + 1) * SKILL_LV_BONUS)).toFixed(2) : null;
+  const slotNow = slots.indexOf(skillSel) + 1;
+  $('skill-detail').innerHTML =
+    `<h3>${sk.name} <small style="font-size:13px;color:#9ae6ff">Lv.${lv}${lv >= SKILL_LV_MAX ? ' · MAX' : ''}</small></h3>` +
+    `<p class="sk-desc">${sk.desc || ''}</p>` +
+    `<div class="sk-stats">위력 <b>×${curMult}</b> <small>(기본 ×${baseMult} · 강화 +${lv * 8}%)</small>` +
+    (nextMult ? ` <small>→ 다음 레벨 <b style="color:#8fe38f">×${nextMult}</b></small>` : '') + `<br>` +
+    `MP <b>${sk.mp}</b> · 쿨타임 <b>${sk.cd}초</b>${sk.hits ? ` · 타격 <b>${sk.hits}회</b>` : ''}<br>` +
+    `현재 장착 슬롯: <b>${slotNow}번</b> (${['K / 1', 'L / 2', '; / 3'][slotNow - 1]})</div>` +
+    `<button class="gold-btn big" id="btn-skill-up"${lv >= SKILL_LV_MAX ? ' disabled' : ''}>` +
+    (lv >= SKILL_LV_MAX ? '✦ 최대 레벨' : `⚡ 스킬 강화 (Lv.${lv} → ${lv + 1}) · 🪙 ${fmt(cost)}`) + `</button>`;
+  const up = $('btn-skill-up'); if (up) up.onclick = upgradeSkill;
+  $('skill-slots').innerHTML = [0, 1, 2].map(slot => {
+    const si = slots[slot], s2 = job.skills[si];
+    return `<button class="sk-slot${si === skillSel ? ' sel' : ''}" data-slot="${slot}" title="${s2.name} — 누르면 ${slot + 1}번 슬롯에 장착">` +
+      `<span class="slot-key">${['K', 'L', ';'][slot]}</span><img src="${hqSrc(skillIcon(job, s2, si))}" alt="">` +
+      `<span><b>${slot + 1}번 · ${s2.name}</b><small>Lv.${lvs[si]} · MP ${s2.mp}</small></span></button>`;
+  }).join('');
+  $('skill-slots').querySelectorAll('.sk-slot').forEach(b => b.onclick = () => { AudioSys.init(); equipSkillToSlot(+b.dataset.slot); });
+  $('skill-msg').textContent = skillMsg;
+}
+function upgradeSkill() {
+  if (!G.job) return;
+  const job = G.job, ch = charSave(job.id), lvs = skillLvOf(job.id), lv = lvs[skillSel];
+  if (lv >= SKILL_LV_MAX) return;
+  const cost = skillUpCost(lv);
+  if (ch.gold < cost) { AudioSys.sfx('hurt'); skillMsg = `🪙 골드가 ${fmt(cost - ch.gold)} 부족해요 (보유 ${fmt(ch.gold)})`; renderSkill(); return; }
+  ch.gold -= cost; lvs[skillSel] = lv + 1; dailyInc('enh'); persist(); updateHub();
+  AudioSys.sfx('levelup');
+  skillMsg = `✦ ${job.skills[skillSel].name} Lv.${lv + 1} 강화 완료! 위력 +${Math.round((lv + 1) * SKILL_LV_BONUS * 100)}% (🪙 ${fmt(cost)} 사용)`;
+  renderSkill();
+}
+function equipSkillToSlot(slot) {
+  if (!G.job) return;
+  const job = G.job, m = skillSlotMapOf(job.id), cur = m[slot];
+  if (cur === skillSel) { AudioSys.sfx('click'); skillMsg = `이미 ${slot + 1}번 슬롯에 장착되어 있어요`; renderSkill(); return; }
+  const other = m.indexOf(skillSel);
+  if (other >= 0) m[other] = cur;          // 자리 교체(3개 스킬이 항상 3슬롯에 모두 장착 상태 유지)
+  m[slot] = skillSel;
+  persist(); AudioSys.sfx('equip');
+  skillMsg = `⚔ ${job.skills[skillSel].name} → ${slot + 1}번 슬롯에 장착! (${job.skills[cur].name}: ${(other >= 0 ? other + 1 : slot + 1)}번 슬롯)`;
+  if (G.player && G.player.ch === charSave(job.id)) setupSkillButtons();
+  renderSkill();
+}
+
+/* ---------- 일일 미션 ---------- */
+function dailyState() {
+  const t = staminaToday();
+  if (!save.daily || save.daily.date !== t) save.daily = { date: t, run: 0, clear: 0, enh: 0, gacha: 0, claimed: {} };
+  if (!save.daily.claimed) save.daily.claimed = {};
+  return save.daily;
+}
+function dailyInc(k, n = 1) { const d = dailyState(); d[k] = (d[k] || 0) + n; persist(); }
+const DAILY_MISSIONS = [
+  { id: 'run',   need: 1, text: '던전 입장 1회',         reward: { kind: 'gold', amount: 500 } },
+  { id: 'clear', need: 1, text: '스테이지 클리어 1회',    reward: { kind: 'gems', amount: 10 } },
+  { id: 'enh',   need: 1, text: '장비 · 스킬 강화 1회',   reward: { kind: 'ore', amount: 3 } },
+  { id: 'gacha', need: 1, text: '장비 뽑기 1회',          reward: { kind: 'crystal', amount: 2 } },
+];
+function rewardLabel(r) {
+  return { gold: `🪙 ${fmt(r.amount)}`, gems: `💎 ${fmt(r.amount)}`, ore: `🪨 ${r.amount}`, crystal: `🔮 ${r.amount}`, core: `🌟 ${r.amount}`, potion: `🧪 HP 포션 ×${r.amount}` }[r.kind] || '';
+}
+function grantPotions(ch, n) {
+  const ex = ch.inventory.find(i => i.slot === 'potion');
+  if (ex) { ex.count = (ex.count || 1) + n; return; }
+  for (let k = 0; k < n; k++) ch.inventory.push(makePotion());
+}
+function grantReward(r, ch) {
+  if (!G.job) return;
+  if (r.kind === 'gold') ch.gold += r.amount;
+  else if (r.kind === 'gems') save.gems += r.amount;
+  else if (r.kind === 'potion') grantPotions(ch, r.amount);
+  else if (save.materials && r.kind in save.materials) save.materials[r.kind] += r.amount;
+  persist();
+}
+function missionClaimable(m) { const d = dailyState(); return !d.claimed[m.id] && (d[m.id] || 0) >= m.need; }
+let missionMsg = '';
+function openMission() { missionMsg = ''; renderMission(); $('screen-mission').classList.remove('hidden'); }
+function closeMission() { const el = $('screen-mission'); if (el) el.classList.add('hidden'); }
+function renderMission() {
+  const d = dailyState();
+  $('mission-note').textContent = '매일 자정에 초기화되는 일일 미션입니다. 달성하면 보상을 받을 수 있어요.';
+  $('mission-list').innerHTML = DAILY_MISSIONS.map(m => {
+    const cur = Math.min(m.need, d[m.id] || 0), claimed = !!d.claimed[m.id], ok = cur >= m.need;
+    return `<div class="mission-row${claimed ? ' done' : ''}"><b>${m.text}</b>` +
+      `<span class="ms-prog">${cur}/${m.need}</span><span class="ms-reward">${rewardLabel(m.reward)}</span>` +
+      `<button class="gold-btn" data-mid="${m.id}"${claimed || !ok ? ' disabled' : ''}>${claimed ? '받음' : ok ? '받기' : '진행 중'}</button></div>`;
+  }).join('');
+  $('mission-list').querySelectorAll('button[data-mid]').forEach(b => b.onclick = () => claimMission(b.dataset.mid));
+  $('mission-msg').textContent = missionMsg;
+}
+function claimMission(id) {
+  const m = DAILY_MISSIONS.find(x => x.id === id); if (!m || !G.job) return;
+  const d = dailyState(); if (d.claimed[id] || (d[id] || 0) < m.need) return;
+  d.claimed[id] = 1; grantReward(m.reward, charSave(G.job.id));
+  AudioSys.sfx('pickup'); missionMsg = `🎁 ${m.text} 보상 ${rewardLabel(m.reward)} 획득!`;
+  updateHub(); renderMission();
+}
+
+/* ---------- 출석 (7일 주기) ---------- */
+const ATTEND_REWARDS = [
+  { kind: 'gold', amount: 500 }, { kind: 'gems', amount: 10 }, { kind: 'potion', amount: 3 },
+  { kind: 'gold', amount: 1500 }, { kind: 'ore', amount: 5 }, { kind: 'crystal', amount: 3 }, { kind: 'gems', amount: 50 },
+];
+let attendMsg = '';
+function dateStr(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function attendState() {
+  if (!save.attend || typeof save.attend !== 'object') save.attend = { lastDate: '', streak: 0 };
+  return save.attend;
+}
+function attendCanClaim() { return attendState().lastDate !== dateStr(0); }
+function attendTodayIdx() {
+  const a = attendState();
+  if (a.lastDate === dateStr(0)) return Math.max(0, (a.streak - 1) % 7);
+  return (a.lastDate === dateStr(-1) ? a.streak : 0) % 7;
+}
+function openAttend() { attendMsg = ''; renderAttend(); $('screen-attend').classList.remove('hidden'); }
+function closeAttend() { const el = $('screen-attend'); if (el) el.classList.add('hidden'); }
+function renderAttend() {
+  const a = attendState(), idx = attendTodayIdx(), can = attendCanClaim(), contToday = a.lastDate === dateStr(-1);
+  $('attend-note').textContent = can
+    ? `오늘 출석하면 ${idx + 1}일차 보상 ${rewardLabel(ATTEND_REWARDS[idx])} 을(를) 받아요. (연속 출석 ${contToday ? a.streak : 0}일)`
+    : `오늘 출석 완료! 연속 출석 ${a.streak}일째 · 내일 다시 출석할 수 있어요.`;
+  const doneIdx = can ? (contToday ? idx - 1 : -1) : idx;
+  $('attend-days').innerHTML = ATTEND_REWARDS.map((r, i) => {
+    const done = i <= doneIdx;
+    return `<div class="att-day${i === idx ? ' today' : ''}${done ? ' done' : ''}"><span class="att-d">Day ${i + 1}</span>` +
+      `<span class="att-r">${rewardLabel(r)}</span><span class="att-s">${done ? '✔ 받음' : i === idx ? '오늘' : ''}</span></div>`;
+  }).join('');
+  const btn = $('btn-attend-claim');
+  btn.disabled = !can;
+  btn.textContent = can ? `📅 오늘 출석 체크 · ${rewardLabel(ATTEND_REWARDS[idx])}` : '✔ 오늘 출석 완료';
+  $('attend-msg').textContent = attendMsg;
+}
+function claimAttend() {
+  if (!G.job || !attendCanClaim()) return;
+  const a = attendState(), idx = attendTodayIdx();
+  a.streak = (a.lastDate === dateStr(-1) ? a.streak : 0) + 1;
+  a.lastDate = dateStr(0);
+  grantReward(ATTEND_REWARDS[idx], charSave(G.job.id));
+  AudioSys.sfx('levelup');
+  attendMsg = `🎁 ${idx + 1}일차 출석 보상 ${rewardLabel(ATTEND_REWARDS[idx])} 획득! (연속 ${a.streak}일)`;
+  updateHub(); renderAttend();
+}
+
+/* ---------- 우편함 ---------- */
+const MAIL_LIST = [
+  { id: 'welcome', icon: '🎁', title: '신규 모험가 환영 보상', from: '운영팀', body: '던전 블레이즈에 오신 것을 환영합니다! 모험을 시작하는 용사님께 드리는 첫 선물입니다.', reward: { gold: 1000, gems: 50, potion: 5 } },
+  { id: 'menu3', icon: '📨', title: '3단계 메뉴 개편 기념 우편', from: '운영팀', body: '새로운 메인 로비와 스킬 강화가 열렸습니다. 보상을 받아 모험을 이어가세요!', reward: { gems: 100, ore: 5, crystal: 3 } },
+];
+let mailMsg = '';
+function mailRewardText(r) {
+  const parts = [];
+  if (r.gold) parts.push(`🪙 ${fmt(r.gold)}`); if (r.gems) parts.push(`💎 ${fmt(r.gems)}`);
+  if (r.potion) parts.push(`🧪 HP 포션 ×${r.potion}`); if (r.ore) parts.push(`🪨 ${r.ore}`);
+  if (r.crystal) parts.push(`🔮 ${r.crystal}`); if (r.core) parts.push(`🌟 ${r.core}`);
+  return parts.join(' · ');
+}
+function openMail() { mailMsg = ''; renderMail(); $('screen-mail').classList.remove('hidden'); }
+function closeMail() { const el = $('screen-mail'); if (el) el.classList.add('hidden'); }
+function renderMail() {
+  if (!save.mailClaimed || typeof save.mailClaimed !== 'object') save.mailClaimed = {};
+  $('mail-list').innerHTML = MAIL_LIST.map(m => {
+    const claimed = !!save.mailClaimed[m.id];
+    return `<div class="mail-row${claimed ? ' claimed' : ''}"><span class="mail-ico">${m.icon}</span>` +
+      `<span class="mail-tx"><b>${m.title}</b><small>${m.from} · ${m.body}</small></span>` +
+      `<span class="mail-rw">${mailRewardText(m.reward)}</span>` +
+      `<button class="gold-btn" data-mail="${m.id}"${claimed ? ' disabled' : ''}>${claimed ? '받음' : '받기'}</button></div>`;
+  }).join('');
+  $('mail-list').querySelectorAll('button[data-mail]').forEach(b => b.onclick = () => claimMail(b.dataset.mail));
+  $('mail-msg').textContent = mailMsg;
+}
+function claimMail(id) {
+  const m = MAIL_LIST.find(x => x.id === id); if (!m || !G.job) return;
+  if (!save.mailClaimed || typeof save.mailClaimed !== 'object') save.mailClaimed = {};
+  if (save.mailClaimed[id]) return;
+  save.mailClaimed[id] = 1;
+  const ch = charSave(G.job.id);
+  if (m.reward.gold) ch.gold += m.reward.gold;
+  if (m.reward.gems) save.gems += m.reward.gems;
+  if (m.reward.potion) grantPotions(ch, m.reward.potion);
+  if (m.reward.ore) save.materials.ore += m.reward.ore;
+  if (m.reward.crystal) save.materials.crystal += m.reward.crystal;
+  if (m.reward.core) save.materials.core += m.reward.core;
+  persist(); AudioSys.sfx('pickup');
+  mailMsg = `✉️ ${m.title} — ${mailRewardText(m.reward)} 획득!`;
+  updateHub(); renderMail();
+}
+
 /* ================= UI 버튼 연결 ================= */
 function enterFromTitle() {
+  if (G.titleReady === false) return;   // 타이틀 로딩이 아직 안 끝났으면 시작 동작 무시
   AudioSys.init(); AudioSys.sfx('clear');
+  G.jobFromHub = false;
   G.screen = 'job'; buildJobCards(); show('screen-job');
   // 전체화면 + 가로 고정 시도 (지원 기기에서만)
   const el = document.documentElement;
@@ -7696,7 +8124,6 @@ $('screen-title').addEventListener('pointerdown', e => { if (e.target.closest('#
 ['btn-settings-title','btn-settings-lobby','btn-settings-hud'].forEach(id => { const el = $(id); if (el) el.onclick = e => { e.stopPropagation(); AudioSys.init(); openSettings(); }; });
 $('btn-settings-close').onclick = closeSettings;
 document.querySelectorAll('#lang-options .lang-btn').forEach(b => b.onclick = () => { AudioSys.init(); AudioSys.sfx('click'); setLanguage(b.dataset.lang); });
-$('btn-back-job').onclick = () => { AudioSys.stopBgm(); AudioSys.sfx('click'); G.screen = 'job'; buildJobCards(); show('screen-job'); };
 $('btn-lobby-back').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); G.lobbyView = 'world'; buildDungeonTabs(); buildStageCards(); };
 $('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
 $('btn-create-room').onclick = () => { AudioSys.init(); createRoom(); };
@@ -7725,14 +8152,14 @@ $('btn-stamina-shop').onclick = () => {
   closeStamina(); closeSpecial(); closeForge();
   if (!$('screen-result').classList.contains('hidden')) { staminaShopReturn = 'screen-result'; openShop('stamina'); }
   else if (!$('screen-dead').classList.contains('hidden')) { staminaShopReturn = 'screen-dead'; openShop('stamina'); }
-  else openShop('lobby');
+  else openShop(G.screen === 'hub' ? 'hub' : 'lobby');
 };
 $('btn-ad-cancel').onclick = () => cancelStaminaAd();
 $('screen-stamina').addEventListener('pointerdown', e => { if (e.target.id === 'screen-stamina') closeStamina(); });
 $('btn-special-close').onclick = () => { AudioSys.sfx('click'); closeSpecial(); };
 $('btn-lobby-forge').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openForge(); };
 $('btn-inv-forge').onclick = () => { AudioSys.init(); closeInventory(); openForge(); };
-$('btn-forge-close').onclick = () => { AudioSys.sfx('click'); closeForge(); if (G.screen === 'lobby') { updateLobbyTop(); } };
+$('btn-forge-close').onclick = () => { AudioSys.sfx('click'); closeForge(); if (G.screen === 'lobby') { updateLobbyTop(); } else if (G.screen === 'hub') { updateHub(); } };
 document.querySelectorAll('#forge-mode .forge-mode-btn').forEach(b =>
   b.onclick = () => { forgeMode = b.dataset.mode; AudioSys.sfx('click'); renderForge(true); });
 document.querySelectorAll('#forge-craft-btns button').forEach(b =>
@@ -7748,7 +8175,8 @@ $('btn-inv-close').onclick = closeInventory;
 $('btn-sound').onclick = () => {
   AudioSys.init(); AudioSys.muted = !AudioSys.muted; save.sound = !AudioSys.muted; persist();
   $('btn-sound').textContent = AudioSys.muted ? '🔇' : '🔊';
-  if (!AudioSys.muted && (G.screen === 'game' || G.screen === 'lobby')) AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, G.screen === 'game' ? 1 : 0.55);
+  AudioSys.applyMuteToTrack();
+  if (!AudioSys.muted && (G.screen === 'game' || G.screen === 'lobby' || G.screen === 'hub')) AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, G.screen === 'game' ? 1 : 0.55);
 };
 $('btn-full').onclick = () => {
   const el = document.documentElement;
@@ -7757,21 +8185,21 @@ $('btn-full').onclick = () => {
     if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
   }).catch(() => {});
 };
-$('btn-exit').onclick = () => { AudioSys.stopBgm(); gotoLobby(); };
-$('btn-result-lobby').onclick = gotoLobby;
+$('btn-exit').onclick = () => { AudioSys.stopBgm(); gotoHub(); };
+$('btn-result-lobby').onclick = gotoHub;
 $('btn-result-next').onclick = () => {
   if (G.stage && G.stage.special) {
     if (specialLeft(G.stage.special) > 0) startSpecial(G.stage.special);
-    else { gotoLobby(); openSpecial(); }
+    else { gotoHub(); openSpecial(); }
     return;
   }
   const n = Math.min(39, G.stageIdx + 1); startGame(n, diffUnlocked(n, G.diff) ? G.diff : maxUnlockedDiff(n));
 };
-$('btn-dead-lobby').onclick = gotoLobby;
+$('btn-dead-lobby').onclick = gotoHub;
 $('btn-dead-retry').onclick = () => {
   if (G.stage && G.stage.special) {
     if (specialLeft(G.stage.special) > 0) startSpecial(G.stage.special);
-    else { toast('오늘 입장 횟수를 다 썼어요. 로비에서 충전할 수 있어요.'); gotoLobby(); openSpecial(); }
+    else { toast('오늘 입장 횟수를 다 썼어요. 로비에서 충전할 수 있어요.'); gotoHub(); openSpecial(); }
     return;
   }
   startGame(G.stageIdx, G.diff);
@@ -7810,6 +8238,27 @@ try {
 window.addEventListener('focus', () => AudioSys.resumeFromBackground());
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) AudioSys.resumeFromBackground(); });
 
+/* ---------- 3단계: 허브 타일 · 퀵메뉴 · 스킬 · 보상 패널 버튼 연결 ---------- */
+$('tile-dungeon').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); gotoLobby('world'); };
+$('tile-gear').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openInventory('hub'); };
+$('tile-skill').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openSkill(); };
+$('tile-shop').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openShop('hub'); };
+$('btn-hub-jobchange').onclick = () => { AudioSys.sfx('click'); G.jobFromHub = true; G.screen = 'job'; buildJobCards(); show('screen-job'); };
+$('qf-attend').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openAttend(); };
+$('qf-mission').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openMission(); };
+$('qf-mail').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openMail(); };
+$('qf-settings').onclick = () => { AudioSys.init(); openSettings(); };
+$('hub-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openStamina(0); };
+$('btn-skill-close').onclick = () => { AudioSys.sfx('click'); closeSkill(); };
+$('btn-attend-close').onclick = () => { AudioSys.sfx('click'); closeAttend(); };
+$('btn-mission-close').onclick = () => { AudioSys.sfx('click'); closeMission(); };
+$('btn-mail-close').onclick = () => { AudioSys.sfx('click'); closeMail(); };
+$('btn-attend-claim').onclick = () => claimAttend();
+$('btn-back-hub').onclick = () => { AudioSys.sfx('click'); gotoHub(); };
+['screen-skill', 'screen-attend', 'screen-mission', 'screen-mail'].forEach(id => {
+  const el = $(id); if (el) el.addEventListener('pointerdown', e => { if (e.target === el) el.classList.add('hidden'); });
+});
+
 /* ================= 메인 루프 / 부팅 ================= */
 let lastT = performance.now(), loopErrShown = false;
 function loop(now) {
@@ -7826,5 +8275,6 @@ function loop(now) {
 fitStage();
 if (save.sound === false) { AudioSys.muted = true; $('btn-sound').textContent = '🔇'; }
 show('screen-title');
+initTitleLoading();   // 3단계: 실제 로딩 대기가 있을 때만 게이지 바 표시, 완료 즉시 숨김
 applyLanguage(); startI18nObserver();
 requestAnimationFrame(loop);

@@ -24,17 +24,18 @@ input:focus{border-color:#ffd76a}
 /* title / splash */
 #screen-title{padding:0;cursor:pointer}
 #title-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#screen-title::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,15,.45),transparent 35%,transparent 62%,rgba(5,3,15,.75))}
+#screen-title::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,15,.45),transparent 35%,transparent 60%,rgba(5,3,15,.80) 86%,rgba(5,3,15,.93))}
+/* 3단계: 타이틀 로딩 게이지 바 — 기본 숨김(.hidden). 실제 로딩 대기가 있을 때만 JS 가 보여주고 완료 즉시 숨긴다 (가짜 애니메이션 제거) */
 #title-loading{position:relative;z-index:2;margin-top:auto;width:46%;height:14px;border:2px solid #8a6a2e;border-radius:8px;background:rgba(5,3,15,.65);overflow:hidden;box-shadow:0 2px 10px #000}
-#title-loading-fill{height:100%;width:0;background:linear-gradient(90deg,#c98a2b,#ffd76a,#fff2b8);animation:title-load 1.6s ease-out forwards}
-@keyframes title-load{to{width:100%}}
+#title-loading-fill{height:100%;width:0;background:linear-gradient(90deg,#c98a2b,#ffd76a,#fff2b8);transition:width .1s linear}
 #title-icon{width:74px;height:74px;border-radius:16px;border:3px solid #ffd76a;box-shadow:0 6px 24px #000}
 /* 1.6B: 영문 전용 타이틀 워드마크(DUNGEON BLAZE) — 어두운 던전 스플래시 배경에 스크린 블렌딩으로 녹아들게 */
 #title-logo{position:absolute;z-index:2;top:2.2%;left:50%;transform:translateX(-50%);width:56%;pointer-events:none}
 #title-logo img{display:block;width:100%;height:auto;opacity:.94;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 78% 84% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 78% 84% at 50% 50%,#000 58%,transparent 100%)}
-#title-start{position:relative;z-index:2;margin-top:1.6%;margin-bottom:4.5%;font-size:26px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000;animation:blink 1.2s infinite}
+/* 3단계 보정: 시작 문구는 캐릭터 실루엣을 가리지 않는 화면 하단 바닥 중앙(안전 여백)에 배치 — 하단 그라데이션 + 이중 그림자로 대비 확보 */
+#title-start{position:absolute;z-index:2;left:50%;bottom:1.6%;transform:translateX(-50%);white-space:nowrap;font-size:20px;line-height:1.1;font-weight:bold;color:#fff;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.95),0 1px 0 #000;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.35}}
-#title-foot{position:absolute;z-index:2;bottom:3%;font-size:13px;color:#cfc3ff;text-shadow:0 1px 4px #000}
+#title-foot{position:absolute;z-index:2;bottom:.25%;font-size:10px;line-height:1.1;white-space:nowrap;color:#cfc3ff;text-shadow:0 1px 4px #000}
 
 /* job select */
 #screen-job{background:linear-gradient(180deg,rgba(10,6,28,.88),rgba(10,6,28,.96)),url(assets/splash.webp) center/cover}
@@ -973,3 +974,148 @@ input:focus{border-color:#ffd76a}
 #job-detail .color-row>span{font-size:11px}
 #job-detail .swatch{width:14px;height:14px}
 #job-detail .job-start{padding:7px 8px;font-size:16px}
+
+/* ============================================================================
+   3단계: 던파 모바일 레퍼런스 메뉴 개편 — 메인 로비 허브 · 스킬 · 출석/미션/우편
+   무대 기준 960×540(스테이지 px), 1280×720 에서는 ×1.333 으로 표시된다.
+   ============================================================================ */
+/* 직업 선택 화면: 로비로 돌아가기 */
+#job-head{display:flex;align-items:center;gap:10px}
+#btn-job-tohub{padding:6px 12px;border-radius:9px;border:2px solid #8fb7ff;cursor:pointer;
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:800 13px inherit;white-space:nowrap}
+#btn-job-tohub:hover{filter:brightness(1.25)}
+
+/* ---------- 메인 로비 허브 ---------- */
+#screen-hub{padding:0;align-items:stretch;justify-content:flex-start;background:url(assets/hq/bg-demon.webp) center/cover no-repeat}
+#screen-hub::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,4,20,.78) 0%,rgba(6,4,20,.30) 20%,rgba(6,4,20,.10) 52%,rgba(6,4,20,.82) 100%),
+             radial-gradient(ellipse 56% 66% at 26% 64%,rgba(255,196,110,.18),transparent 70%)}
+#hub-topbar{position:absolute;left:0;right:0;top:0;height:46px;z-index:6;display:flex;align-items:center;gap:8px;padding:0 12px;
+  background:linear-gradient(180deg,rgba(7,10,30,.97),rgba(7,10,30,.80));border-bottom:2px solid rgba(196,150,60,.9);
+  box-shadow:0 4px 16px rgba(0,0,0,.55)}
+#hub-brand{display:flex;align-items:baseline;gap:8px;font-weight:900;letter-spacing:2.4px;font-size:16px;color:#ffd76a;
+  text-shadow:0 2px 6px #000;white-space:nowrap}
+#hub-brand small{font-size:12px;font-weight:700;letter-spacing:0;color:#cbbcf2;text-shadow:none}
+#hub-quick{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hub-quick-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:58px;height:40px;border-radius:9px;border:1.5px solid #8a6a2e;background:rgba(12,18,46,.92);color:#ffeec2;
+  cursor:pointer;font-family:inherit;line-height:1;padding:0}
+.hub-quick-btn .hq-ico{font-size:17px;line-height:1}
+.hub-quick-btn .hq-lbl{font-size:11px;font-weight:800;margin-top:2px;letter-spacing:-.2px;white-space:nowrap}
+.hub-quick-btn:hover{filter:brightness(1.22);border-color:#ffd76a}
+.hub-quick-btn:active{transform:translateY(1px)}
+.hub-quick-btn .hq-dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff4b3c;border:2px solid #fff}
+#hub-currencies{display:flex;gap:6px;align-items:center;margin-left:6px}
+.hub-cur{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px;border-radius:15px;background:rgba(9,14,40,.94);
+  border:1.5px solid #8a6a2e;font-weight:900;font-size:14px;color:#ffeec2;white-space:nowrap;font-family:inherit}
+.hub-cur.gold{color:#ffd76a}
+.hub-cur.gem{color:#9ae6ff}
+.hub-cur.stamina{border-color:#3fd95e;color:#d8ffd8;cursor:pointer;box-shadow:0 0 10px rgba(63,217,94,.4)}
+.hub-cur.stamina b{font-size:13.5px}
+
+/* 좌/중앙: 선택한 영웅 프리뷰 + 닉네임/직업/Lv/전투력 */
+#hub-hero{position:absolute;left:0;top:46px;width:492px;bottom:0;z-index:3}
+#hub-hero-canvas{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:440px;height:380px;pointer-events:none}
+#hub-nameplate{position:absolute;left:14px;top:12px;width:252px;padding:9px 12px 10px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(12,18,46,.94),rgba(8,10,30,.86));border:1.5px solid rgba(196,150,60,.9);
+  box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,170,.2)}
+#hub-nick{display:block;font-size:24px;font-weight:900;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px #000}
+#hub-jobline{display:flex;align-items:center;gap:7px;margin-top:2px}
+#hub-jobname{font-size:15px;font-weight:800;color:#ffe9b0}
+#hub-lv{font-size:14px;font-weight:900;color:#8fe38f}
+#hub-power{display:flex;align-items:baseline;gap:7px;margin-top:4px}
+#hub-power .lbl{font-size:13.5px;font-weight:800;color:#cbbcf2}
+#hub-power-num{font-size:28px;font-weight:900;color:#ffd76a;text-shadow:0 2px 0 #6b3d08,0 4px 10px #000;line-height:1}
+#hub-expbar{display:block;height:8px;border-radius:4px;background:#1a2044;border:1px solid #3a4470;overflow:hidden;margin-top:6px}
+#hub-expfill{display:block;height:100%;background:linear-gradient(90deg,#3fd95e,#9ae6ff)}
+#hub-progress{margin-top:5px;font-size:12.5px;font-weight:800;color:#cbbcf2}
+#btn-hub-jobchange{position:absolute;left:14px;bottom:14px;z-index:4;padding:8px 14px;border-radius:10px;border:2px solid #8fb7ff;
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:800 14px inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#btn-hub-jobchange:hover{filter:brightness(1.25)}
+
+/* 대형 메뉴 타일 2×2 — 한글은 타일 이미지에 4× 슈퍼샘플링으로 직접 베이크됨(텍스트 오버레이 없음) */
+#hub-menu{position:absolute;left:494px;right:12px;top:58px;bottom:14px;z-index:4;display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.hub-tile{position:relative;border:2px solid rgba(214,166,74,.95);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;
+  background-color:#0c0a20;background-position:center;background-size:cover;background-repeat:no-repeat;
+  box-shadow:0 10px 26px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,240,190,.14);
+  transition:transform .1s,filter .1s,box-shadow .1s}
+.hub-tile:hover{transform:translateY(-3px);filter:brightness(1.12);border-color:#ffd76a;
+  box-shadow:0 14px 32px rgba(0,0,0,.7),0 0 0 2px #ffd76a,0 0 22px rgba(255,215,106,.45)}
+.hub-tile:active{transform:translateY(0) scale(.985)}
+.hub-tile.tile-dungeon{background-image:url(assets/hub/tile-dungeon.webp)}
+.hub-tile.tile-gear{background-image:url(assets/hub/tile-gear.webp)}
+.hub-tile.tile-skill{background-image:url(assets/hub/tile-skill.webp)}
+.hub-tile.tile-shop{background-image:url(assets/hub/tile-shop.webp)}
+
+/* ---------- 스킬 화면 ---------- */
+#screen-skill .panel.skill-panel{width:92%;height:92%;max-height:92%;padding:12px 18px;display:flex;flex-direction:column}
+#skill-job-tag{font-size:14px;font-weight:800;color:#ffe9b0;margin-right:8px}
+#skill-body{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:6px}
+#skill-cards{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px}
+.sk-item{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:11px;cursor:pointer;
+  border:2px solid #554a7a;background:linear-gradient(180deg,#16224a,#0a0d26);color:#f3e9d2;font-family:inherit}
+.sk-item:hover{filter:brightness(1.16)}
+.sk-item.sel{border-color:#ffd76a;box-shadow:0 0 12px rgba(255,215,106,.5)}
+.sk-item img{width:44px;height:44px;border-radius:9px;flex:none;object-fit:cover}
+.sk-item .sk-nm{display:flex;flex-direction:column;min-width:0}
+.sk-item b{font-size:16px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-item small{font-size:12px;color:#b7a8e8}
+.sk-item .sk-lv{margin-left:auto;font-size:13px;font-weight:900;color:#8fe38f;white-space:nowrap}
+#skill-detail{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;overflow-y:auto;
+  border:2px solid #8a6a2e;background:linear-gradient(180deg,#101c3c,#080e26)}
+#skill-detail h3{font-size:20px;color:#ffe9b0;margin:0}
+#skill-detail .sk-desc{font-size:13.5px;line-height:1.55;color:#e8ddff;margin:0}
+#skill-detail .sk-stats{font-size:13px;line-height:1.6;color:#cbbcf2}
+#skill-detail .sk-stats b{color:#ffd76a}
+#btn-skill-up{width:100%;margin-top:auto}
+#btn-skill-up:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+#skill-slot-head{font-size:13px;font-weight:800;color:#ffeec2;margin-top:8px}
+#skill-slot-head small{font-weight:600;color:#b7a8e8;margin-left:6px}
+#skill-slots{display:flex;gap:8px;margin-top:5px}
+.sk-slot{flex:1;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;
+  border:2px solid #554a7a;background:linear-gradient(180deg,#16224a,#0a0d26);color:#f3e9d2}
+.sk-slot:hover{border-color:#ffd76a;filter:brightness(1.15)}
+.sk-slot .slot-key{font-size:11px;font-weight:900;color:#2c1c05;background:linear-gradient(180deg,#ffd76a,#c98a2b);border-radius:6px;padding:2px 6px;flex:none}
+.sk-slot img{width:30px;height:30px;border-radius:7px;flex:none}
+.sk-slot b{font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-slot small{display:block;font-size:11px;color:#9ae6ff}
+#skill-msg{min-height:20px;color:#8fe38f;font-weight:bold;font-size:13px;margin-top:4px}
+
+/* ---------- 허브 소패널: 출석 / 미션 / 우편함 ---------- */
+.hub-panel{width:74%;max-height:90%;overflow-y:auto}
+#screen-attend{z-index:70}
+#attend-note,#mission-note{color:#cfc3ff;font-size:13px;line-height:1.5;margin:2px 0 10px}
+#attend-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.att-day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 3px 8px;border-radius:10px;
+  border:2px solid #554a7a;background:linear-gradient(180deg,#16224a,#0a0d26);color:#e8ddff;font-size:12px;text-align:center}
+.att-day .att-d{font-size:12px;font-weight:900;color:#9ae6ff}
+.att-day .att-r{font-size:13px;font-weight:900;color:#ffd76a;line-height:1.25}
+.att-day .att-s{font-size:11px;font-weight:800;color:#8fe38f;min-height:14px}
+.att-day.today{border-color:#ffd76a;box-shadow:0 0 14px rgba(255,215,106,.5)}
+.att-day.done{opacity:.5;filter:grayscale(.4)}
+.att-day.done .att-s{color:#cbbcf2}
+#attend-claim{width:100%}
+#attend-claim:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+#attend-msg,#mission-msg,#mail-msg{min-height:20px;color:#8fe38f;font-weight:bold;font-size:13px;text-align:center;margin-top:6px}
+#mission-list{display:flex;flex-direction:column;gap:7px}
+.mission-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:2px solid #554a7a;
+  background:linear-gradient(180deg,#16224a,#0a0d26)}
+.mission-row b{font-size:14.5px;color:#fff}
+.mission-row .ms-prog{font-size:12px;color:#9ae6ff;font-weight:800;margin-left:auto;white-space:nowrap}
+.mission-row .ms-reward{font-size:12.5px;color:#ffd76a;font-weight:900;white-space:nowrap}
+.mission-row .gold-btn{padding:5px 12px;font-size:13px;white-space:nowrap}
+.mission-row .gold-btn:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+.mission-row.done{border-color:#3f9e4d}
+#mail-list{display:flex;flex-direction:column;gap:8px}
+.mail-row{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:11px;border:2px solid #8a6a2e;
+  background:linear-gradient(180deg,#101c3c,#080e26)}
+.mail-row .mail-ico{font-size:30px;flex:none}
+.mail-row .mail-tx{flex:1;min-width:0}
+.mail-row .mail-tx b{display:block;font-size:15px;color:#fff}
+.mail-row .mail-tx small{display:block;font-size:12px;color:#b7a8e8;line-height:1.4}
+.mail-row .mail-rw{font-size:13px;font-weight:900;color:#ffd76a;white-space:nowrap}
+.mail-row .gold-btn{padding:6px 12px;font-size:13px;white-space:nowrap}
+.mail-row .gold-btn:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+.mail-row.claimed{opacity:.62}
+#btn-skill-up{font-size:16px;white-space:nowrap;letter-spacing:-.3px}

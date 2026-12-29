@@ -1,0 +1,15 @@
+{
+  "_note": "실제 악기 MP3 BGM 슬롯 정의. key = 재생 키(hub = 로비/허브, 던전 id = 던전 입장 시). file 은 src/ 기준 경로. 지금은 비어 있음(기본 무음).",
+  "slots": {
+    "hub":     { "file": "assets/audio/hub.mp3",     "volume": 0.5, "loop": true },
+    "forest":  { "file": "assets/audio/forest.mp3",  "volume": 0.55, "loop": true },
+    "cave":    { "file": "assets/audio/cave.mp3",    "volume": 0.55, "loop": true },
+    "volcano": { "file": "assets/audio/volcano.mp3", "volume": 0.55, "loop": true },
+    "snow":    { "file": "assets/audio/snow.mp3",    "volume": 0.55, "loop": true },
+    "desert":  { "file": "assets/audio/desert.mp3",  "volume": 0.55, "loop": true },
+    "deepsea": { "file": "assets/audio/deepsea.mp3", "volume": 0.55, "loop": true },
+    "sky":     { "file": "assets/audio/sky.mp3",     "volume": 0.55, "loop": true },
+    "demon":   { "file": "assets/audio/demon.mp3",   "volume": 0.55, "loop": true }
+  },
+  "connected": []
+}

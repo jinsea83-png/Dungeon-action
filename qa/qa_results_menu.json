@@ -1,0 +1,943 @@
+{
+ "checks": {
+  "static": {
+   "size": {
+    "index_bytes": 9912533,
+    "index_mib": 9.45,
+    "under_10mb_mib": true,
+    "under_10mb_decimal": true
+   },
+   "title": {
+    "wordmark_img_kept": true,
+    "wordmark_blend_screen": true,
+    "loading_default_hidden": true,
+    "start_default_hidden_until_gate": true,
+    "no_fake_title_load_anim": true,
+    "initTitleLoading_called": true,
+    "loading_hide_on_finish": true
+   },
+   "flow": {
+    "hub_screen": true,
+    "hub_in_show_list": true,
+    "job_ok_to_hub": true,
+    "back_hub_button": true,
+    "no_old_back_job_el": true,
+    "result_to_hub": true
+   },
+   "hub": {
+    "tiles": true,
+    "tile_aria": true,
+    "tile_no_inner_text": true,
+    "tile_assets": true,
+    "tile_css_bg": true,
+    "tile_embedded_single": true,
+    "no_text_stroke": true,
+    "quick_menu": true,
+    "nameplate": true,
+    "hero_canvas": true,
+    "currency": true
+   },
+   "skill": {
+    "screen": true,
+    "lv_and_slots_persist": true,
+    "useSkill_slot_map": true,
+    "useSkill_lv_mult": true,
+    "hud_slot_aware": true
+   },
+   "rewards": {
+    "attend": true,
+    "mission": true,
+    "mail": true,
+    "daily_hooks": true
+   },
+   "bgm": {
+    "synth_off_by_default": true,
+    "manifest_loader": true,
+    "empty_manifest_in_single": true,
+    "no_synth_start_when_off": true,
+    "audio_dir": true,
+    "web_hooks_5": true,
+    "capacitor_hooks_2": true,
+    "suspend_pauses_audio": true
+   },
+   "regression": {
+    "depthAt_uniform_src": true,
+    "depthAt_uniform_single": true,
+    "old_brand_src": false,
+    "old_brand_single": false,
+    "six_jobs": false,
+    "skill_vfx_26": true,
+    "punch_icon": true
+   },
+   "forbidden_words": {
+    "count": 0,
+    "hits": {},
+    "files_scanned": 10
+   },
+   "pass": true
+  },
+  "title_loading": {
+   "title_state": {
+    "screen": "title",
+    "titleReady": true,
+    "barHidden": true,
+    "barDisplay": "none",
+    "fillWidth": "100%",
+    "fillAnim": "none",
+    "startHidden": false,
+    "startDisplay": "block",
+    "logoBlend": "screen"
+   },
+   "title_font_px": {
+    "stagePx": 20,
+    "displayPx": 26.67
+   },
+   "loading_shown_during_pending": {
+    "barVisible": true,
+    "startHidden": true,
+    "fillW": "0%"
+   },
+   "loading_hidden_after_done": {
+    "barHidden": true,
+    "startVisible": true,
+    "fillW": "100%",
+    "titleReady": true
+   },
+   "errors": [],
+   "pass": true
+  },
+  "hub": {
+   "state": {
+    "screen": "hub",
+    "job": "swordsman",
+    "hubVisible": true,
+    "nick": "검사",
+    "jobname": "검사",
+    "lv": "Lv.1",
+    "power": "720",
+    "gold": "🪙 100",
+    "gems": "💎 300",
+    "progress": "⭐ 1/40 · 🏆 0/120"
+   },
+   "hero_canvas": {
+    "w": 880,
+    "h": 760,
+    "sampled": 18076,
+    "opaque": 5102,
+    "rect": [
+     35,
+     208,
+     587,
+     507
+    ]
+   },
+   "tiles": [
+    {
+     "id": "tile-dungeon",
+     "aria": "던전 출격",
+     "innerText": "",
+     "textNodes": 0,
+     "rect": [
+      659,
+      77,
+      296,
+      305
+     ],
+     "bg": "url(\"data:image/webp;base64,Uk",
+     "bgColor": "rgb(12, 10, 32)",
+     "border": "rgba(214, 166, 74, 0.95)",
+     "pseudoBefore": "none",
+     "pseudoAfter": "none",
+     "fontSize": "13.3333px",
+     "outline": "none"
+    },
+    {
+     "id": "tile-gear",
+     "aria": "장비 · 가방",
+     "innerText": "",
+     "textNodes": 0,
+     "rect": [
+      968,
+      77,
+      296,
+      305
+     ],
+     "bg": "url(\"data:image/webp;base64,Uk",
+     "bgColor": "rgb(12, 10, 32)",
+     "border": "rgba(214, 166, 74, 0.95)",
+     "pseudoBefore": "none",
+     "pseudoAfter": "none",
+     "fontSize": "13.3333px",
+     "outline": "none"
+    },
+    {
+     "id": "tile-skill",
+     "aria": "스킬",
+     "innerText": "",
+     "textNodes": 0,
+     "rect": [
+      659,
+      396,
+      296,
+      305
+     ],
+     "bg": "url(\"data:image/webp;base64,Uk",
+     "bgColor": "rgb(12, 10, 32)",
+     "border": "rgba(214, 166, 74, 0.95)",
+     "pseudoBefore": "none",
+     "pseudoAfter": "none",
+     "fontSize": "13.3333px",
+     "outline": "none"
+    },
+    {
+     "id": "tile-shop",
+     "aria": "상점 · 보상",
+     "innerText": "",
+     "textNodes": 0,
+     "rect": [
+      968,
+      392,
+      296,
+      305
+     ],
+     "bg": "url(\"data:image/webp;base64,Uk",
+     "bgColor": "rgb(12, 10, 32)",
+     "border": "rgb(255, 215, 106)",
+     "pseudoBefore": "none",
+     "pseudoAfter": "none",
+     "fontSize": "13.3333px",
+     "outline": "none"
+    }
+   ],
+   "quick": [
+    {
+     "id": "qf-attend",
+     "aria": "출석",
+     "text": "📅 출석",
+     "rect": [
+      547,
+      3,
+      77,
+      53
+     ],
+     "fontSize": "13.3333px"
+    },
+    {
+     "id": "qf-mission",
+     "aria": "미션",
+     "text": "📜 미션",
+     "rect": [
+      632,
+      3,
+      77,
+      53
+     ],
+     "fontSize": "13.3333px"
+    },
+    {
+     "id": "qf-mail",
+     "aria": "우편함",
+     "text": "✉️ 우편함",
+     "rect": [
+      717,
+      3,
+      77,
+      53
+     ],
+     "fontSize": "13.3333px"
+    },
+    {
+     "id": "qf-settings",
+     "aria": "설정",
+     "text": "⚙️ 설정",
+     "rect": [
+      803,
+      3,
+      77,
+      53
+     ],
+     "fontSize": "13.3333px"
+    }
+   ],
+   "hub_fonts": {
+    "nick": {
+     "px": 24,
+     "w": "900",
+     "color": "rgb(255, 255, 255)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", ",
+     "displayPx": 32
+    },
+    "jobname": {
+     "px": 15,
+     "w": "800",
+     "color": "rgb(255, 233, 176)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", "
+    },
+    "lv": {
+     "px": 14,
+     "w": "900",
+     "color": "rgb(143, 227, 143)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", "
+    },
+    "power": {
+     "px": 28,
+     "w": "900",
+     "color": "rgb(255, 215, 106)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", "
+    },
+    "brand": {
+     "px": 16,
+     "w": "900",
+     "color": "rgb(255, 215, 106)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", "
+    },
+    "progress": {
+     "px": 12.5,
+     "w": "800",
+     "color": "rgb(203, 188, 242)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", "
+    },
+    "gold": {
+     "px": 14,
+     "w": "900",
+     "color": "rgb(255, 215, 106)",
+     "bg": "rgba(9, 14, 40, 0.94)",
+     "font": "\"Malgun Gothic\", \"Apple SD Gothic Neo\", "
+    },
+    "qlabel": {
+     "px": 11,
+     "w": "800",
+     "color": "rgb(255, 238, 194)"
+    }
+   },
+   "tile_dungeon": {
+    "screen": "lobby",
+    "view": "world",
+    "worlds": 8,
+    "stage_view": {
+     "view": "stage",
+     "stages": 5
+    },
+    "back_to_hub": "hub"
+   },
+   "tile_gear": {
+    "screen": "hub",
+    "invVisible": true,
+    "invFrom": "hub",
+    "back": "hub"
+   },
+   "skill_open": {
+    "visible": true,
+    "cards": 3,
+    "slots": 3,
+    "detail": "월광참 Lv.0\n\n월광을 깎아낸 초승달 검기 두 발을 연달아 날려 전방을 가른다.\n\n위력 ×3.00 (기본 ×3.00 · 강화 +0%) → 다음 레벨 ×3.24\nMP 16 · 쿨타임 4.5초 · 타격 2회\n현재 장착"
+   },
+   "skill_upgrade": {
+    "before": {
+     "lv": "{\"swordsman\":[0,0,0]}",
+     "gold": 5000,
+     "slots": "{\"swordsman\":[0,1,2]}"
+    },
+    "after": {
+     "lv": "{\"swordsman\":[1,0,0]}",
+     "gold": 4600,
+     "msg": "✦ 월광참 Lv.1 강화 완료! 위력 +8% (🪙 400 사용)"
+    },
+    "equip": {
+     "slots": "{\"swordsman\":[2,1,0]}",
+     "msg": "⚔ 월광참 → 3번 슬롯에 장착! (천검폭풍: 1번 슬롯)"
+    },
+    "lv_ok": true,
+    "equip_ok": true
+   },
+   "tile_shop": {
+    "visible": true,
+    "shopFrom": "hub",
+    "back": "hub"
+   },
+   "attend_open": {
+    "visible": true,
+    "days": 7,
+    "note": "오늘 출석하면 1일차 보상 🪙 500 을(를) 받아요. (연속 출석 0일)"
+   },
+   "attend_claim": {
+    "gold": 5100,
+    "attend": {
+     "lastDate": "2026-12-30",
+     "streak": 1
+    },
+    "msg": "🎁 1일차 출석 보상 🪙 500 획득! (연속 1일)",
+    "btnDisabled": true
+   },
+   "attend_ok": true,
+   "mission_open": {
+    "visible": true,
+    "rows": 4,
+    "prog": [
+     "0/1",
+     "0/1",
+     "1/1",
+     "0/1"
+    ]
+   },
+   "mission_claim": {
+    "gems": 310,
+    "claimed": {
+     "clear": 1
+    },
+    "msg": "🎁 스테이지 클리어 1회 보상 💎 10 획득!"
+   },
+   "mission_ok": true,
+   "mail_open": {
+    "visible": true,
+    "rows": 2
+   },
+   "mail_claim": {
+    "before": {
+     "gold": 5100,
+     "gems": 310
+    },
+    "after": {
+     "gold": 6100,
+     "gems": 360,
+     "claimed": {
+      "welcome": 1
+     },
+     "msg": "✉️ 신규 모험가 환영 보상 — 🪙 1,000 · 💎 50 · 🧪 HP 포션 ×5 획득!"
+    },
+    "ok": true
+   },
+   "qf_settings": true,
+   "jobchange": {
+    "screen": "job",
+    "toHubVisible": true,
+    "back_hub_job": {
+     "screen": "hub",
+     "job": "fighter",
+     "jobname": "격투가"
+    }
+   },
+   "errors": [],
+   "pass": true
+  },
+  "combat": {
+   "game": {
+    "screen": "game",
+    "stage": "어둠의 숲 1 — 입구",
+    "hudNames": [
+     "천검폭풍",
+     "검파진",
+     "월광참"
+    ],
+    "jobName": "검사",
+    "depth": [
+     1,
+     1,
+     1
+    ]
+   },
+   "skill_cast": {
+    "anim": {
+     "kind": "skill",
+     "skillIdx": 2,
+     "fx": "swordStorm"
+    }
+   },
+   "skill_cast_ok": true,
+   "lv_mult": {
+    "si": 2,
+    "slv": 0,
+    "multFactor": 1,
+    "baseMult": 5.8
+   },
+   "during": {
+    "kills": 2,
+    "enemies": 3,
+    "hp": 360,
+    "mp": 120
+   },
+   "after_exit": "hub",
+   "pass": true,
+   "errors": []
+  },
+  "bgm": {
+   "initial": {
+    "useSynthBgm": false,
+    "musicTimer": false,
+    "manifest": [],
+    "trackKey": null,
+    "trackEl": false
+   },
+   "after_lobby_and_game_bgm": {
+    "t": false,
+    "musicTimer": false,
+    "bgmSet": true,
+    "ctxState": "suspended",
+    "afterStop": false
+   },
+   "track_slot": {
+    "key": "hub",
+    "paused": false,
+    "synthTimer": false,
+    "loop": true,
+    "pausedAfterBg": true,
+    "wantResume": true,
+    "resumed": true,
+    "stopped": true
+   },
+   "pass": true,
+   "track_slot_ok": true,
+   "errors": []
+  },
+  "portrait": {
+   "state": {
+    "screen": "hub",
+    "rot": 90,
+    "scale": 0.763,
+    "job": "gunner",
+    "overlayText": "none",
+    "innerW": 412,
+    "innerH": 915,
+    "stageRect": [
+     0,
+     91,
+     412,
+     732
+    ]
+   },
+   "tile_rects": [
+    [
+     193,
+     468,
+     175,
+     169
+    ],
+    [
+     193,
+     645,
+     175,
+     169
+    ],
+    [
+     11,
+     468,
+     175,
+     169
+    ],
+    [
+     11,
+     645,
+     175,
+     169
+    ]
+   ],
+   "touch_dungeon": {
+    "screen": "lobby",
+    "view": "world"
+   },
+   "errors": [],
+   "pass": true
+  },
+  "readability": {
+   "old_2f": {
+    "world_title": {
+     "px": 19,
+     "weight": 900,
+     "color": "rgb(255, 255, 255)",
+     "bg": "rgb(10, 18, 48)",
+     "rect": [
+      197,
+      52
+     ],
+     "radius": "11px",
+     "border": "1px",
+     "displayPx": 25.33,
+     "contrast": 18.39
+    },
+    "world_card_title": {
+     "px": 21,
+     "weight": 700,
+     "color": "rgb(255, 255, 255)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      261,
+      32
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 28.0,
+     "contrast": 16.75
+    },
+    "world_lv": {
+     "px": 12.5,
+     "weight": 900,
+     "color": "rgb(154, 230, 255)",
+     "bg": "rgba(10, 16, 44, 0.9)",
+     "rect": [
+      80,
+      27
+     ],
+     "radius": "999px",
+     "border": "1px",
+     "displayPx": 16.67,
+     "contrast": 12.08
+    },
+    "top_myname": {
+     "px": 14,
+     "weight": 700,
+     "color": "rgb(255, 255, 255)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      115,
+      21
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 18.67,
+     "contrast": 16.75
+    },
+    "top_mylv": {
+     "px": 10.5,
+     "weight": 700,
+     "color": "rgb(154, 230, 255)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      115,
+      16
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 14.0,
+     "contrast": 12.08
+    },
+    "top_currency": {
+     "px": 13.5,
+     "weight": 900,
+     "color": "rgb(216, 255, 216)",
+     "bg": "rgb(10, 18, 48)",
+     "rect": [
+      181,
+      33
+     ],
+     "radius": "16px",
+     "border": "1px",
+     "displayPx": 18.0,
+     "contrast": 16.82
+    },
+    "nav_sub": {
+     "px": 13.5,
+     "weight": 800,
+     "color": "rgb(255, 255, 255)",
+     "bg": "rgba(7, 13, 38, 0.82)",
+     "rect": [
+      217,
+      41
+     ],
+     "radius": "9px",
+     "border": "1px",
+     "displayPx": 18.0,
+     "contrast": 16.75
+    },
+    "start_btn": {
+     "px": 17,
+     "weight": 700,
+     "color": "rgb(44, 28, 5)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      0,
+      0
+     ],
+     "radius": "13px",
+     "border": "2px",
+     "displayPx": 22.67,
+     "contrast": 1.02
+    },
+    "tile_or_card": {
+     "px": 13.3333,
+     "weight": 400,
+     "color": "rgb(243, 233, 210)",
+     "bg": "rgb(10, 18, 48)",
+     "rect": [
+      299,
+      273
+     ],
+     "radius": "14px",
+     "border": "2px",
+     "displayPx": 17.78,
+     "contrast": 15.23
+    }
+   },
+   "new_3": {
+    "hub_nick": {
+     "px": 24,
+     "weight": 900,
+     "color": "rgb(255, 255, 255)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      301,
+      37
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 32.0,
+     "contrast": 16.75
+    },
+    "hub_job": {
+     "px": 15,
+     "weight": 800,
+     "color": "rgb(255, 233, 176)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      40,
+      23
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 20.0,
+     "contrast": 13.99
+    },
+    "hub_lv": {
+     "px": 14,
+     "weight": 900,
+     "color": "rgb(143, 227, 143)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      35,
+      20
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 18.67,
+     "contrast": 10.81
+    },
+    "hub_power": {
+     "px": 28,
+     "weight": 900,
+     "color": "rgb(255, 215, 106)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      56,
+      37
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 37.33,
+     "contrast": 12.11
+    },
+    "hub_gold": {
+     "px": 14,
+     "weight": 900,
+     "color": "rgb(255, 215, 106)",
+     "bg": "rgba(9, 14, 40, 0.94)",
+     "rect": [
+      88,
+      40
+     ],
+     "radius": "15px",
+     "border": "1px",
+     "displayPx": 18.67,
+     "contrast": 12.11
+    },
+    "quick_label": {
+     "px": 11,
+     "weight": 800,
+     "color": "rgb(255, 238, 194)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      29,
+      15
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 14.67,
+     "contrast": 14.57
+    },
+    "quick_btn": {
+     "px": 13.3333,
+     "weight": 400,
+     "color": "rgb(255, 238, 194)",
+     "bg": "rgba(12, 18, 46, 0.92)",
+     "rect": [
+      77,
+      53
+     ],
+     "radius": "9px",
+     "border": "1px",
+     "displayPx": 17.78,
+     "contrast": 14.57
+    },
+    "hub_tile": {
+     "px": 13.3333,
+     "weight": 400,
+     "color": "rgb(0, 0, 0)",
+     "bg": "rgb(12, 10, 32)",
+     "rect": [
+      296,
+      305
+     ],
+     "radius": "14px",
+     "border": "2px",
+     "displayPx": 17.78,
+     "contrast": 1.08
+    },
+    "pwr_label": {
+     "px": 13.5,
+     "weight": 800,
+     "color": "rgb(203, 188, 242)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      56,
+      21
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 18.0,
+     "contrast": 9.59
+    },
+    "hub_progress": {
+     "px": 12.5,
+     "weight": 800,
+     "color": "rgb(203, 188, 242)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      301,
+      21
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 16.67,
+     "contrast": 9.59
+    },
+    "brand": {
+     "px": 16,
+     "weight": 900,
+     "color": "rgb(255, 215, 106)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "rect": [
+      304,
+      24
+     ],
+     "radius": "0px",
+     "border": "0px",
+     "displayPx": 21.33,
+     "contrast": 12.11
+    }
+   },
+   "tile_bake": {
+    "dungeon": {
+     "title_final_px": 53.5,
+     "title_display_px": 35.67,
+     "sub_final_px": 22.0,
+     "sub_display_px": 14.67,
+     "text_rgb": [
+      255,
+      233,
+      168
+     ],
+     "backdrop_median_rgb": [
+      53,
+      43,
+      47
+     ],
+     "contrast": 11.36,
+     "asset": "src/assets/hub/tile-dungeon.webp",
+     "asset_px": [
+      444,
+      456
+     ],
+     "supersample": 4
+    },
+    "gear": {
+     "title_final_px": 53.5,
+     "title_display_px": 35.67,
+     "sub_final_px": 22.0,
+     "sub_display_px": 14.67,
+     "text_rgb": [
+      255,
+      233,
+      168
+     ],
+     "backdrop_median_rgb": [
+      81,
+      51,
+      36
+     ],
+     "contrast": 9.45,
+     "asset": "src/assets/hub/tile-gear.webp",
+     "asset_px": [
+      444,
+      456
+     ],
+     "supersample": 4
+    },
+    "skill": {
+     "title_final_px": 53.5,
+     "title_display_px": 35.67,
+     "sub_final_px": 22.0,
+     "sub_display_px": 14.67,
+     "text_rgb": [
+      255,
+      233,
+      168
+     ],
+     "backdrop_median_rgb": [
+      48,
+      44,
+      66
+     ],
+     "contrast": 11.17,
+     "asset": "src/assets/hub/tile-skill.webp",
+     "asset_px": [
+      444,
+      456
+     ],
+     "supersample": 4
+    },
+    "shop": {
+     "title_final_px": 53.5,
+     "title_display_px": 35.67,
+     "sub_final_px": 22.0,
+     "sub_display_px": 14.67,
+     "text_rgb": [
+      255,
+      233,
+      168
+     ],
+     "backdrop_median_rgb": [
+      49,
+      38,
+      35
+     ],
+     "contrast": 12.2,
+     "asset": "src/assets/hub/tile-shop.webp",
+     "asset_px": [
+      444,
+      456
+     ],
+     "supersample": 4
+    }
+   },
+   "pass": true
+  }
+ },
+ "errors": [],
+ "summary": {
+  "all_pass": true,
+  "checks": {
+   "static": true,
+   "title_loading": true,
+   "hub": true,
+   "combat": true,
+   "bgm": true,
+   "portrait": true,
+   "readability": true
+  },
+  "errors": 0
+ }
+}

@@ -52,8 +52,9 @@
     <div id="screen-title" class="screen">
       <img id="title-bg" src="assets/splash.webp" alt="">
       <div id="title-logo"><img id="title-logo-img" src="assets/logo_16b.webp" alt="DUNGEON BLAZE"></div>
-      <div id="title-loading"><div id="title-loading-fill"></div></div>
-      <div id="title-start">▶ 화면을 눌러 시작</div>
+      <!-- 3단계: 로딩 게이지 바 — 실제로 기다리는 로딩이 있을 때만 JS 가 표시하고, 끝나면 즉시 숨긴다 -->
+      <div id="title-loading" class="hidden" aria-hidden="true"><div id="title-loading-fill"></div></div>
+      <div id="title-start" class="hidden">▶ 화면을 눌러 시작</div>
       <button class="icon-btn settings-gear" id="btn-settings-title" title="설정">⚙️</button>
       <div id="title-foot">검사 · 창술사 · 마법사 · 힐러 · 거너 · 격투가 — 8던전 × 5스테이지, 총 40스테이지</div>
     </div>
@@ -63,11 +64,47 @@
       <div id="job-main">
         <div id="job-left">
           <div id="job-head"><h1 class="game-title">클래스 선택</h1>
-            <span id="job-sub">⚔ 모험을 시작할 영웅을 선택하세요</span></div>
+            <span id="job-sub">⚔ 모험을 시작할 영웅을 선택하세요</span>
+            <button id="btn-job-tohub" class="hidden">← 로비로</button></div>
           <div id="job-cards"></div>
           <p class="hint">캐릭터는 게임 내에서도 변경할 수 있습니다. · 카드를 두 번 누르면 바로 시작</p>
         </div>
         <div id="job-detail"></div>
+      </div>
+    </div>
+
+    <!-- ===== 3단계: 메인 로비 허브 (던파 모바일 레퍼런스 · 가로 16:9) ===== -->
+    <div id="screen-hub" class="screen hidden">
+      <div id="hub-topbar">
+        <div id="hub-brand">DUNGEON BLAZE<small>메인 로비</small></div>
+        <div id="hub-quick">
+          <button class="hub-quick-btn" id="qf-attend" aria-label="출석" title="출석"><span class="hq-ico">📅</span><span class="hq-lbl">출석</span><i class="hq-dot hidden" id="qf-attend-dot"></i></button>
+          <button class="hub-quick-btn" id="qf-mission" aria-label="미션" title="미션"><span class="hq-ico">📜</span><span class="hq-lbl">미션</span><i class="hq-dot hidden" id="qf-mission-dot"></i></button>
+          <button class="hub-quick-btn" id="qf-mail" aria-label="우편함" title="우편함"><span class="hq-ico">✉️</span><span class="hq-lbl">우편함</span><i class="hq-dot hidden" id="qf-mail-dot"></i></button>
+          <button class="hub-quick-btn" id="qf-settings" aria-label="설정" title="설정"><span class="hq-ico">⚙️</span><span class="hq-lbl">설정</span></button>
+        </div>
+        <div id="hub-currencies">
+          <button class="hub-cur stamina-pill" id="hub-stamina" title="스태미나 — 눌러서 초기화">⚡ <b id="hub-stamina-num">100/100</b><span class="stamina-mini"><i id="hub-stamina-fill"></i></span></button>
+          <span class="hub-cur gold" id="hub-gold">🪙 0</span>
+          <span class="hub-cur gem" id="hub-gems">💎 0</span>
+        </div>
+      </div>
+      <div id="hub-hero">
+        <div id="hub-nameplate">
+          <b id="hub-nick">용사</b>
+          <div id="hub-jobline"><span id="hub-jobname">검사</span><span id="hub-lv">Lv.1</span></div>
+          <div id="hub-power"><span class="lbl">전투력</span><b id="hub-power-num">0</b></div>
+          <span id="hub-expbar"><i id="hub-expfill"></i></span>
+          <div id="hub-progress">⭐ 1/40 · 🏆 0/120</div>
+        </div>
+        <canvas id="hub-hero-canvas" width="880" height="760" aria-hidden="true"></canvas>
+        <button id="btn-hub-jobchange" aria-label="직업 변경">직업 변경</button>
+      </div>
+      <div id="hub-menu" role="navigation" aria-label="메인 메뉴">
+        <button class="hub-tile tile-dungeon" id="tile-dungeon" aria-label="던전 출격" title="던전 출격"></button>
+        <button class="hub-tile tile-gear" id="tile-gear" aria-label="장비 · 가방" title="장비 · 가방"></button>
+        <button class="hub-tile tile-skill" id="tile-skill" aria-label="스킬" title="스킬"></button>
+        <button class="hub-tile tile-shop" id="tile-shop" aria-label="상점 · 보상" title="상점 · 보상"></button>
       </div>
     </div>
 
@@ -87,7 +124,7 @@
         <button id="btn-lobby-back" class="hidden">← 월드 선택</button>
         <div id="lobby-world">🌍 월드 선택</div>
         <button class="lobby-action special" id="btn-lobby-special">✨ 특수 던전</button>
-        <button id="btn-back-job">← 직업 변경</button>
+        <button id="btn-back-hub">← 로비</button>
         <div id="lobby-nav-sub">들어갈 월드를 골라주세요</div>
       </div>
       <div id="dungeon-tabs"></div>
@@ -222,6 +259,51 @@
       </div>
     </div>
 
+    <!-- ===== 3단계: 스킬 (정보 · 강화 · 장착) ===== -->
+    <div id="screen-skill" class="screen overlay hidden">
+      <div class="panel skill-panel">
+        <div class="panel-head"><h2>✦ 스킬</h2>
+          <span class="row"><span id="skill-job-tag"></span><button class="icon-btn" id="btn-skill-close" aria-label="닫기">✕</button></span></div>
+        <div id="skill-body">
+          <div id="skill-cards"></div>
+          <div id="skill-detail"></div>
+        </div>
+        <div id="skill-slot-head">스킬 슬롯 <small>선택한 스킬을 슬롯에 누르면 장착(교체)됩니다</small></div>
+        <div id="skill-slots"></div>
+        <div id="skill-msg"></div>
+      </div>
+    </div>
+
+    <!-- ===== 3단계: 출석 ===== -->
+    <div id="screen-attend" class="screen overlay hidden">
+      <div class="panel hub-panel">
+        <div class="panel-head"><h2>📅 출석</h2><button class="icon-btn" id="btn-attend-close" aria-label="닫기">✕</button></div>
+        <p class="hub-panel-note" id="attend-note"></p>
+        <div id="attend-days"></div>
+        <div class="row center"><button class="gold-btn big" id="btn-attend-claim">오늘 출석 체크</button></div>
+        <div id="attend-msg"></div>
+      </div>
+    </div>
+
+    <!-- ===== 3단계: 미션 ===== -->
+    <div id="screen-mission" class="screen overlay hidden">
+      <div class="panel hub-panel">
+        <div class="panel-head"><h2>📜 미션</h2><button class="icon-btn" id="btn-mission-close" aria-label="닫기">✕</button></div>
+        <p class="hub-panel-note" id="mission-note"></p>
+        <div id="mission-list"></div>
+        <div id="mission-msg"></div>
+      </div>
+    </div>
+
+    <!-- ===== 3단계: 우편함 ===== -->
+    <div id="screen-mail" class="screen overlay hidden">
+      <div class="panel hub-panel">
+        <div class="panel-head"><h2>✉️ 우편함</h2><button class="icon-btn" id="btn-mail-close" aria-label="닫기">✕</button></div>
+        <div id="mail-list"></div>
+        <div id="mail-msg"></div>
+      </div>
+    </div>
+
     <!-- ===== Settings / Language ===== -->
     <div id="screen-settings" class="screen overlay hidden">
       <div class="panel narrow settings-panel">
@@ -293,6 +375,7 @@
     </div>
   </div>
 </div>
+<script src="assets/audio/tracks.js"></script>
 <script src="config.js"></script>
 <script src="game.js"></script>
 </body>
