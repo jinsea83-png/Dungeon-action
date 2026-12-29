@@ -1753,7 +1753,7 @@ function buildDungeonTabs() {
 function updateLobbyTop() {
   if (!G.job) return;
   const ch = charSave(G.job.id);
-  $('lobby-avatar').style.backgroundImage = `url(${hqSrc('sheet-' + G.job.id)})`; $('lobby-avatar').style.backgroundSize = '600% 900%'; $('lobby-avatar').style.backgroundPosition = '0% 0%';
+  $('lobby-avatar').style.backgroundImage = `url(${hqSrc('sheet-' + G.job.id)})`; $('lobby-avatar').style.backgroundSize = '1000% 900%'; $('lobby-avatar').style.backgroundPosition = '0% 0%';
   $('lobby-myname').textContent = displayName();
   $('lobby-mylv').textContent = `${G.job.name} Lv.${ch.level}`;
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
@@ -1776,7 +1776,7 @@ function buildPartySlots() {
     const job = JOBS.find(j => j.id === m.job) || JOBS[0];
     div.className = 'party-slot';
     div.innerHTML = `<div class="ps-ready">✔ ${m.solo ? '혼자 출발' : m.host ? '방장' : '준비 완료'}</div>` +
-      `<div class="ps-img" style="background-image:url(${hqSrc('sheet-' + job.id)});background-size:600% 900%;background-position:0% 0%"></div>` +
+      `<div class="ps-img" style="background-image:url(${hqSrc('sheet-' + job.id)});background-size:1000% 900%;background-position:0% 0%"></div>` +
       `<div class="ps-txt"><b>${m.name}</b><small>${job.name} Lv.${m.level}</small></div>`;
     wrap.appendChild(div);
   }
@@ -2492,7 +2492,7 @@ function startSpecial(id, opts = {}) {
 function beginStageRun(title, objective) {
   const ch = charSave(G.job.id), st = calcStats(G.job, ch);
   G.player = { ch, x: 140, y: 430, dir: 1, hp: st.maxHp, mp: st.maxMp, vx: 0, vy: 0,
-    atkTimer: 0, atkAnim: 0, comboStep: 0, cd: [0, 0, 0], dashCd: 0, dashT: 0,
+    atkTimer: 0, atkAnim: 0, comboStep: -1, cd: [0, 0, 0], dashCd: 0, dashT: 0,
     buffAtk: 0, buffSpeed: 0, buffT: 0, dropBuffs: {}, hurtT: 0, walkT: 0, dead: false, name: displayName(),
     face: 1, moveBlend: 0, seed: 0, anim: null, deathT: 0, ghosts: [], atkLockT: 0, lockDir: 1 };
   G.enemies = []; G.projectiles = []; G.particles = []; G.texts = []; G.drops = []; G.effects = [];
@@ -3910,7 +3910,7 @@ function recolorHero(im, job, colors) {
                          : clamp(l + (t[2] - r[2]) * (kind === 'equip' ? 0.75 : 0.6), 0.04, 0.92);
     return hslRgb(nh, ns, nl);
   };
-  const cellH = im._sheet ? H / 6 : H, cellW = im._sheet ? W / 6 : W;
+  const cellH = im._sheet ? H / 6 : H, cellW = im._sheet ? W / 10 : W;
   for (let y = 0; y < H; y++) {
     const yN = (y % cellH) / cellH;
     for (let x = 0; x < W; x++) {
@@ -4296,16 +4296,16 @@ function heroPose(jobId, ent) {
   /* 기본 공격 (직업별 실제 무기 동작) */
   const step = a.step || 0;
   if (weapon === 'sword') {
-    if (step === 0) {           // 내려베기: 머리 위 → 앞 아래
+    if (step === 0) {           // 1타 휘두르기: 옆으로 크게 쓸기
+      p.armF = kf(u, [[0,ready],[.35,1.9],[.60,-0.35],[1,ready]]); p.armFy = 6;
+      p.lean = kf(u, [[0,0],[.35,-0.16],[.60,0.26],[1,0]]);
+      p.lunge = kf(u, [[0,0],[.35,-8],[.60,18],[1,0]]);
+      p.bob -= Math.sin(u * Math.PI) * 3;
+    } else if (step === 1) {    // 2타 베기: 머리 위에서 아래로 내려치기
       p.armF = kf(u, [[0,ready],[.38,2.50],[.62,0.10],[1,ready]]); p.armFy = 6;
       p.lean = kf(u, [[0,0],[.38,-0.13],[.62,0.30],[1,0]]);
       p.lunge = kf(u, [[0,0],[.38,-6],[.62,20],[1,0]]);
-    } else if (step === 1) {    // 올려베기: 아래 뒤 → 위 앞
-      p.armF = kf(u, [[0,ready],[.32,-0.55],[.58,1.75],[1,ready]]); p.armFy = 6;
-      p.lean = kf(u, [[0,0],[.32,0.16],[.58,-0.18],[1,0]]);
-      p.lunge = kf(u, [[0,0],[.58,16],[1,0]]);
-      p.bob -= Math.sin(u * Math.PI) * 5;
-    } else {                    // 3타 점프 내려찍기
+    } else {                    // 3타 베기 마무리: 점프 내려찍기
       p.armF = kf(u, [[0,ready],[.34,2.70],[.60,-0.02],[1,ready]]); p.armFy = 6;
       p.armB = kf(u, [[0,0],[.34,1.6],[.6,-0.6],[1,0]]);
       p.lean = kf(u, [[0,0],[.34,-0.18],[.6,0.38],[1,0]]);
@@ -4314,12 +4314,12 @@ function heroPose(jobId, ent) {
     }
     p.legF = -0.5; p.legB = 0.45; p.head = p.lean * 0.4;
   } else if (weapon === 'spear') {
-    if (step === 2) {           // 창 내려찍기: 치켜들었다 앞 아래로 찍기
-      p.armF = kf(u, [[0,ready],[.34,0.55],[.60,-1.78],[1,ready]]); p.armFy = 6;
-      p.armB = kf(u, [[0,0],[.34,1.4],[.6,-0.5],[1,0]]);
-      p.lean = kf(u, [[0,0],[.34,-0.16],[.6,0.36],[1,0]]);
-      p.jump = Math.sin(clamp(u / 0.62, 0, 1) * Math.PI) * 18;
-      p.lunge = kf(u, [[0,0],[.6,26],[1,0]]);
+    if (step === 2) {           // 3타 강한 찌르기: 크게 당겼다 깊이 찔러넣기
+      p.armFx = kf(u, [[0,0],[.36,-30],[.55,66],[.74,66],[1,0]]);
+      p.armF = kf(u, [[0,ready],[.36,-1.05],[.55,-1.34],[1,ready]]); p.armFy = 6;
+      p.armB = 0.6;
+      p.lean = kf(u, [[0,0],[.36,-0.12],[.55,0.40],[1,0]]);
+      p.lunge = kf(u, [[0,0],[.36,-6],[.55,28],[1,0]]);
     } else {                    // 찌르기: 당겼다 창끝으로 찔러넣기
       p.armFx = kf(u, [[0,0],[.36,-24],[.55,54],[.72,54],[1,0]]);
       p.armF = kf(u, [[0,ready],[.36,-1.10],[.55,-1.30],[1,ready]]); p.armFy = 6;
@@ -4659,11 +4659,13 @@ const MIDBOSS_NAMES = { forest:'고블린 투사장', cave:'수정 수호자', v
 
 
 /* ================= 멀티프레임 스프라이트 시트 (플레이어 5직업) =================
-   시트 구성: 6열 x 6행 = 36프레임. 행 = 대기/이동/기본공격/스킬/피격/사망, 열 = 프레임 1~6.
-   검사·창술사 공격/스킬 행은 머리 위에서 아래로 내려치는 동작, 잔상 프레임 없음.
-   완성된 프레임을 넘겨 재생하므로 관절 절단 리그의 쪼개짐이 없다.
-   좌우 반전은 프레임 전체를 뒤집는다. 몬스터는 아직 리그 방식이다. */
+   캐릭터 1명당 총 60프레임: 10열 x 6행. 행 = 대기/이동/기본공격/스킬/피격/사망, 열 = 프레임 1~10.
+   검사 내려치기는 준비-들어올리기-정점-가속-충돌-여운-복귀로 세분화, 창술사는 찌르기(당기기-조준-관통-회수).
+   검사 기본공격 3연격: 1타 휘두르기 → 2타 베기(내려치기) → 3타 베기 마무리(점프 내려찍기, 스킬 행 사용).
+   완성 프레임을 넘겨 재생하므로 잔상/쪼개짐이 없고 무기는 프레임 안 1개만 보인다.
+   몬스터는 움직임이 단순해 이후 시트화 시 캐릭터보다 낮은 프레임 수로 적용한다(현재 리그 방식). */
 const SHEET_ROWS = { idle: 0, walk: 1, atk: 2, skill: 3, hurt: 4, death: 5 };
+const SHEET_COLS = 10;
 function heroSheetSource(jobId, colors) {
   const im = hqImg('sheet-' + jobId);
   if (!im) return null;
@@ -4676,25 +4678,40 @@ function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
   const im = heroSheetSource(jobId, colors);
   if (!im) return false;
   const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
-  const cw = W / 6, ch = H / 6;
+  const cw = W / SHEET_COLS, ch = H / 6;
   const e = ent || {};
-  let row = SHEET_ROWS.idle, frame = Math.floor(G.time * 3 + (e.seed || 0)) % 6;
+  let row = SHEET_ROWS.idle, frame = Math.floor(G.time * 5 + (e.seed || 0)) % SHEET_COLS;
+  let comboRot = 0, comboSX = 1, comboSY = 1;
   const a = e.anim;
-  if (e.dead) { row = SHEET_ROWS.death; frame = clamp(Math.floor((e.deathT || 0) / 0.6 * 6), 0, 5); }
+  if (e.dead) { row = SHEET_ROWS.death; frame = clamp(Math.floor((e.deathT || 0) / 0.6 * SHEET_COLS), 0, SHEET_COLS - 1); }
   else if (a && a.kind === 'skill') {
     row = SHEET_ROWS.skill;
     const u = clamp(1 - a.t / a.dur, 0, 1);
-    frame = a.skillType === 'barrage' ? Math.floor(u * 18) % 6 : clamp(Math.floor(u * 6), 0, 5);
+    frame = a.skillType === 'barrage' ? Math.floor(u * 30) % SHEET_COLS : clamp(Math.floor(u * SHEET_COLS), 0, SHEET_COLS - 1);
   } else if (a && a.kind === 'atk') {
-    row = SHEET_ROWS.atk;
     const u = clamp(1 - a.t / a.dur, 0, 1);
-    frame = clamp(Math.floor(u * 6), 0, 5);   // 매 타 위에서 아래로 내려치기 (역순 올려베기 없음)
+    const step = a.step || 0;
+    if (jobId === 'swordsman' && step === 2) {
+      row = SHEET_ROWS.skill;   // 3타 마무리 베기: 더 큰 동작의 스킬 행 + 점프(heroPose)
+      frame = clamp(Math.floor(u * SHEET_COLS), 0, SHEET_COLS - 1);
+      comboSX = 1.04; comboSY = u > 0.58 && u < 0.78 ? 0.95 : 1;   // 착지 충돌 스쿼시
+    } else {
+      row = SHEET_ROWS.atk;
+      frame = clamp(Math.floor(u * SHEET_COLS), 0, SHEET_COLS - 1);
+      if (jobId === 'swordsman' && step === 0) {
+        // 1타 휘두르기: 뒤로 젖혔다 옆으로 크게 쓸어넘기는 회전
+        comboRot = u < 0.35 ? 0.11 * (u / 0.35) : 0.11 - 0.30 * ((u - 0.35) / 0.65);
+        comboSX = 1 + 0.07 * Math.sin(u * Math.PI);
+      } else if (jobId === 'swordsman') {
+        comboSY = u > 0.62 && u < 0.82 ? 0.96 : 1;   // 2타 내려치기 충돌 스쿼시
+      }
+    }
   } else if ((e.hurtT || 0) > 0) {
     row = SHEET_ROWS.hurt;
-    frame = clamp(Math.floor((1 - e.hurtT / 0.25) * 6), 0, 5);
+    frame = clamp(Math.floor((1 - e.hurtT / 0.25) * SHEET_COLS), 0, SHEET_COLS - 1);
   } else if ((e.dashT || 0) > 0 || (e.moveBlend || 0) > 0.15) {
     row = SHEET_ROWS.walk;
-    frame = Math.floor((e.walkT || 0) * 1.35) % 6;
+    frame = Math.floor((e.walkT || 0) * 2.2) % SHEET_COLS;
   }
   // 셀(256x384) 안 캐릭터 높이 비율(약 213/384)에 맞춰 표시 높이 h가 실제 캐릭터 높이가 되게
   const drawH = h / 0.555, drawW = drawH * (cw / ch);
@@ -4703,6 +4720,8 @@ function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
   ctx.save();
   ctx.translate(x + dir * (pose.lunge || 0) * k, y + (pose.bob || 0) * k - (pose.jump || 0) * k);
   ctx.scale(dir >= 0 ? 1 : -1, 1);
+  if (comboRot) ctx.rotate(comboRot);
+  if (comboSX !== 1 || comboSY !== 1) ctx.scale(comboSX, comboSY);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(im, frame * cw, row * ch, cw, ch, -drawW / 2, -drawH, drawW, drawH);
   ctx.restore();
@@ -4721,7 +4740,7 @@ function drawSheetFrame(g, jobId, x, y, h, colors, row = 0, frame = 0) {
   const im = heroSheetSource(jobId, colors);
   if (!im) return false;
   const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
-  const cw = W / 6, ch = H / 6, drawH = h / 0.555, drawW = drawH * (cw / ch);
+  const cw = W / SHEET_COLS, ch = H / 6, drawH = h / 0.555, drawW = drawH * (cw / ch);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(im, frame * cw, row * ch, cw, ch, x - drawW / 2, y - drawH, drawW, drawH);
   return true;
