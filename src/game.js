@@ -2151,7 +2151,7 @@ function basicAttack() {
   else if (p.atkLockT <= 0) faceNearestEnemy(p, job.ranged ? 520 : 230);
   p.lockDir = p.dir; p.atkLockT = job.atkRate + 0.18;
   p.atkTimer = job.atkRate; p.comboStep = (p.comboStep + 1) % 3;
-  // 검사 베기는 15단계 재생(약 0.6초)으로 궤적이 눈에 보이게 — 쿨다운(atkRate)은 그대로
+  // 검사 베기는 15단계 재생(약 0.6초) — 쿨다운(atkRate)은 그대로
   const atkDur = job.id === 'swordsman' ? 0.6 : job.atkRate * 0.98;
   p.atkAnim = atkDur;
   p.anim = { kind: 'atk', t: atkDur, dur: atkDur, step: p.comboStep };
@@ -2170,9 +2170,7 @@ function basicAttack() {
       kind: job.weapon, fx: orb ? 'orb' : undefined, dmgType: orb ? 'magic' : 'physical' });   // 마법구=마법, 총알=물리
   } else {
     AudioSys.sfx(job.id === 'spearman' ? 'thrust' : 'swing');
-    // 기본공격: 검사=대각선 베기 궤적 / 창술사=전방 수평 찌르기 궤적 (지면 내려찍기 없음)
-    const spear = job.id === 'spearman';
-    G.effects.push({ kind: 'slash', fx: job.id, step: p.comboStep, x: p.x + p.dir * 30, y: weaponY(p.y) - (spear ? 6 : 10), dir: p.dir, t: 0, life: spear ? 0.26 : 0.6, color: job.palette.R, r: spear ? job.atkRange * 0.95 : 168, big: true });
+    // 기본공격: 검사·창술사 모두 궤적/잔상 이펙트 없음 (모션만)
     let hitAny = false;
     G.enemies.forEach(e => { if (e.hp <= 0) return;
       const dx = (e.x - p.x) * p.dir, dy = Math.abs(e.y - p.y);
@@ -2210,8 +2208,6 @@ function useSkill(i) {
     case 'melee': // 월광검: 초승달 검기가 전방으로 날아감
       // 내려치기에서 나가는 초승달 1개만 (작은 초승달 잔상 없음), 아래쪽으로 살짝 떨어지며 전진
       G.effects.push({ kind: 'moon', x: p.x + p.dir * 54, y: wy - 46, dir: p.dir, vx: p.dir * 780, vy: 55, t: 0, life: sk.range / 780, color: sk.color, r: 132 });
-      G.effects.push({ kind: 'slash', fx: 'swordsman', step: 1, x: p.x + p.dir * 36, y: wy - 12, dir: p.dir, t: 0, life: 0.55, color: sk.color, r: 250, big: true });
-      G.effects.push({ kind: 'scar', x: p.x + p.dir * 150, y: p.y, dir: p.dir, t: 0, life: 0.6, color: sk.color, r: 210 }); // 월광검: 바닥에 남는 초승달 검흔
       burst(p.x + p.dir * 150, wy, sk.color, 46, 520, true);
       G.enemies.forEach(e => { if (inFront(e, sk.range)) damageEnemy(e, sk.mult, { kb: 340, color: sk.color, dmgType: 'skill', hitFx: 'cut' }); });
       break;
@@ -2244,8 +2240,6 @@ function useSkill(i) {
         const t = targets.length ? targets[n % targets.length] : null;
         const ex = t ? t.x : p.x + p.dir * rand(110, 300), ey = t ? bodyCenterY(t.y) : wy + rand(-34, 34);
         // 1) 캐릭터가 직접 휘두르는 큰 검기 (내려베기/올려베기/사선 번갈아)
-        G.effects.push({ kind: 'slash', fx: 'swordsman', step: n % 3, x: p.x + p.dir * 36, y: wy - 12, dir: p.dir,
-          rot: (n % 3 - 1) * 0.16, t: 0, life: 0.4, color: sk.color, r: 225, big: true });
         // 적 위치 지면/명중 충돌만 (추가 잔상 베기 없음)
         burst(ex, ey, sk.color, 16, 400, true); AudioSys.sfx('swing');
         targets.forEach(e => damageEnemy(e, per, { kb: 55, dir: e.x >= p.x ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'cut' }));
@@ -2254,8 +2248,6 @@ function useSkill(i) {
       scheduleSkill(0.05 + sk.hits * 0.085 + 0.10, () => { // 마무리: X자 교차 대베기 (낙하 아님)
         if (p.dead) return;
         const tx = p.x + p.dir * 190;
-        G.effects.push({ kind: 'slash', fx: 'swordsman', step: 2, x: p.x + p.dir * 40, y: wy - 14, dir: p.dir, rot: 0, t: 0, life: 0.65, color: sk.color, r: 300, big: true });
-        G.effects.push({ kind: 'xscar', x: tx, y: p.y, dir: p.dir, t: 0, life: 0.8, color: sk.color, r: 320 }); // 난무 마무리: 바닥 X자 검흔+검 파편
         G.effects.push({ kind: 'shockwave', x: p.x, y: p.y, dir: p.dir, t: 0, life: 0.85, color: sk.color, r: 430 });
         G.hitstop = Math.max(G.hitstop, 0.09);
         burst(tx, wy, sk.color, 60, 560, true);
@@ -2266,7 +2258,6 @@ function useSkill(i) {
       break; }
     case 'dash': // 돌진 베기: 몸이 지나간 궤적 전체를 베어냄
       p.dashT = 0.27; p.dashSpeed = 1080; p.dashDir = p.dir;
-      G.effects.push({ kind: 'slash', fx: 'swordsman', step: 0, x: p.x + p.dir * 36, y: wy - 12, dir: p.dir, t: -0.08, life: 0.55, color: sk.color, r: 235, big: true });
       burst(p.x + p.dir * 120, wy, sk.color, 40, 500, true);
       G.enemies.forEach(e => { if (inFront(e, 400) && Math.abs(e.y - p.y) < ANCHOR.laneHalf + 26)
         damageEnemy(e, sk.mult, { kb: 260, color: sk.color, dmgType: 'skill', hitFx: 'cut' }); });
@@ -4736,7 +4727,8 @@ function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
     frame = Math.floor((e.walkT || 0) * 2.2) % SHEET_COLS;
   }
   // 셀(256x384) 안 캐릭터 높이 비율(약 213/384)에 맞춰 표시 높이 h가 실제 캐릭터 높이가 되게
-  const drawH = h / 0.555, drawW = drawH * (cw / ch);
+  const cellPad = (jobId === 'spearman' && (row === SHEET_ROWS.atk || row === SHEET_ROWS.skill)) ? 1 / 0.92 : 1;   // 창 끝 셀 잘림 방지 여백 보상
+  const drawH = h / 0.555 * cellPad, drawW = drawH * (cw / ch);
   const pose = heroPose(jobId, e);
   const k = h / 124;
   ctx.save();
@@ -5033,66 +5025,7 @@ function drawEffect(ef, cam) {
     ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(1.8, R * 0.022); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(tipX, 0); ctx.stroke();
     ctx.globalAlpha = 1;
-  } else if (ef.kind === 'slash') {
-    // 칼 궤적: 검날이 지나간 자리의 반투명 부채꼴 면. 선/삼각 도형/무기 복제 없음.
-    // 15단계로 끊어 쓸어 나가며, 타수마다 방향이 다름: 1타 옆으로 쓸기 / 2타 대각선 베기 / 3타 큰 대각선 마무리.
-    const step = ef.step || 0;
-    const R = Math.max(ef.r, 150) * depRaw * (step === 2 ? 1.12 : 1);
-    ctx.translate(x, ef.y); ctx.scale(ef.dir, 1); if (ef.rot) ctx.rotate(ef.rot);
-    const q = Math.min(1, Math.floor(p * 15) / 14);            // 15단계 재생
-    const ease = 1 - Math.pow(1 - q, 2.0);
-    const fade = p < 0.78 ? 1 : 1 - (p - 0.78) / 0.22;
-    // 타수별 쓸기 구간(라디안, 0=전방 수평, 음수=위쪽)
-    const span = step === 0 ? [-0.95, 0.55] : step === 1 ? [-1.25, 0.75] : [-1.45, 0.95];
-    const aStart = span[0], aEnd = span[0] + (span[1] - span[0]) * ease;
-    const sector = (rIn, rOut, a0, a1) => {
-      ctx.beginPath();
-      ctx.arc(0, 0, rOut, a0, a1);
-      ctx.arc(0, 0, rIn, a1, a0, true);
-      ctx.closePath();
-    };
-    // 본체 부채꼴: 각도를 따라 도는 다색 그라데이션 (강철빛 코어 -> 스킬색 -> 깊은 그림자)
-    let grad;
-    if (ctx.createConicGradient) {
-      grad = ctx.createConicGradient(aStart, 0, 0);
-      const spanA = Math.max(0.01, span[1] - span[0]);
-      grad.addColorStop(0, pal.deep);
-      grad.addColorStop(Math.min(0.98, (aEnd - aStart) / spanA * 0.55), pal.main);
-      grad.addColorStop(Math.min(0.99, (aEnd - aStart) / spanA * 0.85), pal.light);
-      grad.addColorStop(Math.min(1, (aEnd - aStart) / spanA), pal.core);
-      grad.addColorStop(1, pal.deep);
-    } else {
-      grad = ctx.createLinearGradient(0, -R, R * 0.6, R * 0.8);
-      grad.addColorStop(0, pal.deep); grad.addColorStop(0.45, pal.main);
-      grad.addColorStop(0.78, pal.light); grad.addColorStop(1, pal.core);
-    }
-    ctx.globalAlpha = 0.48 * fade; ctx.fillStyle = grad;
-    sector(R * 0.42, R, aStart, aEnd); ctx.fill();
-    // 검날 소재감: 안쪽 강철빛 띠 + 바깥날 밝은 띠 (면으로 채움, 선 아님)
-    const steel = ctx.createLinearGradient(0, -R, R * 0.5, R * 0.7);
-    steel.addColorStop(0, '#5b7fa6'); steel.addColorStop(0.45, '#cfe6ff');
-    steel.addColorStop(0.75, pal.light); steel.addColorStop(1, pal.gold);
-    ctx.globalAlpha = 0.38 * fade; ctx.fillStyle = steel;
-    sector(R * 0.68, R * 0.88, aStart + 0.06, aEnd); ctx.fill();
-    ctx.globalAlpha = 0.85 * fade; ctx.fillStyle = pal.core;
-    sector(R * 0.93, R, Math.max(aStart, aEnd - 0.55), aEnd); ctx.fill();
-    // 날끝이 지나간 자리의 둥근 빛방울 (도형 파편 아님)
-    ctx.globalAlpha = 0.8 * fade; ctx.fillStyle = pal.light;
-    for (let i = 0; i < 7; i++) {
-      const aa = aStart + (aEnd - aStart) * (i / 6);
-      const rr = R * (0.94 - i * 0.012), sz = R * 0.028 * (1 - i * 0.09);
-      ctx.beginPath(); ctx.arc(Math.cos(aa) * rr, Math.sin(aa) * rr, Math.max(1.6, sz), 0, 7); ctx.fill();
-    }
-    // 3타 마무리: 반대 대각선 부채꼴을 겹쳐 X자 베기 느낌 (무기 복제 없음)
-    if (step === 2 && q > 0.45) {
-      const q2 = clamp((q - 0.45) / 0.55, 0, 1), e2 = 1 - Math.pow(1 - q2, 2);
-      const bStart = 0.95, bEnd = 0.95 - 2.1 * e2;
-      ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = grad;
-      sector(R * 0.42, R * 0.94, bEnd, bStart); ctx.fill();
-      ctx.globalAlpha = 0.85 * fade; ctx.fillStyle = pal.core;
-      sector(R * 0.85, R * 0.94, bEnd, Math.min(bStart, bEnd + 0.5)); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+  } else if (ef.kind === 'slash') { // 검사 칼 궤적 제거됨 — 그리지 않음
   } else if (ef.kind === 'wave') {
     // 그라데이션 검기 제거됨 — 무기 이미지 이펙트(slash/moon)로 대체
   } else if (ef.kind === 'blast') {
@@ -5247,14 +5180,7 @@ function drawEffect(ef, cam) {
       ctx.globalAlpha = 0.55; ctx.fillStyle = pal.main;
       ctx.beginPath(); ctx.ellipse(0, 0, mw * 0.7, mh * 0.5, rot, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     }
-  } else if (ef.kind === 'thrust') { // 구 찌르기 종류도 내려치기 단일 궤적으로 (창 복제 잔상 없음)
-    ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
-    const R = ef.r * dep * (0.72 + p * 0.38);
-    const sweep = -1.45 + (1 - Math.pow(1 - p, 2.2)) * 1.95;
-    ctx.globalAlpha = 0.5 * (p < 0.72 ? 1 : 1 - (p - 0.72) / 0.28);
-    ctx.strokeStyle = pal.light; ctx.lineWidth = Math.max(3, R * 0.16); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(0, 0, R * 0.9, sweep - 0.55, sweep + 0.08); ctx.stroke();
-    ctx.globalAlpha = 1;
+  } else if (ef.kind === 'thrust') { // 궤적 제거됨
   } else if (ef.kind === 'swordfall') { // 대검 이미지 자체만 떨어짐 (궤적선/링 없음)
     const fall = clamp(ef.t / (ef.life - 0.08), 0, 1);
     const sx = x + 70 * (1 - fall), sy = ef.y - 330 * (1 - fall);
@@ -5325,14 +5251,7 @@ function drawEffect(ef, cam) {
       pg.addColorStop(0, pal.deep); pg.addColorStop(0.38, col); pg.addColorStop(0.72, pal.alt); pg.addColorStop(1, pal.core);
       ctx.fillStyle = pg; ctx.beginPath();
       pts.forEach(([px2, py2], i) => i ? ctx.lineTo(px2 + dx, py2 + dy) : ctx.moveTo(px2 + dx, py2 + dy)); ctx.closePath(); ctx.fill(); };
-    const cutBlade = (rot, al, k = 1) => {   // 무기 복제 없음: 대각선 베인 자국만
-      ctx.save(); ctx.rotate(rot); ctx.globalAlpha = al; ctx.lineCap = 'round';
-      const cg2 = ctx.createLinearGradient(-R * k, 0, R * k, 0);
-      cg2.addColorStop(0, pal.deep); cg2.addColorStop(0.5, pal.core); cg2.addColorStop(1, pal.main);
-      ctx.strokeStyle = cg2; ctx.lineWidth = Math.max(2.5, R * 0.10 * k);
-      ctx.beginPath(); ctx.moveTo(-R * 0.95 * k, R * 0.28 * k); ctx.quadraticCurveTo(0, -R * 0.10 * k, R * 0.95 * k, -R * 0.28 * k); ctx.stroke(); ctx.restore(); };
-    if (ef.fx === 'cut') cutBlade(-0.65 + p * 0.5, 0.85);                    // 검사 베기 (반투명 검기+실제 검)
-    else if (ef.fx === 'xcut') { cutBlade(-0.72, 0.9, 1.15); cutBlade(0.72, 0.9, 1.15); } // 난무 마무리 X자
+    if (ef.fx === 'cut' || ef.fx === 'xcut') { /* 검사 명중 궤적 제거됨 */ }
     else if (ef.fx === 'pierce') {   // 창 관통: 무기 복제 없음, 뚫린 자국+바람결만
       ctx.globalAlpha = 0.9; ctx.lineCap = 'round';
       const pg2 = ctx.createLinearGradient(-R, 0, R, 0);
@@ -5425,34 +5344,7 @@ function drawEffect(ef, cam) {
       ctx.beginPath(); ctx.ellipse(px2 - sz * 0.35, py2 - sz * 0.38, sz * 0.4, sz * 0.22, aa, 0, 7); ctx.fill();
     }
     ctx.globalAlpha = 1;
-  } else if (ef.kind === 'scar' || ef.kind === 'xscar') {
-    // 바닥 검흔: 다색 그라데이션 균열 + 먼지 (단색/검 복제 없음)
-    const R = ef.r * dep, fade = 1 - p * 0.7, gy = ef.y + 6;
-    const pit = ctx.createRadialGradient(x, gy, 2, x, gy, R * 0.8);
-    pit.addColorStop(0, '#20130a'); pit.addColorStop(0.55, '#5e3f22');
-    pit.addColorStop(0.85, pal.deep); pit.addColorStop(1, pal.main);
-    ctx.globalAlpha = 0.8 * fade; ctx.fillStyle = pit;
-    ctx.beginPath(); ctx.ellipse(x, gy, R * 0.8, R * 0.24, 0, 0, 7); ctx.fill();
-    const slashLine = (ang, len) => {   // 어두운 홈+은은한 소재빛만 (흰/분홍 선 없음)
-      const ex2 = x + Math.cos(ang) * len, ey2 = gy + Math.sin(ang) * len * 0.30;
-      const sx2 = x - Math.cos(ang) * len, sy2 = gy - Math.sin(ang) * len * 0.30;
-      ctx.lineCap = 'round';
-      ctx.globalAlpha = 0.55 * fade; ctx.strokeStyle = pal.deep; ctx.lineWidth = Math.max(5, R * 0.10);
-      ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(ex2, ey2); ctx.stroke();
-      ctx.globalAlpha = 0.85 * fade; ctx.strokeStyle = '#180d06'; ctx.lineWidth = Math.max(2.5, R * 0.05);
-      ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(ex2, ey2); ctx.stroke();
-    };
-    slashLine(0.5, R * 0.85);
-    if (ef.kind === 'xscar') slashLine(-0.5, R * 0.85);
-    for (let i = 0; i < 7; i++) {
-      const px2 = x + (seeded(i * 13) - 0.5) * R * 1.5, py2 = gy - p * R * 0.3 - seeded(i * 7) * R * 0.18;
-      const sr = R * (0.12 + seeded(i * 11) * 0.1) * (0.6 + p);
-      const dg = ctx.createRadialGradient(px2, py2, 1, px2, py2, sr);
-      dg.addColorStop(0, '#e8d3ac'); dg.addColorStop(0.55, '#a07a4e'); dg.addColorStop(1, 'rgba(70,48,28,0)');
-      ctx.globalAlpha = (0.55 - p * 0.3) * fade; ctx.fillStyle = dg;
-      ctx.beginPath(); ctx.ellipse(px2, py2, sr * 1.3, sr * 0.7, 0, 0, 7); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+  } else if (ef.kind === 'scar' || ef.kind === 'xscar') { // 검사 검흔 궤적 제거됨
   } else if (ef.kind === 'swordSpin') { // 사용 안 함 (회전 검 잔상 제거)
   } else if (ef.kind === 'spearSpin') { // 회전 창격: 창 복제 없음(스프라이트 창이 본체), 회전 바람결 호만
     const cy2 = bodyCenterY(ef.y), R = ef.r * dep;
@@ -6045,8 +5937,8 @@ function onRemoteAction(msg) {
     else startGame(a.stageIdx, a.diff || 0); return; }
   if (a.type === 'attack' || a.type === 'skill') {
     const job = JOBS.find(j => j.id === (r && r.job)) || JOBS[0];
-    G.effects.push({ kind: 'slash', fx: job.id, x: a.x + a.dir * 60, y: a.y - 46, dir: a.dir, t: 0, life: 0.2,
-      color: job.palette.R, r: a.type === 'skill' ? 110 : 70, big: a.type === 'skill' });
+    if (job.id !== 'swordsman') G.effects.push({ kind: 'slash', fx: job.id, x: a.x + a.dir * 60, y: a.y - 46, dir: a.dir, t: 0, life: 0.2,
+      color: job.palette.R, r: a.type === 'skill' ? 110 : 70, big: a.type === 'skill' });   // 검사 파티원은 칼 궤적 없음
     if (r) { r.atkAnim = 0.25; r.dir = a.dir; r.anim = { kind: a.type === 'skill' ? 'skill' : 'atk', t: 0.45, dur: 0.45, step: 0, skillType: job.skills[a.skill || 0] ? job.skills[a.skill || 0].type : 'melee' }; }
   } else if (a.type === 'heal' && G.player && !G.player.dead) {
     const dist = Math.hypot(G.player.x - a.x, G.player.y - a.y);
