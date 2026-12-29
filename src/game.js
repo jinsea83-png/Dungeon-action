@@ -4551,7 +4551,9 @@ function drawQuad(g, img, tl, tr, bl, srcOx = 0, srcOy = 0) {
   const a = (tr[0] - tl[0]) / ws, b = (tr[1] - tl[1]) / ws;
   const c = (bl[0] - tl[0]) / hs, d = (bl[1] - tl[1]) / hs;
   g.save();
-  g.setTransform(a, b, c, d, tl[0] - a * srcOx - c * srcOy, tl[1] - b * srcOx - d * srcOy);
+  // setTransform(절대값)이면 render()의 RENDER_SCALE 배율이 지워져 리그 몸통만
+  // 축소·좌상단으로 밀리고 이름/HP바/그림자(정상 좌표)와 떨어진다. 현재 변환에 합성한다.
+  g.transform(a, b, c, d, tl[0] - a * srcOx - c * srcOy, tl[1] - b * srcOx - d * srcOy);
   g.drawImage(img, 0, 0);
   g.restore();
 }
