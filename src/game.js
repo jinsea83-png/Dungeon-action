@@ -1533,6 +1533,7 @@ const JOB_EN = { swordsman:'SWORDSMAN', spearman:'SPEARWOMAN', mage:'MAGE', heal
 const JOB_STARS = { swordsman:5, spearman:4, mage:5, healer:4, gunner:4 };
 function buildJobCards() {
   const wrap = $('job-cards'); wrap.innerHTML = '';
+  _mfCardJobs.length = 0; _mfCardLastFrame = -1; _mfCardLastReady = null;
   JOBS.forEach(job => {
     const ch = save.chars[job.id];
     const card = document.createElement('div');
@@ -1555,6 +1556,7 @@ function buildJobCards() {
     const g = cv.getContext('2d');
     g.fillStyle = 'rgba(8,10,34,.4)'; g.beginPath(); g.ellipse(95, 196, 62, 11, 0, 0, 7); g.fill();
     drawSheetFrame(g, job.id, 95, 198, 168, charColors(job.id));
+    _mfCardJobs.push({ cv, jobId: job.id });     // 대기 2프레임 호흡 재생용 (render()에서 mfTickJobCards)
   });
   if (!G.job) selectJob(JOBS[0], true);
 }
@@ -1779,6 +1781,8 @@ function updateLobbyTop() {
   if (!G.job) return;
   const ch = charSave(G.job.id);
   $('lobby-avatar').style.backgroundImage = `url(${hqSrc('sheet-' + G.job.id)})`; $('lobby-avatar').style.backgroundSize = '1000% 670%'; $('lobby-avatar').style.backgroundPosition = '0% 0%';
+  const mfa = mfCssCrop(G.job.id);
+  if (mfa) { $('lobby-avatar').style.backgroundImage = `url(${mfa.image})`; $('lobby-avatar').style.backgroundSize = mfa.size; $('lobby-avatar').style.backgroundPosition = mfa.pos; }
   $('lobby-myname').textContent = displayName();
   $('lobby-mylv').textContent = `${G.job.name} Lv.${ch.level}`;
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
@@ -1800,8 +1804,11 @@ function buildPartySlots() {
     if (!m) { div.className = 'party-slot empty'; div.textContent = '+'; wrap.appendChild(div); continue; }
     const job = JOBS.find(j => j.id === m.job) || JOBS[0];
     div.className = 'party-slot';
+    const mfps = mfCssCrop(job.id);
+    const psImg = mfps ? `<div class="ps-img" style="background-image:url(${mfps.image});background-size:${mfps.size};background-position:${mfps.pos}"></div>`
+      : `<div class="ps-img" style="background-image:url(${hqSrc('sheet-' + job.id)});background-size:1000% 900%;background-position:0% 0%"></div>`;
     div.innerHTML = `<div class="ps-ready">✔ ${m.solo ? '혼자 출발' : m.host ? '방장' : '준비 완료'}</div>` +
-      `<div class="ps-img" style="background-image:url(${hqSrc('sheet-' + job.id)});background-size:1000% 900%;background-position:0% 0%"></div>` +
+      psImg +
       `<div class="ps-txt"><b>${m.name}</b><small>${job.name} Lv.${m.level}</small></div>`;
     wrap.appendChild(div);
   }
@@ -2997,6 +3004,7 @@ const canvas = $('game'), ctx = canvas.getContext('2d');
 // 캔버스 백킹 스토어는 fitStage에서 기기 픽셀에 맞춰 조정(RENDER_SCALE, 최대 2.5배)
 ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='high';
 function render() {
+  if (G.screen === 'job' && _mfCardJobs.length) mfTickJobCards();   // 직업 선택 카드 idle 호흡(1단계 시트)
   const d = DUNGEONS[G.dungeonTab] || DUNGEONS[0];
   const cam = G.screen === 'game' || G.player ? G.camX : (G.time * 24) % 600;
   ctx.save();
@@ -3965,6 +3973,148 @@ function heroSource(jobId, colors) {
   return colors ? recolorHero(im, job, colors) : im;
 }
 
+/* ================= 멀티프레임 스프라이트 시트 1단계 (5직업 13f: idle2 · run6 · attack3 · dash1 · hit1) =================
+   런타임 전환 스위치(즉시 원복):
+     - window.USE_MULTIFRAME_SPRITES = true/false   (기본 true)
+     - URL ?mf=0 / ?mf=1,  localStorage 'endward_mf' = '0'/'1',  window.setMultiframeSprites(false)
+   false 이거나 시트 미로드·로드 실패·렌더 오류 시 → 기존 10x6 스프라이트 시트(drawHeroSheet 기존 경로) → 관절 리그 순으로 자동 폴백.
+   매니페스트는 이 파일에 내장(fetch 없음). src 빌드는 assets/sprites/<job>_sheet.webp,
+   단독 실행본은 빌드 시 window.__EW_MF_EMBED[job] = 'data:image/webp;base64,...' 로 주입된다. */
+const MF_DEFAULT = true;
+if (window.USE_MULTIFRAME_SPRITES === undefined) window.USE_MULTIFRAME_SPRITES = MF_DEFAULT;
+function mfEnabled() {
+  try {
+    const q = new URLSearchParams(location.search || '');
+    if (q.get('mf') === '0') return false;
+    if (q.get('mf') === '1') return true;
+    if (window.USE_MULTIFRAME_SPRITES === false) return false;
+    const ls = localStorage.getItem('endward_mf');
+    if (ls === '0') return false;
+    if (ls === '1') return true;
+  } catch (e) {}
+  return window.USE_MULTIFRAME_SPRITES !== false;
+}
+window.setMultiframeSprites = function (on) {
+  on = !!on; window.USE_MULTIFRAME_SPRITES = on;
+  try { localStorage.setItem('endward_mf', on ? '1' : '0'); } catch (e) {}
+  mfNotify();
+  return on;
+};
+const MF_SHEETS = {"swordsman":{"image":"assets/sprites/swordsman_sheet.webp","imageW":1934,"imageH":993,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":6,"y":6,"w":331,"h":384,"ax":146.9},{"i":1,"clip":"idle","x":625,"y":6,"w":333,"h":368,"ax":144.8},{"i":2,"clip":"run","x":1566,"y":6,"w":318,"h":331,"ax":155.9},{"i":3,"clip":"run","x":651,"y":396,"w":328,"h":328,"ax":152.2},{"i":4,"clip":"run","x":964,"y":6,"w":310,"h":333,"ax":156.5},{"i":5,"clip":"run","x":366,"y":396,"w":279,"h":330,"ax":141.8},{"i":6,"clip":"run","x":985,"y":396,"w":284,"h":324,"ax":143.3},{"i":7,"clip":"run","x":1280,"y":6,"w":280,"h":333,"ax":140.9},{"i":8,"clip":"attack","x":343,"y":6,"w":276,"h":375,"ax":146.0},{"i":9,"clip":"attack","x":6,"y":396,"w":354,"h":331,"ax":175.6},{"i":10,"clip":"attack","x":1571,"y":396,"w":357,"h":292,"ax":158.9},{"i":11,"clip":"dash","x":6,"y":733,"w":407,"h":254,"ax":240.0},{"i":12,"clip":"hit","x":1275,"y":396,"w":290,"h":308,"ax":138.0}]},"spearman":{"image":"assets/sprites/spearman_sheet.webp","imageW":1692,"imageH":1062,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":6,"y":6,"w":226,"h":384,"ax":113.2},{"i":1,"clip":"idle","x":238,"y":6,"w":228,"h":378,"ax":113.4},{"i":2,"clip":"run","x":472,"y":6,"w":355,"h":332,"ax":171.5},{"i":3,"clip":"run","x":1201,"y":396,"w":352,"h":323,"ax":167.3},{"i":4,"clip":"run","x":6,"y":396,"w":352,"h":331,"ax":166.2},{"i":5,"clip":"run","x":833,"y":6,"w":355,"h":332,"ax":172.9},{"i":6,"clip":"run","x":513,"y":733,"w":352,"h":316,"ax":167.4},{"i":7,"clip":"run","x":364,"y":396,"w":352,"h":330,"ax":166.2},{"i":8,"clip":"attack","x":722,"y":396,"w":473,"h":330,"ax":211.5},{"i":9,"clip":"attack","x":6,"y":733,"w":501,"h":323,"ax":214.5},{"i":10,"clip":"attack","x":1194,"y":6,"w":492,"h":332,"ax":177.1},{"i":11,"clip":"dash","x":1195,"y":733,"w":444,"h":254,"ax":207.7},{"i":12,"clip":"hit","x":871,"y":733,"w":318,"h":307,"ax":130.7}]},"mage":{"image":"assets/sprites/mage_sheet.webp","imageW":2006,"imageH":760,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":248,"y":6,"w":300,"h":384,"ax":130.4},{"i":1,"clip":"idle","x":554,"y":6,"w":299,"h":372,"ax":128.2},{"i":2,"clip":"run","x":1429,"y":6,"w":284,"h":330,"ax":120.6},{"i":3,"clip":"run","x":277,"y":424,"w":278,"h":327,"ax":116.6},{"i":4,"clip":"run","x":859,"y":6,"w":280,"h":343,"ax":118.0},{"i":5,"clip":"run","x":1719,"y":6,"w":281,"h":330,"ax":117.2},{"i":6,"clip":"run","x":561,"y":424,"w":277,"h":326,"ax":115.8},{"i":7,"clip":"run","x":1145,"y":6,"w":278,"h":342,"ax":117.6},{"i":8,"clip":"attack","x":6,"y":6,"w":236,"h":412,"ax":112.8},{"i":9,"clip":"attack","x":844,"y":424,"w":349,"h":312,"ax":147.9},{"i":10,"clip":"attack","x":6,"y":424,"w":265,"h":330,"ax":114.9},{"i":11,"clip":"dash","x":1482,"y":424,"w":338,"h":253,"ax":191.5},{"i":12,"clip":"hit","x":1199,"y":424,"w":277,"h":308,"ax":125.7}]},"healer":{"image":"assets/sprites/healer_sheet.webp","imageW":1920,"imageH":996,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":229,"y":6,"w":316,"h":383,"ax":143.6},{"i":1,"clip":"idle","x":551,"y":6,"w":328,"h":372,"ax":152.2},{"i":2,"clip":"run","x":1206,"y":6,"w":316,"h":331,"ax":151.6},{"i":3,"clip":"run","x":981,"y":400,"w":311,"h":325,"ax":144.7},{"i":4,"clip":"run","x":6,"y":400,"w":323,"h":330,"ax":151.3},{"i":5,"clip":"run","x":885,"y":6,"w":315,"h":335,"ax":150.5},{"i":6,"clip":"run","x":665,"y":400,"w":310,"h":326,"ax":143.5},{"i":7,"clip":"run","x":335,"y":400,"w":324,"h":330,"ax":155.1},{"i":8,"clip":"attack","x":6,"y":6,"w":217,"h":388,"ax":117.5},{"i":9,"clip":"attack","x":1528,"y":6,"w":315,"h":331,"ax":145.3},{"i":10,"clip":"attack","x":1648,"y":400,"w":266,"h":282,"ax":121.4},{"i":11,"clip":"dash","x":6,"y":736,"w":370,"h":254,"ax":219.5},{"i":12,"clip":"hit","x":1298,"y":400,"w":344,"h":307,"ax":178.0}]},"gunner":{"image":"assets/sprites/gunner_sheet.webp","imageW":1841,"imageH":732,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":6,"y":6,"w":284,"h":384,"ax":124.6},{"i":1,"clip":"idle","x":296,"y":6,"w":281,"h":374,"ax":127.1},{"i":2,"clip":"run","x":1068,"y":6,"w":249,"h":331,"ax":127.8},{"i":3,"clip":"run","x":847,"y":396,"w":245,"h":328,"ax":122.2},{"i":4,"clip":"run","x":583,"y":6,"w":252,"h":344,"ax":120.1},{"i":5,"clip":"run","x":1590,"y":6,"w":245,"h":330,"ax":124.3},{"i":6,"clip":"run","x":604,"y":396,"w":237,"h":329,"ax":121.2},{"i":7,"clip":"run","x":1323,"y":6,"w":261,"h":331,"ax":126.6},{"i":8,"clip":"attack","x":6,"y":396,"w":259,"h":330,"ax":107.2},{"i":9,"clip":"attack","x":271,"y":396,"w":327,"h":330,"ax":117.2},{"i":10,"clip":"attack","x":841,"y":6,"w":221,"h":337,"ax":97.1},{"i":11,"clip":"dash","x":1332,"y":396,"w":302,"h":254,"ax":166.2},{"i":12,"clip":"hit","x":1098,"y":396,"w":228,"h":308,"ax":101.8}]}};
+const MF_IMG = {}, MF_STATE = {};
+const MF_REC = { on: true, last: '', rows: [], total: 0 };
+const _mfCardJobs = [];
+let _mfCardLastFrame = -1, _mfCardLastReady = null;
+function mfNotify() {
+  _mfCardLastReady = null;
+  try {
+    if (G.screen === 'lobby' && G.job) { updateLobbyTop(); buildPartySlots(); }
+    if (G.screen === 'job' && _mfCardJobs.length) mfTickJobCards();
+  } catch (e) {}
+}
+Object.keys(MF_SHEETS).forEach(job => {
+  const def = MF_SHEETS[job], im = new Image();
+  MF_STATE[job] = { status: 'loading', w: 0, h: 0 };
+  im.onload = () => { const st = MF_STATE[job]; st.status = 'ok'; st.w = im.naturalWidth; st.h = im.naturalHeight; mfNotify(); };
+  im.onerror = () => { MF_STATE[job].status = 'error'; mfNotify(); };
+  im.src = (window.__EW_MF_EMBED && window.__EW_MF_EMBED[job]) || def.image;
+  MF_IMG[job] = im;
+});
+window.__EW_MF = { state: MF_STATE, rec: MF_REC, defs: MF_SHEETS };
+function mfImg(jobId) { const im = MF_IMG[jobId]; return (im && im.complete && im.naturalWidth > 0) ? im : null; }
+function mfReady(jobId) { return mfEnabled() && !!mfImg(jobId); }
+function mfClipFrame(def, clip, u) {          // u(0..1 진행률) → 매니페스트 프레임 인덱스
+  const c = def.clips[clip], fr = c.frames;
+  if (fr.length <= 1) return fr[0];
+  if (clip === 'attack') {
+    const cuts = c.cuts || [0.33, 0.66]; let k = 0;
+    while (k < cuts.length && u >= cuts[k]) k++;
+    return fr[Math.min(k, fr.length - 1)];
+  }
+  return fr[Math.min(fr.length - 1, Math.max(0, Math.floor(u * fr.length)))];
+}
+function mfResolve(jobId, ent) {              // 게임 상태 → { clip, frame }
+  const def = MF_SHEETS[jobId], e = ent || {}, a = e.anim;
+  if (e.dead) return { clip: 'hit', frame: def.clips.hit.frames[0] };
+  if (e.dashT > 0 && (!a || a.kind !== 'skill')) return { clip: 'dash', frame: def.clips.dash.frames[0] };
+  if (a && (a.kind === 'atk' || a.kind === 'skill')) {
+    const u = clamp(1 - a.t / a.dur, 0, 1);
+    return { clip: 'attack', frame: mfClipFrame(def, 'attack', u) };
+  }
+  if (e.hurtT > 0) return { clip: 'hit', frame: def.clips.hit.frames[0] };
+  if ((e.moveBlend || 0) > 0.15) {
+    const fr = def.clips.run.frames;
+    const i = ((Math.floor((e.walkT || 0) * 1.12 + (e.seed || 0) * 3) % fr.length) + fr.length) % fr.length;
+    return { clip: 'run', frame: fr[i] };
+  }
+  const fr = def.clips.idle.frames;
+  const i = ((Math.floor(G.time * def.clips.idle.fps + (e.seed || 0)) % fr.length) + fr.length) % fr.length;
+  return { clip: 'idle', frame: fr[i] };
+}
+function drawHeroMF(x, y, jobId, dir, ent, h) {
+  if (!mfEnabled()) return false;
+  const im = mfImg(jobId), def = MF_SHEETS[jobId];
+  if (!im || !def) return false;
+  let pick, f;
+  try {
+    pick = mfResolve(jobId, ent);
+    f = def.frames[pick.frame];
+    if (!f) return false;
+    const pose = heroPose(jobId, ent || {});
+    const s = h / def.refH;                     // 시트 px → 표시 px (대기 자세 높이 = ANCHOR.heroH)
+    const k = h / 124;
+    ctx.save();
+    ctx.translate(x + dir * (pose.lunge || 0) * k, y + (pose.bob || 0) * k - (pose.jump || 0) * k);
+    ctx.scale(dir >= 0 ? 1 : -1, 1);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, f.x, f.y, f.w, f.h, -f.ax * s, -f.h * s, f.w * s, f.h * s);
+    ctx.restore();
+  } catch (err) {
+    try { ctx.restore(); } catch (e2) {}
+    if (!drawHeroMF._err) { drawHeroMF._err = true; console.warn('MF 스프라이트 렌더 오류 → 기존 시트로 폴백:', err); }
+    return false;
+  }
+  if (MF_REC.on) {
+    const key = jobId + ':' + pick.clip + ':' + pick.frame;
+    if (key !== MF_REC.last) {
+      MF_REC.last = key; MF_REC.total++;
+      if (MF_REC.rows.length < 6000) MF_REC.rows.push({ t: +(G.time || 0).toFixed(3), job: jobId, clip: pick.clip, frame: pick.frame });
+    }
+  }
+  return true;
+}
+/* 미리보기(직업 선택 카드·인벤토리·로비 아바타)용: 대기 클립 프레임을 h 높이로 그린다(발 기준선 y) */
+function drawSheetFrameMF(g, jobId, x, y, h, fi) {
+  if (!mfEnabled()) return false;
+  const im = mfImg(jobId), def = MF_SHEETS[jobId];
+  if (!im || !def) return false;
+  const fr = def.clips.idle.frames, f = def.frames[fr[((fi | 0) % fr.length + fr.length) % fr.length]];
+  if (!f) return false;
+  const s = h / def.refH;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(im, f.x, f.y, f.w, f.h, x - f.ax * s, y - f.h * s, f.w * s, f.h * s);
+  return true;
+}
+function mfCssCrop(jobId) {                   // CSS 배경 1칸 크롭(로비 아바타·파티 슬롯)
+  const im = mfImg(jobId), def = MF_SHEETS[jobId];
+  if (!im || !def) return null;
+  const f = def.frames[def.clips.idle.frames[0]], W = def.imageW, H = def.imageH;
+  const bx = W - f.w ? f.x / (W - f.w) * 100 : 0, by = H - f.h ? f.y / (H - f.h) * 100 : 0;
+  return { image: im.src, size: `${(W / f.w * 100).toFixed(3)}% ${(H / f.h * 100).toFixed(3)}%`, pos: `${bx.toFixed(3)}% ${by.toFixed(3)}%` };
+}
+function mfDrawJobCard(cv, jobId, fi) {
+  const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  g.fillStyle = 'rgba(8,10,34,.4)'; g.beginPath(); g.ellipse(95, 196, 62, 11, 0, 0, 7); g.fill();
+  drawSheetFrame(g, jobId, 95, 198, 168, charColors(jobId), 0, fi);
+}
+function mfTickJobCards() {                   // 직업 선택 카드 대기 2프레임 호흡 재생
+  const fi = Math.floor(G.time * 2.2) % 2;
+  const ready = mfEnabled() && JOBS.every(j => !!mfImg(j.id));
+  if (fi === _mfCardLastFrame && ready === _mfCardLastReady) return;
+  _mfCardLastFrame = fi; _mfCardLastReady = ready;
+  _mfCardJobs.forEach(c => mfDrawJobCard(c.cv, c.jobId, fi));
+}
+
 /* ================= 관절 리그 (컷아웃 퍼펫 애니메이션) =================
    단일 포즈 스프라이트를 머리/몸통/팔/다리/무기 부위로 분리해
    각 관절을 회전시켜 걷기·공격·스킬 모션을 만든다.
@@ -4693,6 +4843,19 @@ function heroSheetSource(jobId, colors) {
   return recolorHero(im, job, colors);
 }
 function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
+  // 1단계 신규 멀티프레임 시트(13f) 우선 — 스위치 OFF·미로드·오류 시 아래 기존 10x6 시트 경로로 자동 폴백
+  if (drawHeroMF(x, y, jobId, dir, ent, h)) {
+    const poseM = heroPose(jobId, ent || {});
+    if ((poseM.glow || 0) > 0.03) {
+      const gx = x + dir * h * 0.36, gy = y - h * 0.86, r = 8 + poseM.glow * 15;
+      const gr = ctx.createRadialGradient(gx, gy, 1, gx, gy, r);
+      gr.addColorStop(0, fxPal(poseM.glowColor || '#ffe98a').core + '99');
+      gr.addColorStop(0.35, (poseM.glowColor || '#ffe98a') + 'cc');
+      gr.addColorStop(1, (poseM.glowColor || '#ffe98a') + '00');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, r, 0, 7); ctx.fill();
+    }
+    return true;
+  }
   const im = heroSheetSource(jobId, colors);
   if (!im) return false;
   const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
@@ -4757,6 +4920,8 @@ function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
 }
 
 function drawSheetFrame(g, jobId, x, y, h, colors, row = 0, frame = 0) {
+  // 1단계 멀티프레임 시트: 대기 행(row=0)은 13f 시트의 idle 프레임으로 미리보기
+  if (row === 0 && drawSheetFrameMF(g, jobId, x, y, h, frame)) return true;
   const im = heroSheetSource(jobId, colors);
   if (!im) return false;
   const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
@@ -6206,6 +6371,20 @@ setInterval(() => {
 window.addEventListener('pagehide', () => AudioSys.suspendForBackground());
 window.addEventListener('pageshow', () => AudioSys.resumeFromBackground());
 window.addEventListener('blur', () => AudioSys.suspendForBackground());
+window.addEventListener('beforeunload', () => AudioSys.suspendForBackground());
+document.addEventListener('freeze', () => AudioSys.suspendForBackground());   // Page Lifecycle: 탭 동결(백그라운드) 시 BGM 즉시 정지
+/* Capacitor(Android APK) 훅 — 존재하면 등록: 앱 백그라운드(appStateChange) / 하드웨어 뒤로가기(backButton) */
+try {
+  const _Cap = window.Capacitor;
+  const _CapApp = _Cap && ((_Cap.Plugins && _Cap.Plugins.App) || (_Cap.registerPlugin && _Cap.registerPlugin('App')));
+  if (_CapApp && _CapApp.addListener) {
+    _CapApp.addListener('appStateChange', st => {
+      if (st && st.isActive === false) { AudioSys.suspendForBackground(); persist(); }
+      else { AudioSys.resumeFromBackground(); }
+    });
+    _CapApp.addListener('backButton', () => { AudioSys.suspendForBackground(); });
+  }
+} catch (e) {}
 window.addEventListener('focus', () => AudioSys.resumeFromBackground());
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) AudioSys.resumeFromBackground(); });
 
