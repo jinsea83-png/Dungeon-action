@@ -3,7 +3,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#07050f;font-family:
 .hidden{display:none!important}
 #rotate-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1b1233 0%,#07050f 70%)}
 #stage16x9{position:relative;flex:none;background:#0d0a1e;box-shadow:0 0 60px #000;overflow:hidden}
-#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;display:block}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:2%}
 .screen.overlay{background:rgba(5,3,15,.72);z-index:40}
 .game-title,.screen-title{font-size:44px;letter-spacing:4px;color:#ffd76a;text-shadow:0 3px 0 #7a4a12,0 6px 14px #000}
@@ -135,7 +135,7 @@ input:focus{border-color:#ffd76a}
 .panel-head{display:flex;justify-content:space-between;align-items:center}
 #inv-body{display:flex;gap:18px;margin-top:12px}
 #inv-left{width:230px;text-align:center}
-#inv-portrait{image-rendering:pixelated;background:radial-gradient(circle,rgba(120,90,220,.35),rgba(0,0,0,.25));border:2px solid #554a7a;border-radius:12px}
+#inv-portrait{image-rendering:auto;background:radial-gradient(circle,rgba(120,90,220,.35),rgba(0,0,0,.25));border:2px solid #554a7a;border-radius:12px}
 #inv-stats{font-size:13.5px;line-height:1.75;text-align:left;margin:8px 2px;color:#e8ddff}
 #inv-stats b{color:#ffd76a;float:right}
 #equip-slots{display:flex;flex-direction:column;gap:6px}

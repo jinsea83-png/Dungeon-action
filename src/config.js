@@ -44,7 +44,7 @@ const BALANCE = {
 ------------------------------------------------------------------------------- */
 const JOBS = [
   { id:'swordsman', name:'검사', role:'근접 · 균형형', weapon:'sword', ranged:false,
-    hp:360, mp:120, atk:30, def:6, speed:238, atkRange:78, atkRate:0.34,   // 검: 짧은 리치
+    hp:360, mp:120, atk:30, def:6, speed:238, atkRange:78, atkRate:0.5,   // 검: 짧은 리치, 베기 프레임이 보이게 느린 연타(데미지 배율로 DPS 보전)
     growth:{hp:42, mp:9, atk:4.6, def:0.55},
     palette:{H:'#24365e',S:'#f2c79b',E:'#1a1a2e',A:'#33549e',G:'#ffd76a',P:'#26304d',B:'#4a3220',R:'#d92b3a'},
     desc:'대검 콤보로 전방을 쓸어버리는 근접 딜러. <b>월광검</b>으로 넓게 베고 <b>돌진 베기</b>로 파고듭니다.',

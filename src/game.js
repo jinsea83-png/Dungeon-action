@@ -1493,7 +1493,7 @@ function show(id) {
     .forEach(s => $(s).classList.toggle('hidden', s !== id));
   $('hud').classList.toggle('hidden', !(G.screen === 'game'));
 }
-let STAGE_ROT=0, STAGE_SCALE=1;
+let STAGE_ROT=0, STAGE_SCALE=1, RENDER_SCALE=1.5;   // 캔버스 백킹 배율(기기 픽셀에 맞춰 fitStage에서 조정)
 function fitStage() {
   const w = innerWidth, h = innerHeight, el = $('stage16x9');
   const portrait = h > w;
@@ -1513,6 +1513,11 @@ function fitStage() {
     el.style.width = '960px'; el.style.height = '540px';
     el.style.transform = `scale(${scale})`;
   }
+  // 캔버스 백킹 스토어를 실제 표시 픽셀(스테이지 배율 x DPR)에 맞춤: 고정 1440x810 확대 흐림 제거 (최대 2.5배)
+  const cv = $('game'), dpr = window.devicePixelRatio || 1;
+  RENDER_SCALE = Math.min(2.5, Math.max(1.5, STAGE_SCALE * dpr));
+  const bw = Math.round(960 * RENDER_SCALE), bh = Math.round(540 * RENDER_SCALE);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
 }
 addEventListener('resize', fitStage);
 addEventListener('orientationchange', () => setTimeout(fitStage, 60));
@@ -1773,7 +1778,7 @@ function buildDungeonTabs() {
 function updateLobbyTop() {
   if (!G.job) return;
   const ch = charSave(G.job.id);
-  $('lobby-avatar').style.backgroundImage = `url(${hqSrc('sheet-' + G.job.id)})`; $('lobby-avatar').style.backgroundSize = '1000% 900%'; $('lobby-avatar').style.backgroundPosition = '0% 0%';
+  $('lobby-avatar').style.backgroundImage = `url(${hqSrc('sheet-' + G.job.id)})`; $('lobby-avatar').style.backgroundSize = '1000% 670%'; $('lobby-avatar').style.backgroundPosition = '0% 0%';
   $('lobby-myname').textContent = displayName();
   $('lobby-mylv').textContent = `${G.job.name} Lv.${ch.level}`;
   $('lobby-expfill').style.width = Math.min(100, ch.exp / BALANCE.expNeed(ch.level) * 100) + '%';
@@ -1933,7 +1938,7 @@ function spawnWave(gate) {
     if (named && gateIdx0 === 0 && i === 0) setTimeout(() => toast(`★ 네임드 몬스터 등장! ${namedName}`, 2800), 600);
     G.enemies.push({
       type: m[0], name: namedName || ((elite ? '★' : '') + m[1]), color: m[2], named, sprite: getEnemySprite(type.sprite, m[2]),
-      x: gate.x + rand(-60, 300), y: rand(LANE_TOP + 30, LANE_BOT - 10),
+      x: gate.x + (gateIdx0 === 0 ? rand(-180, 80) : rand(-60, 300)), y: rand(LANE_TOP + 30, LANE_BOT - 10),   // 첫 웨이브는 화면 안쪽에서 등장
       hp: st.enemyHp * type.hp * (named ? (G.diff >= 2 ? 5.5 : 3.6) : elite ? 2.2 : 1), maxHp: st.enemyHp * type.hp * (named ? (G.diff >= 2 ? 5.5 : 3.6) : elite ? 2.2 : 1),
       atk: st.enemyAtk * type.atk * (named ? 1.65 : elite ? 1.4 : 1), speed: type.speed * rand(0.85, 1.15),
       scale: type.scale * (named ? 1.5 : elite ? 1.25 : 1), exp: st.enemyExp * type.exp * (named ? 6 : elite ? 2.5 : 1),
@@ -2152,10 +2157,10 @@ function basicAttack() {
   p.lockDir = p.dir; p.atkLockT = job.atkRate + 0.18;
   p.atkTimer = job.atkRate; p.comboStep = (p.comboStep + 1) % 3;
   // 검사 베기는 15단계 재생(약 0.6초) — 쿨다운(atkRate)은 그대로
-  const atkDur = job.id === 'swordsman' ? 0.6 : job.atkRate * 0.98;
+  const atkDur = job.id === 'swordsman' ? 0.8 : job.atkRate * 0.98;   // 칼날이 보이게 프레임 재생을 늦춤(쿨다운 0.5초와 맞춤)
   p.atkAnim = atkDur;
   p.anim = { kind: 'atk', t: atkDur, dur: atkDur, step: p.comboStep };
-  const mult = [1, 1.1, 1.45][p.comboStep];
+  const mult = (job.id === 'swordsman' ? [1.45, 1.6, 2.1] : [1, 1.1, 1.45])[p.comboStep];   // 검사: 느려진 연타만큼 배율 상향해 DPS 유지
   sendPartyAction({ type: 'attack', x: p.x, y: p.y, dir: p.dir });
   if (job.ranged) {
     AudioSys.sfx(job.weapon === 'gun' ? 'shot' : 'magic');
@@ -2531,6 +2536,7 @@ function beginStageRun(title, objective) {
   setupSkillButtons(); updateHud(); buildPartyFrames();
   AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, 1);
   toast(title, 2600);
+  spawnWave(G.gates[0]);   // 첫 웨이브는 입장 즉시 등장 (오른쪽으로 걸어가야만 적이 나오는 문제 수정)
   sendPartyState(true);
 }
 
@@ -2988,8 +2994,7 @@ function updateHud() {
 
 /* ================= 렌더링 ================= */
 const canvas = $('game'), ctx = canvas.getContext('2d');
-// 캔버스 백킹 스토어 1440x810(논리 960x540의 1.5배): 폰 전체화면 확대 시 캐릭터 흐림 완화
-const RENDER_SCALE = 1.5;
+// 캔버스 백킹 스토어는 fitStage에서 기기 픽셀에 맞춰 조정(RENDER_SCALE, 최대 2.5배)
 ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='high';
 function render() {
   const d = DUNGEONS[G.dungeonTab] || DUNGEONS[0];
@@ -3923,7 +3928,7 @@ function recolorHero(im, job, colors) {
   };
   const cellH = im._sheet ? H / 6 : H, cellW = im._sheet ? W / 10 : W;
   for (let y = 0; y < H; y++) {
-    const yN = (y % cellH) / cellH;
+    const yN = im._sheet ? ((y % cellH) + cellH * 100 / 284) / (cellH * 384 / 284) : (y % cellH) / cellH;   // 시트 상단 크롭 보정
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4, a = d[i + 3];
       if (a < 24) continue;
@@ -4727,8 +4732,7 @@ function drawHeroSheet(x, y, jobId, dir, ent, h, colors) {
     frame = Math.floor((e.walkT || 0) * 2.2) % SHEET_COLS;
   }
   // 셀(256x384) 안 캐릭터 높이 비율(약 213/384)에 맞춰 표시 높이 h가 실제 캐릭터 높이가 되게
-  const cellPad = (jobId === 'spearman' && (row === SHEET_ROWS.atk || row === SHEET_ROWS.skill)) ? 1 / 0.92 : 1;   // 창 끝 셀 잘림 방지 여백 보상
-  const drawH = h / 0.555 * cellPad, drawW = drawH * (cw / ch);
+  const drawH = h / 0.75, drawW = drawH * (cw / ch);   // 시트 상단 빈 공간(100px) 크롭 후 캐릭터 높이 비율 0.555->0.75
   const pose = heroPose(jobId, e);
   const k = h / 124;
   ctx.save();
@@ -4754,7 +4758,7 @@ function drawSheetFrame(g, jobId, x, y, h, colors, row = 0, frame = 0) {
   const im = heroSheetSource(jobId, colors);
   if (!im) return false;
   const W = im.width || im.naturalWidth, H = im.height || im.naturalHeight;
-  const cw = W / SHEET_COLS, ch = H / 6, drawH = h / 0.555, drawW = drawH * (cw / ch);
+  const cw = W / SHEET_COLS, ch = H / 6, drawH = h / 0.75, drawW = drawH * (cw / ch);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(im, frame * cw, row * ch, cw, ch, x - drawW / 2, y - drawH, drawW, drawH);
   return true;
