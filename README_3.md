@@ -7,7 +7,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | **단독 실행본** (9,912,533 B = 9.45 MiB, 모든 이미지·코드 인라인, 외부 파일 없음) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 보정 2건 반영) |
+| `index.html` | **단독 실행본** (9,993,735 B = 9.53 MiB, 모든 이미지·코드 인라인, 외부 파일 없음) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.2 반영) |
 | `src/` | 소스 빌드 (`src/index.html` + `config.js`·`game.js`·`style.css`·`server.js` + `assets/`) |
 | `src/assets/hub/` | 허브 대형 타일 4종 `tile-{dungeon,gear,skill,shop}.webp` (444×456, 한글 4× 슈퍼샘플 베이크) |
 | `src/assets/audio/` | **BGM 실제 악기 MP3 슬롯** — `tracks.json`(슬롯 정의) · `tracks.js`(`__EW_BGM_MANIFEST`) · `README.md`(연결 방법) |
@@ -58,6 +58,14 @@
   - `bg-forest.webp` `(37,0)-(986,576)` → 36,922 B · `bg-cave.webp` `(37,0)-(986,576)` → 31,237 B · `bg-volcano.webp` `(224,20)-(1024,506)` → 27,758 B.
   - `index.html` 9,912,533 B → **9,993,733 B (9.53 MiB, ≤ 10,000,000 B)** · QA 7/7 PASS · 캡처 `downloads/db-3-fixed-dungeon-select-v301.png`.
   - 경로·키·CSS·그리드·`thumb-snow.jpg` 변경 0.
+
+## v3.0.2 (versionCode 5) — 몬스터 좌우 방향(`face`) 전수 대조·수정 (2026-12-30)
+
+- `src/game.js` `RIGS[...].face`(스프라이트 원본이 바라보는 방향, -1 왼쪽 / +1 오른쪽)를 `src/assets/hq/mob-*.webp` 15종 원본과 한 종씩 눈으로 대조.
+- **`mob-cultist`: `face: 1 → -1`** — 후드·눈·지팡이가 왼쪽을 보는 원본. 같은 리그를 공유하는 마력 망령(`mob-wraith`)과 술사가 플레이어 쪽을 볼 때 좌우가 뒤집혀 그려지던 버그 수정.
+- **`mob-bat`: `face: 1 → -1`** — 머리·송곳니가 3/4 왼쪽을 향하는 원본. 수정 전에는 오른쪽에서 다가올 때 플레이어 반대쪽을 보고 있었다.
+- 나머지 13종(`goblin`·`skeleton`·`brute`·`wolf`·`slime`·`treant`·`crystalgolem`·`magmaimp`·`yeti`·`mummy`·`octopus`·`harpy`·`demonimp`)은 원본 방향과 일치 → 유지(슬라임·문어는 정면 대칭형이라 좌우 의미 없음).
+- 단독 `index.html` **9,993,735 B (9.53 MiB, ≤ 10,000,000 B)** · QA 7/7 PASS · errors 0 · 캡처 `downloads/db-3-fixed-wraith-v302.png`.
 
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 
