@@ -52,6 +52,13 @@
 - **② 던전 선택 `설원 요새` `"얼음"` 조각**: 원인은 `thumb-snow.jpg`(200×127)가 옛 UI 목업 크롭이라 우측에 이웃 패널의 `얼음` 라벨이 베이크된 것 → 클린 원본 `bg-snow.webp` 의 성곽 영역 `(250,0)-(1024,470)` 을 560×340 으로 크롭해 `src/assets/hq/thumb-snow.jpg` 교체(62,788 B, q88). 경로·키·카드 CSS 변경 0.
 - 상세: `qa/report_menu.md` §0 · 캡처: `downloads/db-3-fixed-*.png`
 
+## v3.0.1 (versionCode 4) — 던전 월드 썸네일 3종 교체 (2026-12-30)
+
+- **③ 나머지 썸네일 3종**: `thumb-forest.jpg`·`thumb-cave.jpg`·`thumb-volcano.jpg`(200px 목업 크롭, 테두리·별·글자 조각 베이크)를 보정②와 같은 방식으로 클린 배경 원본에서 재크롭 → LANCZOS 560×340 · JPEG q76(optimize+progressive).
+  - `bg-forest.webp` `(37,0)-(986,576)` → 36,922 B · `bg-cave.webp` `(37,0)-(986,576)` → 31,237 B · `bg-volcano.webp` `(224,20)-(1024,506)` → 27,758 B.
+  - `index.html` 9,912,533 B → **9,993,733 B (9.53 MiB, ≤ 10,000,000 B)** · QA 7/7 PASS · 캡처 `downloads/db-3-fixed-dungeon-select-v301.png`.
+  - 경로·키·CSS·그리드·`thumb-snow.jpg` 변경 0.
+
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 
 - **QA 7개 묶음 전부 PASS**: `static` · `title_loading` · `hub` · `combat` · `bgm` · `portrait` · `readability` · 콘솔/페이지 에러 0건.

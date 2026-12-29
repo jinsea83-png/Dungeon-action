@@ -32,11 +32,27 @@
 - **검증**: `downloads/db-3-fixed-dungeon-select.png` 카드 4 `설원 요새` 우측 `얼음` 0건 · 베이크 텍스트 0건. 다른 7개 월드 카드·라벨·정렬 변화 없음.
 - 참고: 나머지 3개 썸네일(`thumb-forest.jpg`·`thumb-cave.jpg`·`thumb-volcano.jpg`)도 같은 목업 크롭 유래라 모서리 라운드 테두리·하단 별 조각·윗글자 잘림이 일부 베이크되어 있으나, **요청 범위(설원 요새) 밖이라 이번에는 손대지 않았다.**
 
+### 보정 ③ — 나머지 3개 월드 썸네일(`어둠의 숲`·`수정 동굴`·`용암 화산`) 클린 크롭 교체 · v3.0.1 (versionCode 4)
+
+사용자 요청 `"교체"`. 보정②와 같은 방식(클린 배경 원본 `bg-*.webp` → LANCZOS 560×340 → JPEG)으로 3종 교체.
+
+| 월드 | 원본 | 크롭 좌표 (x0,y0)-(x1,y1) | 결과 파일 | 크기 |
+|---|---|---|---|---|
+| 어둠의 숲 | `bg-forest.webp` (1024×576) | (37,0)-(986,576) 949×576 (전체 높이, 가로 중앙) | `thumb-forest.jpg` 560×340 | 36,922 B (q76) |
+| 수정 동굴 | `bg-cave.webp` (1024×576) | (37,0)-(986,576) 949×576 (전체 높이, 가로 중앙) | `thumb-cave.jpg` 560×340 | 31,237 B (q76) |
+| 용암 화산 | `bg-volcano.webp` (1024×576) | (224,20)-(1024,506) 800×486 (분화구·용암 폭포·횃불 기둥·깃발) | `thumb-volcano.jpg` 560×340 | 27,758 B (q76) |
+
+- 기존 200×121 / 200×100 / 200×127 목업 크롭(라운드 테두리·하단 별·윗글자 조각 베이크)을 제거. 베이크 텍스트 0건.
+- 파일 경로·키(`DUNGEON_THUMB`)·CSS·클릭 영역·그리드·`thumb-snow.jpg` 변경 0.
+- 용량: 썸네일 3종 합계 35,020 B → 95,917 B(+60,897 B, base64 +81,200 B) → 단독 `index.html` **9,993,733 B (9.53 MiB, ≤ 10,000,000 B)**. 상한(10,000,000 B)에 여유가 6,267 B 남아 JPEG 품질은 q88 대신 q76(optimize+progressive)으로 낮췄고, 카드 표시(≈290×170 stage)에서 q88과 육안 차이 없음.
+- `package.json` `version` 3.0.0 → **3.0.1**, `androidVersionCode` 3 → **4**.
+- **검증**: `qa_stage3_menu.py all` 7/7 PASS · 에러 0건 · 캡처 `downloads/db-3-fixed-dungeon-select-v301.png` — 상위 카드 4종(`어둠의 숲`·`수정 동굴`·`용암 화산`·`설원 요새`) 모두 베이크 텍스트·테두리·별 조각 0.
+
 ### 보정 후 검증 요지
 
 | 항목 | 값 |
 |---|---|
-| 단독 `index.html` | **9,912,533 B (9.45 MiB)** ≤ 10,000,000 B — 원본 9,847,558 B 대비 +64,975 B(썸네일 교체 +48.5 KB → base64 +64.7 KB) |
+| 단독 `index.html` | 보정② 후 **9,912,533 B** → 보정③ 후 **9,993,733 B (9.53 MiB)** ≤ 10,000,000 B (원본 9,847,558 B 대비 보정② +64,975 B · 보정③ +81,200 B) |
 | QA (`qa_stage3_menu.py all`) | `static`·`title_loading`·`hub`·`combat`·`bgm`·`portrait`·`readability` **7/7 PASS** · 콘솔/페이지 에러 **0건** |
 | 대표 캡처 | `downloads/db-3-fixed-title.png` · `db-3-fixed-lobby.png` · `db-3-fixed-dungeon-select.png` · `db-3-fixed-combat.png` (1280×720) · `db-3-fixed-portrait.png` (412×915 강제 가로) |
 
