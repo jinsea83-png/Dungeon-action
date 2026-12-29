@@ -44,7 +44,7 @@ const BALANCE = {
 ------------------------------------------------------------------------------- */
 const JOBS = [
   { id:'swordsman', name:'검사', role:'근접 · 균형형', weapon:'sword', ranged:false,
-    hp:360, mp:120, atk:30, def:6, speed:238, atkRange:96, atkRate:0.34,
+    hp:360, mp:120, atk:30, def:6, speed:238, atkRange:78, atkRate:0.34,   // 검: 짧은 리치
     growth:{hp:42, mp:9, atk:4.6, def:0.55},
     palette:{H:'#24365e',S:'#f2c79b',E:'#1a1a2e',A:'#33549e',G:'#ffd76a',P:'#26304d',B:'#4a3220',R:'#d92b3a'},
     desc:'대검 콤보로 전방을 쓸어버리는 근접 딜러. <b>월광검</b>으로 넓게 베고 <b>돌진 베기</b>로 파고듭니다.',
@@ -54,7 +54,7 @@ const JOBS = [
       {name:'천검난무', icon:'⚔', type:'barrage', fx:'swordstorm', hits:14, mult:5.2, radius:380, mp:45, cd:18, color:'#4db8ff', sfx:'ult'},
     ]},
   { id:'spearman', name:'창술사', role:'근접 · 긴 리치', weapon:'spear', ranged:false,
-    hp:330, mp:130, atk:28, def:5, speed:252, atkRange:128, atkRate:0.38,
+    hp:330, mp:130, atk:28, def:5, speed:252, atkRange:152, atkRate:0.38,  // 창: 긴 리치, 찌르기만
     growth:{hp:38, mp:10, atk:4.4, def:0.5},
     palette:{H:'#c9d4e8',S:'#f6d3ae',E:'#1a1a2e',A:'#1f7a72',G:'#ffd76a',P:'#2c3e50',B:'#3a2a1c',R:'#7ae0d9'},
     desc:'긴 창으로 안전거리에서 찌르는 창술사. <b>연속 찌르기</b>와 하늘에서 떨어지는 <b>창의 비</b>가 특기입니다.',

@@ -475,13 +475,20 @@ const AudioSys = {
     echoLp.connect(this.echoFb); this.echoFb.connect(this.echoDelay);
     echoLp.connect(this.echoWet); this.echoWet.connect(this.musicGain);
   },
-  tone(freq, dur, type = 'square', vol = 0.2, slideTo = null, when = 0, dest = null) {
+  tone(freq, dur, type = 'sine', vol = 0.2, slideTo = null, when = 0, dest = null) {
+    // 효과음 전용: 삑삑 비트음/신스 질감 제거 — 사각파·톱니파는 사인/삼각으로 바꾸고
+    // 로우패스로 고역을 눌러 목재·물방울·종 같은 부드러운 질감으로 만든다. (BGM은 _note 별도)
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
+    o.type = (type === 'square' || type === 'sawtooth') ? 'sine' : type;
+    o.frequency.setValueAtTime(freq, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(dest || this.sfxGain); o.start(t); o.stop(t + dur + 0.02);
+    const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = 0.4;
+    const atk = Math.min(0.018, dur * 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + atk);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(dest || this.sfxGain); o.start(t); o.stop(t + dur + 0.03);
   },
   noise(dur, vol = 0.2, freq = 1200, when = 0, slideTo = null) {
     if (!this.ctx || this.muted) return;
@@ -493,13 +500,21 @@ const AudioSys = {
     if (!buf) { const len = Math.max(1, this.ctx.sampleRate * dur);
       buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      // 핑크빛으로 적분한 노이즈: 바람/천/모래 같은 부드러운 질감 (백색 노이즈의 쉿 소리 제거)
+      let acc = 0;
+      for (let i = 0; i < len; i++) { acc = acc * 0.94 + (Math.random() * 2 - 1) * 0.32; d[i] = acc * 2.4 * (1 - i / len); }
       this._noiseCache[bk] = buf; }
     const src = this.ctx.createBufferSource(); src.buffer = buf;
-    const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t);
-    if (slideTo) f.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-    const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(f); f.connect(g); g.connect(this.sfxGain); src.start(t);
+    const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.65;
+    f.frequency.setValueAtTime(Math.min(freq, 2600), t);
+    if (slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(60, Math.min(slideTo, 2600)), t + dur);
+    const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800;
+    const g = this.ctx.createGain();
+    const atk = Math.min(0.03, dur * 0.3);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + atk);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(lp); lp.connect(g); g.connect(this.sfxGain); src.start(t);
   },
   sfx(name) {
     if (!this.ctx || this.muted) return;
@@ -510,36 +525,41 @@ const AudioSys = {
     if (minGap && now - (this._sfxLast[name] || 0) < minGap) return;
     this._sfxLast[name] = now;
     const T = this.tone.bind(this), N = this.noise.bind(this);
+    // 질감 헬퍼: thud=부드러운 타격(북/흙), knock=목재 두드림, whoosh=바람/천, drop=물방울, bell=작은 종
+    const thud = (v=0.3, f=150, w=0) => { T(f, 0.22, 'sine', v, f*0.45, w); N(0.16, v*0.55, 420, w, 160); };
+    const knock = (f=520, v=0.16, w=0) => { T(f, 0.13, 'sine', v, f*0.82, w); T(f*2.76, 0.07, 'sine', v*0.35, null, w); N(0.05, v*0.5, 900, w, 500); };
+    const whoosh = (v=0.16, f0=500, f1=1400, dur=0.22, w=0) => N(dur, v, f0, w, f1);
+    const drop = (f=760, v=0.16, w=0) => { T(f, 0.20, 'sine', v, f*0.55, w); T(f*1.5, 0.12, 'sine', v*0.4, f*0.9, w+0.02); };
+    const bell = (f, v=0.15, w=0, dur=0.5) => { T(f, dur, 'sine', v, null, w); T(f*2.02, dur*0.6, 'sine', v*0.45, null, w); T(f*2.94, dur*0.35, 'sine', v*0.2, null, w); };
     switch (name) {
-      case 'swing': N(0.12, 0.16, 2600, 0, 700); break;
-      case 'hit': T(220, 0.09, 'square', 0.22, 90); N(0.08, 0.2, 900); break;
-      case 'crit': T(880, 0.16, 'square', 0.25, 220); N(0.14, 0.28, 1800, 0, 400); break;
-      case 'hurt': T(160, 0.16, 'sawtooth', 0.22, 70); break;
-      case 'die': T(320, 0.3, 'square', 0.18, 40); N(0.25, 0.15, 600, 0, 150); break;
-      case 'shoot': N(0.07, 0.22, 3200, 0, 900); T(1200, 0.06, 'square', 0.1, 300); break;
-      case 'shot': N(0.1, 0.3, 2400, 0, 500); T(180, 0.1, 'square', 0.2, 60); break;
-      case 'shotgun': N(0.22, 0.4, 1400, 0, 300); T(120, 0.2, 'square', 0.28, 45); break;
-      case 'magic': T(660, 0.22, 'sine', 0.2, 1320); T(990, 0.22, 'sine', 0.12, 1760, 0.05); break;
-      case 'fire': N(0.35, 0.3, 700, 0, 200); T(140, 0.3, 'sawtooth', 0.16, 60); break;
-      case 'ice': T(1560, 0.25, 'sine', 0.18, 780); N(0.2, 0.12, 5200, 0, 2600); break;
-      case 'slashBig': N(0.22, 0.3, 3400, 0, 500); T(520, 0.18, 'square', 0.14, 130); break;
-      case 'thrust': N(0.1, 0.22, 3800, 0, 1200); break;
-      case 'spin': N(0.3, 0.24, 900, 0, 2800); break;
-      case 'dash': N(0.16, 0.2, 600, 0, 2400); break;
-      case 'rain': case 'meteor': case 'bomb': N(0.5, 0.35, 500, 0, 120); T(90, 0.45, 'sine', 0.35, 35); break;
-      case 'heal': [523, 659, 784].forEach((f, i) => T(f, 0.22, 'sine', 0.18, null, i * 0.09)); break;
-      case 'buff': [392, 523, 659, 784].forEach((f, i) => T(f, 0.2, 'triangle', 0.2, null, i * 0.07)); break;
-      case 'holy': T(784, 0.4, 'sine', 0.25, 1568); N(0.35, 0.2, 3000, 0, 800); break;
-      case 'ult': T(220, 0.5, 'sawtooth', 0.2, 880); N(0.45, 0.3, 2000, 0, 300); break;
-      case 'pickup': T(880, 0.1, 'square', 0.14); T(1320, 0.14, 'square', 0.14, null, 0.07); break;
-      case 'rare': [659, 880, 1108, 1318].forEach((f, i) => T(f, 0.18, 'square', 0.16, null, i * 0.08)); break;
-      case 'levelup': [523, 659, 784, 1046, 1318].forEach((f, i) => T(f, 0.26, 'square', 0.18, null, i * 0.1)); break;
-      case 'clear': [523, 659, 784, 1046].forEach((f, i) => T(f, 0.4, 'triangle', 0.24, null, i * 0.16)); break;
-      case 'roar': T(110, 0.7, 'sawtooth', 0.32, 55); N(0.6, 0.25, 400, 0, 120); break;
-      case 'potion': T(440, 0.15, 'sine', 0.18, 880); break;
-      case 'equip': T(740, 0.1, 'square', 0.15); T(1108, 0.14, 'square', 0.15, null, 0.06); break;
-      case 'click': T(660, 0.06, 'square', 0.1); break;
-      case 'gate': T(196, 0.35, 'triangle', 0.25); T(294, 0.35, 'triangle', 0.2, null, 0.12); break;
+      case 'swing': whoosh(0.15, 700, 1800, 0.18); break;                       // 바람 가르는 소리
+      case 'hit': thud(0.30, 170); knock(430, 0.10); break;                     // 둔탁한 타격+목재
+      case 'crit': thud(0.38, 130); knock(660, 0.16); whoosh(0.12, 1200, 500, 0.16); break;
+      case 'hurt': T(240, 0.22, 'triangle', 0.20, 130); N(0.14, 0.10, 500, 0, 240); break;
+      case 'die': T(300, 0.45, 'triangle', 0.16, 90); whoosh(0.12, 600, 180, 0.4); break;
+      case 'shoot': case 'shot': N(0.13, 0.26, 1100, 0, 320); thud(0.20, 120); break;  // 천 터지는 듯한 발사음
+      case 'shotgun': N(0.26, 0.36, 800, 0, 220); thud(0.34, 95); break;
+      case 'magic': drop(880, 0.14); drop(1175, 0.11, 0.07); whoosh(0.07, 900, 1700, 0.3); break; // 물방울
+      case 'fire': N(0.45, 0.26, 480, 0, 180); thud(0.18, 110); break;          // 모닥불 바람
+      case 'ice': bell(1568, 0.10, 0, 0.4); bell(2093, 0.08, 0.06, 0.35); N(0.18, 0.05, 2400, 0, 1400); break; // 얼음 종
+      case 'slashBig': whoosh(0.22, 900, 2400, 0.28); thud(0.16, 150, 0.08); break;
+      case 'thrust': whoosh(0.18, 1500, 2600, 0.14); break;                     // 전방으로 찌르는 바람
+      case 'spin': whoosh(0.18, 500, 1900, 0.4); whoosh(0.12, 1900, 600, 0.35, 0.18); break;
+      case 'dash': whoosh(0.16, 450, 1600, 0.24); break;
+      case 'rain': case 'meteor': case 'bomb': thud(0.42, 85); N(0.55, 0.24, 380, 0, 110); break; // 땅 울림
+      case 'heal': [659, 880, 1175].forEach((f, i) => bell(f, 0.12, i * 0.11, 0.55)); break;
+      case 'buff': [523, 659, 784].forEach((f, i) => bell(f, 0.12, i * 0.09, 0.5)); break;
+      case 'holy': bell(784, 0.16, 0, 0.8); bell(1175, 0.12, 0.1, 0.7); whoosh(0.08, 800, 1600, 0.5); break;
+      case 'ult': whoosh(0.22, 500, 2200, 0.5); thud(0.30, 110, 0.18); bell(1046, 0.12, 0.22, 0.6); break;
+      case 'pickup': drop(1046, 0.14); drop(1568, 0.12, 0.07); break;           // 물방울 두 개
+      case 'rare': [880, 1175, 1568].forEach((f, i) => bell(f, 0.13, i * 0.09, 0.55)); break;
+      case 'levelup': [659, 880, 1175, 1568].forEach((f, i) => bell(f, 0.14, i * 0.11, 0.6)); break;
+      case 'clear': [523, 659, 784, 1046].forEach((f, i) => bell(f, 0.15, i * 0.16, 0.75)); break;
+      case 'roar': T(98, 0.8, 'triangle', 0.30, 62); T(147, 0.7, 'sine', 0.18, 92); N(0.65, 0.16, 320, 0, 130); break; // 낮은 울림
+      case 'potion': drop(620, 0.15); drop(830, 0.13, 0.09); drop(1100, 0.11, 0.18); break; // 꿀꺽 물방울
+      case 'equip': knock(740, 0.15); knock(988, 0.13, 0.08); break;            // 목재+금속 가볍게
+      case 'click': knock(620, 0.10); break;                                    // UI: 나무 버튼 톡
+      case 'gate': bell(392, 0.16, 0, 0.7); bell(587, 0.13, 0.14, 0.65); break;
     }
   },
   /* BGM: 던전별 템포/음계/파형/시드로 4마디 코드 진행 곡을 합성.
@@ -1875,8 +1895,8 @@ function skillIcon(job, sk, i) {  // 메테오는 실제 운석 아이콘 (공�
 function setupSkillButtons() {
   const setIcon = (b, icon) => {
     b.style.backgroundImage = `url(${hqSrc(icon)})`;
-    b.style.backgroundSize = '100% 100%';
-    b.style.backgroundPosition = 'center center';
+    b.style.backgroundSize = '84% 84%';           // 원형 버튼 안에 아이콘 전체가 잘리지 않게
+    b.style.backgroundPosition = 'center 38%';    // 아래 이름표와 겹치지 않게 살짝 위 중심
     b.style.backgroundRepeat = 'no-repeat';
   };
   G.job.skills.forEach((sk, i) => {
@@ -2026,11 +2046,21 @@ function damageEnemy(e, mult, opts = {}) {
   }
   const st = calcStats(G.job, G.player.ch);
   const crit = Math.random() * 100 < st.crit;
-  let dmg = st.atk * (1 + G.player.buffAtk + dropBuffPct(G.player, 'atk')) * mult * rand(0.9, 1.1) * (crit ? (st.critDmg || 1.65) : 1);
+  /* 높낮이 보정: 공중 적은 지상 근접 베기가 닿기 어려워 감소, 긴 창 찌르기는 거의 그대로,
+     마법·스킬·총격은 공중 표적을 노리기 쉬워 증가. 지상 적은 보정 없음. */
+  let heightMult = 1, heightTag = '';
+  if (e.fly) {
+    const dt = opts.dmgType || 'physical';
+    if (dt === 'magic' || dt === 'skill') { heightMult = 1.15; heightTag = ' 공중 +15%'; }
+    else if (opts.hitFx === 'pierce') { heightMult = 0.95; heightTag = ' 공중 -5%'; }
+    else if (opts.hitFx === 'bullet' || opts.hitFx === 'pellet') { heightMult = 1.10; heightTag = ' 공중 +10%'; }
+    else { heightMult = 0.70; heightTag = ' 공중 -30%'; }
+  }
+  let dmg = st.atk * (1 + G.player.buffAtk + dropBuffPct(G.player, 'atk')) * mult * heightMult * rand(0.9, 1.1) * (crit ? (st.critDmg || 1.65) : 1);
   e.hp -= dmg; e.flash = 0.12; e.hurtT = 0.22;
   if (!e.boss && !e.midboss) e.kbx += (opts.kb || 130) * (opts.dir || G.player.dir);
   G.combo++; G.comboTimer = 2.2; updateCombo();
-  addText(e.x + rand(-14, 14), headY(e.y) + 8, fmt(dmg) + (crit ? ' 치명타!' : ''), crit ? '#ffb84d' : '#ffffff', crit ? 23 : 17);
+  addText(e.x + rand(-14, 14), headY(e.y) + 8, fmt(dmg) + (crit ? ' 치명타!' : '') + heightTag, crit ? '#ffb84d' : heightTag ? '#aee6ff' : '#ffffff', crit ? 23 : 17);
   bloodBurst(e.x, bodyCenterY(e.y), opts.dir || G.player.dir, Math.round((crit ? 34 : 20) * (opts.bloodScale || 1)), crit ? 300 : 230);
   // 판정(명중) 결과 이펙트도 스킬마다 다른 형태: 베인 자국/관통 구멍/화염/서리/십자/탄흔 등
   if (opts.hitFx) G.effects.push({ kind: 'hitfx', fx: opts.hitFx, x: e.x, y: e.y, dir: opts.dir || G.player.dir,
@@ -2137,9 +2167,10 @@ function basicAttack() {
       kind: job.weapon, fx: orb ? 'orb' : undefined, dmgType: orb ? 'magic' : 'physical' });   // 마법구=마법, 총알=물리
   } else {
     AudioSys.sfx(job.id === 'spearman' ? 'thrust' : 'swing');
-    // 기본공격: 머리 위에서 아래로 내려치는 단일 궤적 + 지면 충돌 (무기 복제/잔상 없음)
-    G.effects.push({ kind: 'slash', fx: job.id, x: p.x + p.dir * 46, y: weaponY(p.y) - 18, dir: p.dir, t: 0, life: 0.26, color: job.palette.R, r: job.atkRange * 0.95, big: true });
-    G.effects.push({ kind: 'groundHit', fx: job.id, x: p.x + p.dir * job.atkRange * 0.72, y: p.y, dir: p.dir, t: -0.13, life: 0.55, color: job.palette.R, r: 120 });
+    // 기본공격: 검사=내려치기 궤적+지면 충돌 / 창술사=전방 수평 찌르기 궤적만 (지면 충돌 없음)
+    const spear = job.id === 'spearman';
+    G.effects.push({ kind: 'slash', fx: job.id, x: p.x + p.dir * 46, y: weaponY(p.y) - (spear ? 6 : 18), dir: p.dir, t: 0, life: 0.26, color: job.palette.R, r: job.atkRange * 0.95, big: true });
+    if (!spear) G.effects.push({ kind: 'groundHit', fx: job.id, x: p.x + p.dir * job.atkRange * 0.72, y: p.y, dir: p.dir, t: -0.13, life: 0.55, color: job.palette.R, r: 120 });
     let hitAny = false;
     G.enemies.forEach(e => { if (e.hp <= 0) return;
       const dx = (e.x - p.x) * p.dir, dy = Math.abs(e.y - p.y);
@@ -2188,10 +2219,9 @@ function useSkill(i) {
       for (let n = 0; n < sk.hits; n++) scheduleSkill(n * 0.09, () => {
         if (p.dead) return;
         const off = (n % 3 - 1) * 17;
-        // 연속 내려치기: 위에서 아래로 찍는 단일 궤적 + 지면 충돌 (창 복제 잔상 없음)
-        G.effects.push({ kind: 'slash', fx: 'spearman', x: p.x + p.dir * 48, y: wy - 20 + off * 0.4, dir: p.dir, t: 0, life: 0.22, color: sk.color, r: sk.range * 0.95, big: true });
-        G.effects.push({ kind: 'groundHit', fx: 'spearman', x: p.x + p.dir * 165, y: p.y + off * 0.5, dir: p.dir, t: -0.10, life: 0.5, color: sk.color, r: 115 });
-        if (n % 2 === 0) G.effects.push({ kind: 'realfx', fx: 'fx-lightning', x: p.x + p.dir * 185, y: wy + off, dir: p.dir, t: 0, life: 0.24, color: sk.color, r: 210, rot: p.dir > 0 ? 1.25 : -1.25 }); // 창술사: 실제 번개 이미지
+        // 전방 수평 찌르기: 가슴 높이에서 앞으로 곧게 뻗는 관통 궤적 (위아래로 찍지 않음, 지면 충돌 없음)
+        G.effects.push({ kind: 'slash', fx: 'spearman', x: p.x + p.dir * 48, y: wy - 6 + off, dir: p.dir, t: 0, life: 0.22, color: sk.color, r: sk.range * 0.95, big: true });
+        if (n % 2 === 0) G.effects.push({ kind: 'realfx', fx: 'fx-lightning', x: p.x + p.dir * 185, y: wy + off, dir: p.dir, t: 0, life: 0.24, color: sk.color, r: 210, rot: p.dir > 0 ? 0 : Math.PI }); // 창술사: 실제 번개 이미지, 전방 수평
         AudioSys.sfx('thrust');
         G.enemies.forEach(e => { if (inFront(e, sk.range) && Math.abs(e.y - p.y) < ANCHOR.laneHalf)
           damageEnemy(e, per, { kb: n === sk.hits - 1 ? 320 : 70, color: sk.color, dmgType: 'skill', hitFx: 'pierce' }); });
@@ -4993,6 +5023,30 @@ function drawEffect(ef, cam) {
     const alpha = ef.fx === 'fx-dove' ? Math.sin(Math.min(1, p * 1.2) * Math.PI) * 0.96 : (p < 0.72 ? 1 : 1 - (p - 0.72) / 0.28);
     ctx.translate(x, yy); ctx.scale(ef.dir || 1, 1);
     drawFxImg(ef.fx, 0, 0, sz, sz * (ef.fx === 'fx-muzzle' ? 0.73 : 1), ef.rot || 0, Math.max(0, alpha));
+  } else if (ef.kind === 'slash' && ef.fx === 'spearman') {
+    // 창술사: 전방 수평 찌르기 궤적 — 가슴 높이에서 앞으로 곧게 뻗는 뾰족한 관통선 (위아래 호 아님)
+    const R = ef.r * dep, ext = 0.35 + 0.65 * (1 - Math.pow(1 - p, 2.4));
+    const fade = p < 0.65 ? 1 : 1 - (p - 0.65) / 0.35;
+    ctx.translate(x, ef.y); ctx.scale(ef.dir, 1);
+    const tipX = R * ext, thick = Math.max(5, R * 0.085) * (1 - p * 0.45);
+    const grad = ctx.createLinearGradient(0, 0, tipX, 0);
+    grad.addColorStop(0, pal.deep); grad.addColorStop(0.45, pal.main);
+    grad.addColorStop(0.8, pal.light); grad.addColorStop(1, pal.core);
+    ctx.globalAlpha = 0.55 * fade; ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.12, -thick * 0.55);
+    ctx.quadraticCurveTo(tipX * 0.55, -thick, tipX, 0);
+    ctx.quadraticCurveTo(tipX * 0.55, thick, -R * 0.12, thick * 0.55);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = pal.core; ctx.lineWidth = Math.max(1.8, R * 0.022); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(tipX, 0); ctx.stroke();
+    // 바람결 가닥 2줄 (수평)
+    [-1, 1].forEach(sgn => {
+      ctx.globalAlpha = 0.35 * fade; ctx.strokeStyle = pal.light; ctx.lineWidth = Math.max(1.4, R * 0.016);
+      ctx.beginPath(); ctx.moveTo(tipX * 0.15, sgn * thick * 1.5);
+      ctx.quadraticCurveTo(tipX * 0.6, sgn * thick * 1.15, tipX * 0.92, sgn * thick * 0.35); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
   } else if (ef.kind === 'slash') {
     // 위에서 아래로 내려치는 단일 궤적. 무기 복제/잔상 없음 (스프라이트가 든 무기가 본체).
     const R = ef.r * dep * (0.72 + p * 0.38);
