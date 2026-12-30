@@ -88,7 +88,10 @@
 - **QA 신규 세이브 호환(`checks.save_compat`)**: git 이력의 **v3.0.3 단독 실행본(`ec62aec:index.html`, 9,998,340 B)** 에서 실제로 만든 세이브(클리어 0~6번·`unlocked 7`·`Lv.17`·`gold 24,680`·`gems 1,234`·장비 2종 장착(무기 +2)·인벤 9칸·재료·스킬 Lv/슬롯·출석 streak 3·우편 수령)를 v3.0.4 에 주입 → **진행도·재화·장비·인벤토리·스킬·출석·우편 기록 전 항목 동일(유실 0·누락 키 0)** · 허브 UI `테스터 / Lv.17 / 24,680 / 1,234 / ⭐ 8/40 · 🏆 13/120` 일치 · v3.0.4 에서 `persist()` 후 새로고침(재주입 없음)에도 동일. `SAVE_KEY = dungeon-action-save-v1` 유지.
 - **회귀**: `qa_stage3_menu.py all` 8/8 PASS(기존 7묶음 + `save_compat`) · `qa_v303_ui_party.py` 6/6 PASS · 에러 0.
 - 단독 `index.html` **9,999,069 B (9.54 MiB, ≤ 10,000,000 B, 여유 931 B)** · MP3 base64 인라인 0 B.
-- **APK**: `com.dungeonblaze.game` · `versionName 3.0.4` / `versionCode 7` · `www/index.html`(9,999,069 B) + `assets/public/assets/audio/*.mp3` 9종 포함 → `downloads/dungeon-blaze-3-menu.apk` 덮어쓰기(이전 `v3.0.3` 은 `work/db-3/backup-v303-dungeon-blaze-3-menu.apk` 로 백업).
+- **APK**: `downloads/dungeon-blaze-3-menu.apk` **27,407,183 B (26.14 MiB)** · 엔트리 **456** · `zipfile.testzip()=None` · SHA-256 `1291d3e10a57287f8d965c9e142f9dc588b5256899ba9db127279f2ce0bb9a34`.
+  - `aapt dump badging`: `package com.dungeonblaze.game` · `versionCode 7` · `versionName 3.0.4` · label `던전 블레이즈` (이전 `v3.0.3`: 같은 패키지 · `versionCode 6` · `3.0.3`).
+  - `apksigner verify --print-certs`: v1/v2 서명 검증 통과 · 서명 인증서 SHA-256 **`f53cf2a1b2cd227c4c9acde7f6a4d92726edf761db06cedf76d4c2bffaa2ef46`**(CN=Android Debug) — v3.0.3 백업 APK(`work/db-3/backup-v303-dungeon-blaze-3-menu.apk`)와 **동일** → 덮어쓰기 업데이트 시 앱 데이터(localStorage 세이브) 유지.
+  - APK 내부: `assets/public/index.html` 9,999,069 B(매니페스트 9키 · `data:audio/` 0) + `assets/public/assets/audio/{hub,forest,cave,volcano,snow,desert,deepsea,sky,demon}.mp3` 9종(압축 저장 · 원본과 바이트 동일). 구 APK는 `work/db-3/backup-v303-dungeon-blaze-3-menu.apk` 로 백업.
 - **미검증 한계**: 실기기(갤럭시 폴드7) 설치·청음 미수행 · MP3 루프 경계 청음 미검증(제작 노트 기준 2.0 s 크로스페이드 접합) · 하드웨어 뒤로가기 버튼 실동작 미검증(소스 훅·Capacitor 모의까지) · 단독 `index.html` 만 따로 옮길 때는 `assets/audio/` 폴더를 동반해야 함.
 
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
