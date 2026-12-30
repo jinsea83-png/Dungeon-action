@@ -5,7 +5,9 @@
 src/ 를 단일 소스로 삼아 모든 이미지·코드를 data URL 로 인라인한다.
   1) <style>  : :root --imgN(data URL) + style.css (url(assets/..) → var(--imgN))
   2) config.js / game.js(HQ_SRC → cssVarImg) / 임베드 스크립트(MF·스킬시트·HQ_EXTRA·VFX)
-  3) assets/audio/tracks.js 자리에 BGM 슬롯 매니페스트 + (MP3 가 있으면) __EW_AUDIO_EMBED 생성
+  3) assets/audio/tracks.js 자리에 BGM 슬롯 매니페스트(__EW_BGM_MANIFEST, 경로·볼륨·루프 메타데이터만) 생성
+     — 실악기 MP3 9종(11.09 MiB)은 base64 인라인하지 않는다(v3.0.4): 외부 파일 assets/audio/<key>.mp3 로 재생하고
+       tools/prepare_www.py 가 www/assets/audio/ 로 함께 복사한다. (index.html ≤ 10,000,000 B 유지)
   4) 이전 단계 단독본은 backup/index.html 로 1회 보존한다.
 """
 import base64
@@ -114,26 +116,32 @@ def main():
         dict_block('__EW_VFX_EMBED', emb_vfx)
     )
 
-    # ---------- 4) BGM 슬롯(실제 악기 MP3) ----------
+    # ---------- 4) BGM 슬롯(실제 악기 MP3) — 외부 파일 참조 방식(v3.0.4) ----------
+    # MP3 9종(11.09 MiB)은 base64 로 인라인하지 않는다(10MB 제한 보호).
+    # __EW_BGM_MANIFEST 에 경로·볼륨·루프 메타데이터만 기록하고, 게임은 assets/audio/<key>.mp3 를 <audio> 로 직접 재생한다.
     audio_dir = SRC / 'assets' / 'audio'
-    manifest, audio_embed = {}, {}
-    slots = {}
+    manifest = {}
+    slots, connected = {}, None
     tj = audio_dir / 'tracks.json'
     if tj.exists():
         try:
-            slots = (json.loads(tj.read_text(encoding='utf-8')).get('slots') or {})
+            td = json.loads(tj.read_text(encoding='utf-8'))
+            slots = td.get('slots') or {}
+            connected = td.get('connected')
         except Exception:
-            slots = {}
-    for key, info in slots.items():
+            slots, connected = {}, None
+    keys = list(slots.keys()) if connected is None else [k for k in slots if k in set(connected)]
+    for key in keys:
+        info = slots[key]
         mp3 = audio_dir / f'{key}.mp3'
         if mp3.exists():
             manifest[key] = {'file': info.get('file', f'assets/audio/{key}.mp3'),
                              'volume': info.get('volume', 0.55), 'loop': info.get('loop', True)}
-            audio_embed[key] = 'data:audio/mpeg;base64,' + base64.b64encode(mp3.read_bytes()).decode('ascii')
-    audio_script = ('/* 던전 블레이즈 — 실제 악기 BGM 슬롯. MP3 가 src/assets/audio/ 에 있으면 빌드가 여기에 채운다.\n'
-                    '   지금은 비어 있음 = 기본 무음(합성 BGM 도 useSynthBgm=false 로 꺼져 있음). */\n'
-                    'window.__EW_BGM_MANIFEST = ' + json.dumps(manifest, ensure_ascii=False) + ';\n' +
-                    ('window.__EW_AUDIO_EMBED = ' + json.dumps(audio_embed) + ';\n' if audio_embed else 'window.__EW_AUDIO_EMBED = window.__EW_AUDIO_EMBED || {};\n'))
+    audio_script = ('/* 던전 블레이즈 — 실악기 BGM 슬롯(외부 파일 참조). MP3 는 index.html 에 인라인하지 않고\n'
+                    '   assets/audio/<key>.mp3 로 함께 배포된다(www/assets/audio/ · APK assets/public/assets/audio/).\n'
+                    '   합성 BGM 은 useSynthBgm=false 로 꺼져 있다. */\n'
+                    'window.__EW_BGM_MANIFEST = ' + json.dumps(manifest, ensure_ascii=False) + ';\n'
+                    'window.__EW_AUDIO_EMBED = window.__EW_AUDIO_EMBED || {};\n')
 
     # ---------- 5) HTML 조립 ----------
     script0 = ("function cssVarImg(n){var v=getComputedStyle(document.documentElement).getPropertyValue('--img'+n).trim();return v.slice(5,-2);}\n"
@@ -158,12 +166,16 @@ def main():
          '<script>\n' + audio_script + '</script>\n' +
          '<script>\n' + game_standalone + '\n</script>')
 
+    assert 'data:audio/' not in html, 'MP3 base64 인라인 금지 규칙 위반(data:audio/ 발견)'
+    assert 'window.__EW_AUDIO_EMBED = {' not in html, 'MP3 base64 인라인 금지 규칙 위반(__EW_AUDIO_EMBED 객체)'
+
     OUT.write_text(html, encoding='utf-8')
     sz = OUT.stat().st_size
     print(f'[ok] {OUT.name}: {sz:,} B ({sz / 1048576:.2f} MiB)  — 10 MiB 이하: {sz <= 10 * 1048576} · 10,000,000 이하: {sz <= 10_000_000}')
     print(f'     :root 이미지 {len(order)}종 data URL {total_img:,} B')
-    print(f'     임베드 MF {t_mf:,} · 스킬시트 {t_sk:,} · HQ_EXTRA {t_hq:,} · VFX {t_vfx:,} B · BGM 슬롯 {len(manifest)}개')
-    return 0 if sz <= 10 * 1024 * 1024 else 1
+    print(f'     임베드 MF {t_mf:,} · 스킬시트 {t_sk:,} · HQ_EXTRA {t_hq:,} · VFX {t_vfx:,} B · BGM 슬롯 {len(manifest)}개(외부 파일 참조, base64 인라인 0 B)')
+    print('     BGM manifest keys: ' + ', '.join(manifest.keys()))
+    return 0 if sz <= 10_000_000 else 1
 
 
 if __name__ == '__main__':

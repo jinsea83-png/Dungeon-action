@@ -1965,9 +1965,10 @@ window.__EW_VFX_EMBED = {
 };
 </script>
 <script>
-/* 던전 블레이즈 — 실제 악기 BGM 슬롯. MP3 가 src/assets/audio/ 에 있으면 빌드가 여기에 채운다.
-   지금은 비어 있음 = 기본 무음(합성 BGM 도 useSynthBgm=false 로 꺼져 있음). */
-window.__EW_BGM_MANIFEST = {};
+/* 던전 블레이즈 — 실악기 BGM 슬롯(외부 파일 참조). MP3 는 index.html 에 인라인하지 않고
+   assets/audio/<key>.mp3 로 함께 배포된다(www/assets/audio/ · APK assets/public/assets/audio/).
+   합성 BGM 은 useSynthBgm=false 로 꺼져 있다. */
+window.__EW_BGM_MANIFEST = {"hub": {"file": "assets/audio/hub.mp3", "volume": 0.5, "loop": true}, "forest": {"file": "assets/audio/forest.mp3", "volume": 0.55, "loop": true}, "cave": {"file": "assets/audio/cave.mp3", "volume": 0.55, "loop": true}, "volcano": {"file": "assets/audio/volcano.mp3", "volume": 0.55, "loop": true}, "snow": {"file": "assets/audio/snow.mp3", "volume": 0.55, "loop": true}, "desert": {"file": "assets/audio/desert.mp3", "volume": 0.55, "loop": true}, "deepsea": {"file": "assets/audio/deepsea.mp3", "volume": 0.55, "loop": true}, "sky": {"file": "assets/audio/sky.mp3", "volume": 0.55, "loop": true}, "demon": {"file": "assets/audio/demon.mp3", "volume": 0.55, "loop": true}};
 window.__EW_AUDIO_EMBED = window.__EW_AUDIO_EMBED || {};
 </script>
 <script>

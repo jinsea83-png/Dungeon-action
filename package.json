@@ -1,9 +1,9 @@
 {
   "name": "dungeon-blaze",
-  "version": "3.0.3",
-  "androidVersionCode": 6,
+  "version": "3.0.4",
+  "androidVersionCode": 7,
   "private": true,
-  "description": "《던전 블레이즈 (DUNGEON BLAZE)》 3단계 — 횡스크롤 파티 액션 RPG, 던파 모바일풍 메뉴(타이틀 → 직업 선택 → 메인 로비 허브 → 던전 출격·장비·스킬·상점) + 타이틀 로딩 정리 + BGM 실제 악기 MP3 슬롯(기본 무음). 직업 6종 · 8던전 × 5스테이지 · 18스킬 VFX · 몬스터 15종",
+  "description": "《던전 블레이즈 (DUNGEON BLAZE)》 3단계 — 횡스크롤 파티 액션 RPG, 던파 모바일풍 메뉴(타이틀 → 직업 선택 → 메인 로비 허브 → 던전 출격·장비·스킬·상점) + 타이틀 로딩 정리 + 실악기 BGM MP3 9종(외부 파일 assets/audio/*.mp3 참조, hub·forest·cave·volcano·snow·desert·deepsea·sky·demon). 직업 6종 · 8던전 × 5스테이지 · 18스킬 VFX · 몬스터 15종",
   "license": "UNLICENSED",
   "scripts": {
     "www": "python3 tools/prepare_www.py",

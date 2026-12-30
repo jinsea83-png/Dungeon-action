@@ -1,6 +1,6 @@
 {
  "static": {
-  "index_bytes": 9998340,
+  "index_bytes": 9999069,
   "under_10mb_decimal": true,
   "under_10mib": true,
   "css_back_hub_rule": true,
@@ -666,10 +666,10 @@
   "server_up": true,
   "available": true,
   "host": {
-   "text": "방 코드 73E76 — 친구에게 알려주세요! (최대 4인)",
-   "html": "방 코드 <b>73E76</b> — 친구에게 알려주세요! (최대 4인)",
+   "text": "방 코드 FVMYM — 친구에게 알려주세요! (최대 4인)",
+   "html": "방 코드 <b>FVMYM</b> — 친구에게 알려주세요! (최대 4인)",
    "party": {
-    "roomId": "73E76",
+    "roomId": "FVMYM",
     "playerId": "p1",
     "host": true,
     "es": true
@@ -679,9 +679,9 @@
    ]
   },
   "guest": {
-   "text": "방 73E76에 입장했어요. 방장이 시작하면 함께 출발합니다!",
+   "text": "방 FVMYM에 입장했어요. 방장이 시작하면 함께 출발합니다!",
    "party": {
-    "roomId": "73E76",
+    "roomId": "FVMYM",
     "host": false,
     "es": true
    },

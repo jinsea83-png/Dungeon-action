@@ -2,7 +2,7 @@
  "checks": {
   "static": {
    "size": {
-    "index_bytes": 9998340,
+    "index_bytes": 9999069,
     "index_mib": 9.54,
     "under_10mb_mib": true,
     "under_10mb_decimal": true
@@ -53,7 +53,13 @@
    "bgm": {
     "synth_off_by_default": true,
     "manifest_loader": true,
-    "empty_manifest_in_single": true,
+    "manifest_9_keys_in_single": true,
+    "manifest_external_files": true,
+    "manifest_volumes_loops": true,
+    "no_audio_inline_in_single": true,
+    "single_under_10m_decimal": true,
+    "audio_mp3_9_in_src": true,
+    "tracks_json_connected_9": true,
     "no_synth_start_when_off": true,
     "audio_dir": true,
     "web_hooks_5": true,
@@ -123,7 +129,7 @@
     "w": 880,
     "h": 760,
     "sampled": 18076,
-    "opaque": 4934,
+    "opaque": 4931,
     "rect": [
      35,
      208,
@@ -458,8 +464,8 @@
    },
    "during": {
     "kills": 3,
-    "enemies": 3,
-    "hp": 348,
+    "enemies": 1,
+    "hp": 360,
     "mp": 120
    },
    "after_exit": "hub",
@@ -467,32 +473,201 @@
    "errors": []
   },
   "bgm": {
+   "prepare_www": {
+    "code": 0,
+    "out": [
+     "[ok] www/index.html — 9,999,069 B",
+     "[ok] www/assets/audio/ — MP3 9종 11,626,485 B: hub.mp3, forest.mp3, cave.mp3, volcano.mp3, snow.mp3, desert.mp3, deepsea.mp3, sky.mp3, demon.mp3"
+    ]
+   },
    "initial": {
     "useSynthBgm": false,
     "musicTimer": false,
-    "manifest": [],
-    "trackKey": null,
-    "trackEl": false
+    "manifest": [
+     "hub",
+     "forest",
+     "cave",
+     "volcano",
+     "snow",
+     "desert",
+     "deepsea",
+     "sky",
+     "demon"
+    ],
+    "manifestObj": {
+     "hub": {
+      "file": "assets/audio/hub.mp3",
+      "volume": 0.5,
+      "loop": true
+     },
+     "forest": {
+      "file": "assets/audio/forest.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "cave": {
+      "file": "assets/audio/cave.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "volcano": {
+      "file": "assets/audio/volcano.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "snow": {
+      "file": "assets/audio/snow.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "desert": {
+      "file": "assets/audio/desert.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "deepsea": {
+      "file": "assets/audio/deepsea.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "sky": {
+      "file": "assets/audio/sky.mp3",
+      "volume": 0.55,
+      "loop": true
+     },
+     "demon": {
+      "file": "assets/audio/demon.mp3",
+      "volume": 0.55,
+      "loop": true
+     }
+    },
+    "audioEmbed": []
    },
-   "after_lobby_and_game_bgm": {
-    "t": false,
-    "musicTimer": false,
-    "bgmSet": true,
-    "ctxState": "suspended",
-    "afterStop": false
+   "files": {
+    "hub": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1297130
+    },
+    "forest": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1241122
+    },
+    "cave": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1233175
+    },
+    "volcano": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1353129
+    },
+    "snow": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1345194
+    },
+    "desert": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1281240
+    },
+    "deepsea": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1249060
+    },
+    "sky": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1321364
+    },
+    "demon": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 1305071
+    }
    },
-   "track_slot": {
-    "key": "hub",
+   "lobby": {
+    "screen": "hub",
+    "trackKey": "hub",
+    "src": "assets/audio/hub.mp3",
+    "curSrc": "http://127.0.0.1:37567/assets/audio/hub.mp3",
     "paused": false,
-    "synthTimer": false,
+    "readyState": 4,
+    "duration": 81,
     "loop": true,
-    "pausedAfterBg": true,
-    "wantResume": true,
-    "resumed": true,
-    "stopped": true
+    "volume": 0.4,
+    "muted": false,
+    "currentTime": 0.79,
+    "musicTimer": false,
+    "useSynthBgm": false
+   },
+   "hooks": {
+    "playing_before": true,
+    "pagehide_paused": true,
+    "pagehide_wasPlaying": true,
+    "pageshow_resumed": true,
+    "blur_paused": true,
+    "focus_resumed": true,
+    "visibility_paused": true,
+    "visibility_resumed": true,
+    "beforeunload_paused": true,
+    "focus_resumed2": true,
+    "freeze_paused": true,
+    "focus_resumed3": true
+   },
+   "world_select": {
+    "screen": "lobby",
+    "view": "world",
+    "tab": "forest",
+    "trackKey": "forest",
+    "src": "assets/audio/forest.mp3",
+    "paused": false
+   },
+   "forest": {
+    "screen": "game",
+    "dungeon": "forest",
+    "trackKey": "forest",
+    "src": "assets/audio/forest.mp3",
+    "curSrc": "http://127.0.0.1:37567/assets/audio/forest.mp3",
+    "paused": false,
+    "readyState": 4,
+    "duration": 77.5,
+    "loop": true,
+    "volume": 0.55,
+    "currentTime": 3.56,
+    "musicTimer": false
+   },
+   "back_hub": {
+    "screen": "hub",
+    "trackKey": "hub",
+    "src": "assets/audio/hub.mp3",
+    "paused": false
+   },
+   "mp3_responses": {
+    "hub.mp3": 206,
+    "forest.mp3": 206,
+    "cave.mp3": 200,
+    "volcano.mp3": 200,
+    "snow.mp3": 200,
+    "desert.mp3": 200,
+    "deepsea.mp3": 200,
+    "sky.mp3": 200,
+    "demon.mp3": 200
    },
    "pass": true,
-   "track_slot_ok": true,
    "errors": []
   },
   "portrait": {
@@ -924,6 +1099,1301 @@
     }
    },
    "pass": true
+  },
+  "save_compat": {
+   "v303_source": {
+    "git_show_code": 0,
+    "bytes": 9998340,
+    "commit": "ec62aec2ced473e7868c423c82a76da5b49b61d9 (v3.0.3 / versionCode 6)"
+   },
+   "prepare_www_code": 0,
+   "v303_save_key": "dungeon-action-save-v1",
+   "v303_save": {
+    "chars": {
+     "swordsman": {
+      "level": 17,
+      "exp": 340,
+      "gold": 24680,
+      "inventory": [
+       {
+        "uid": 98682,
+        "slot": "acc",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "부적",
+        "name": "수정 수호자 부적",
+        "stats": {
+         "atk": 18,
+         "crit": 8,
+         "hp": 27
+        },
+        "setId": 1
+       },
+       {
+        "uid": 98683,
+        "slot": "weapon",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "검",
+        "name": "수정 수호자 검",
+        "stats": {
+         "atk": 52,
+         "crit": 4,
+         "hp": 35
+        },
+        "setId": 1
+       },
+       {
+        "uid": 98684,
+        "slot": "armor",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "투구",
+        "name": "수정 수호자 투구",
+        "stats": {
+         "hp": 221,
+         "def": 9,
+         "atk": 4
+        },
+        "setId": 1
+       },
+       {
+        "uid": 98685,
+        "slot": "acc",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "목걸이",
+        "name": "수정 수호자 목걸이",
+        "stats": {
+         "atk": 18,
+         "crit": 8,
+         "hp": 27
+        },
+        "setId": 1
+       },
+       {
+        "uid": 98686,
+        "slot": "weapon",
+        "rarity": 3,
+        "tier": 5,
+        "kind": "도끼",
+        "name": "✧영웅의 숲의 파수꾼 도끼",
+        "stats": {
+         "atk": 64,
+         "crit": 6,
+         "hp": 44,
+         "def": 4
+        },
+        "setId": 0
+       },
+       {
+        "uid": 98687,
+        "slot": "armor",
+        "rarity": 1,
+        "tier": 4,
+        "kind": "로브",
+        "name": "숲의 파수꾼 로브",
+        "stats": {
+         "hp": 119,
+         "def": 5
+        },
+        "setId": 0
+       },
+       {
+        "uid": 98688,
+        "slot": "acc",
+        "rarity": 2,
+        "tier": 3,
+        "kind": "팔찌",
+        "name": "수정 수호자 팔찌",
+        "stats": {
+         "atk": 11,
+         "crit": 8,
+         "hp": 17
+        },
+        "setId": 1
+       },
+       {
+        "uid": 98689,
+        "slot": "potion",
+        "rarity": 0,
+        "tier": 0,
+        "name": "HP 포션",
+        "stats": {},
+        "count": 1
+       },
+       {
+        "uid": 98690,
+        "slot": "potion",
+        "rarity": 0,
+        "tier": 0,
+        "name": "HP 포션",
+        "stats": {},
+        "count": 1
+       }
+      ],
+      "equip": {
+       "weapon": {
+        "uid": 98680,
+        "slot": "weapon",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "총",
+        "name": "수정 수호자 총",
+        "stats": {
+         "atk": 52,
+         "crit": 4,
+         "hp": 35
+        },
+        "setId": 1,
+        "plus": 2
+       },
+       "armor": {
+        "uid": 98681,
+        "slot": "armor",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "로브",
+        "name": "수정 수호자 로브",
+        "stats": {
+         "hp": 221,
+         "def": 9,
+         "atk": 4
+        },
+        "setId": 1
+       },
+       "acc": null
+      },
+      "colors": {
+       "equip": null,
+       "skin": null,
+       "hair": null
+      }
+     }
+    },
+    "unlocked": 7,
+    "cleared": {
+     "0": 2,
+     "1": 1,
+     "2": 0,
+     "3": 2,
+     "4": 1,
+     "5": 0,
+     "6": 0
+    },
+    "diff": 1,
+    "name": "테스터",
+    "sound": true,
+    "gems": 1234,
+    "invCap": 50,
+    "gachaPity": 2,
+    "starterPack": true,
+    "lang": "ko",
+    "materials": {
+     "ore": 12,
+     "crystal": 5,
+     "core": 1
+    },
+    "special": {
+     "date": "",
+     "used": {}
+    },
+    "stamina": {
+     "cur": 17,
+     "adDate": "2026-12-29",
+     "lastAt": 1798593402596
+    },
+    "skillLv": {
+     "swordsman": [
+      3,
+      1,
+      0
+     ]
+    },
+    "skillSlots": {
+     "swordsman": [
+      2,
+      0,
+      1
+     ]
+    },
+    "attend": {
+     "lastDate": "2026-12-29",
+     "streak": 3
+    },
+    "daily": {
+     "date": "2026-12-30",
+     "run": 2,
+     "clear": 1,
+     "enh": 0,
+     "gacha": 0,
+     "claimed": {}
+    },
+    "mailClaimed": {
+     "welcome": true
+    },
+    "progressReset20261228": 1,
+    "progressFixV2": 1
+   },
+   "v303_errors": [],
+   "after_load": {
+    "mem": {
+     "chars": {
+      "swordsman": {
+       "level": 17,
+       "exp": 340,
+       "gold": 24680,
+       "inventory": [
+        {
+         "uid": 98682,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "부적",
+         "name": "수정 수호자 부적",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98683,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "검",
+         "name": "수정 수호자 검",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98684,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "투구",
+         "name": "수정 수호자 투구",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98685,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "목걸이",
+         "name": "수정 수호자 목걸이",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98686,
+         "slot": "weapon",
+         "rarity": 3,
+         "tier": 5,
+         "kind": "도끼",
+         "name": "✧영웅의 숲의 파수꾼 도끼",
+         "stats": {
+          "atk": 64,
+          "crit": 6,
+          "hp": 44,
+          "def": 4
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98687,
+         "slot": "armor",
+         "rarity": 1,
+         "tier": 4,
+         "kind": "로브",
+         "name": "숲의 파수꾼 로브",
+         "stats": {
+          "hp": 119,
+          "def": 5
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98688,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 3,
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
+         "stats": {
+          "atk": 11,
+          "crit": 8,
+          "hp": 17
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98689,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        },
+        {
+         "uid": 98690,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        }
+       ],
+       "equip": {
+        "weapon": {
+         "uid": 98680,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "총",
+         "name": "수정 수호자 총",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1,
+         "plus": 2
+        },
+        "armor": {
+         "uid": 98681,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "로브",
+         "name": "수정 수호자 로브",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        "acc": null
+       },
+       "colors": {
+        "equip": null,
+        "skin": null,
+        "hair": null
+       }
+      }
+     },
+     "unlocked": 7,
+     "cleared": {
+      "0": 2,
+      "1": 1,
+      "2": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0
+     },
+     "diff": 1,
+     "name": "테스터",
+     "sound": true,
+     "gems": 1234,
+     "invCap": 50,
+     "gachaPity": 2,
+     "starterPack": true,
+     "lang": "ko",
+     "materials": {
+      "ore": 12,
+      "crystal": 5,
+      "core": 1
+     },
+     "special": {
+      "date": "",
+      "used": {}
+     },
+     "stamina": {
+      "cur": 17,
+      "adDate": "2026-12-29",
+      "lastAt": 1798593402596
+     },
+     "skillLv": {
+      "swordsman": [
+       3,
+       1,
+       0
+      ]
+     },
+     "skillSlots": {
+      "swordsman": [
+       2,
+       0,
+       1
+      ]
+     },
+     "attend": {
+      "lastDate": "2026-12-29",
+      "streak": 3
+     },
+     "daily": {
+      "date": "2026-12-30",
+      "run": 2,
+      "clear": 1,
+      "enh": 0,
+      "gacha": 0,
+      "claimed": {}
+     },
+     "mailClaimed": {
+      "welcome": true
+     },
+     "progressReset20261228": 1,
+     "progressFixV2": 1
+    },
+    "stored": {
+     "chars": {
+      "swordsman": {
+       "level": 17,
+       "exp": 340,
+       "gold": 24680,
+       "inventory": [
+        {
+         "uid": 98682,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "부적",
+         "name": "수정 수호자 부적",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98683,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "검",
+         "name": "수정 수호자 검",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98684,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "투구",
+         "name": "수정 수호자 투구",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98685,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "목걸이",
+         "name": "수정 수호자 목걸이",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98686,
+         "slot": "weapon",
+         "rarity": 3,
+         "tier": 5,
+         "kind": "도끼",
+         "name": "✧영웅의 숲의 파수꾼 도끼",
+         "stats": {
+          "atk": 64,
+          "crit": 6,
+          "hp": 44,
+          "def": 4
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98687,
+         "slot": "armor",
+         "rarity": 1,
+         "tier": 4,
+         "kind": "로브",
+         "name": "숲의 파수꾼 로브",
+         "stats": {
+          "hp": 119,
+          "def": 5
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98688,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 3,
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
+         "stats": {
+          "atk": 11,
+          "crit": 8,
+          "hp": 17
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98689,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        },
+        {
+         "uid": 98690,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        }
+       ],
+       "equip": {
+        "weapon": {
+         "uid": 98680,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "총",
+         "name": "수정 수호자 총",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1,
+         "plus": 2
+        },
+        "armor": {
+         "uid": 98681,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "로브",
+         "name": "수정 수호자 로브",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        "acc": null
+       },
+       "colors": {
+        "equip": null,
+        "skin": null,
+        "hair": null
+       }
+      }
+     },
+     "unlocked": 7,
+     "cleared": {
+      "0": 2,
+      "1": 1,
+      "2": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0
+     },
+     "diff": 1,
+     "name": "테스터",
+     "sound": true,
+     "gems": 1234,
+     "invCap": 50,
+     "gachaPity": 2,
+     "starterPack": true,
+     "lang": "ko",
+     "materials": {
+      "ore": 12,
+      "crystal": 5,
+      "core": 1
+     },
+     "special": {
+      "date": "",
+      "used": {}
+     },
+     "stamina": {
+      "cur": 17,
+      "adDate": "2026-12-29",
+      "lastAt": 1798593402596
+     },
+     "skillLv": {
+      "swordsman": [
+       3,
+       1,
+       0
+      ]
+     },
+     "skillSlots": {
+      "swordsman": [
+       2,
+       0,
+       1
+      ]
+     },
+     "attend": {
+      "lastDate": "2026-12-29",
+      "streak": 3
+     },
+     "daily": {
+      "date": "2026-12-30",
+      "run": 2,
+      "clear": 1,
+      "enh": 0,
+      "gacha": 0,
+      "claimed": {}
+     },
+     "mailClaimed": {
+      "welcome": true
+     },
+     "progressReset20261228": 1,
+     "progressFixV2": 1
+    },
+    "key": "dungeon-action-save-v1",
+    "version": 9
+   },
+   "hub_ui": {
+    "screen": "hub",
+    "job": "swordsman",
+    "nick": "테스터",
+    "lv": "Lv.17",
+    "gold": "🪙 24,680",
+    "gems": "💎 1,234",
+    "progress": "⭐ 8/40 · 🏆 13/120",
+    "expectProgress": "⭐ 8/40 · 🏆 13/120",
+    "equip": {
+     "weapon": {
+      "uid": 98680,
+      "slot": "weapon",
+      "rarity": 2,
+      "tier": 6,
+      "kind": "총",
+      "name": "수정 수호자 총",
+      "stats": {
+       "atk": 52,
+       "crit": 4,
+       "hp": 35
+      },
+      "setId": 1,
+      "plus": 2
+     },
+     "armor": {
+      "uid": 98681,
+      "slot": "armor",
+      "rarity": 2,
+      "tier": 6,
+      "kind": "로브",
+      "name": "수정 수호자 로브",
+      "stats": {
+       "hp": 221,
+       "def": 9,
+       "atk": 4
+      },
+      "setId": 1
+     },
+     "acc": null
+    },
+    "invLen": 9,
+    "power": "3,032"
+   },
+   "after_reload": {
+    "mem": {
+     "chars": {
+      "swordsman": {
+       "level": 17,
+       "exp": 340,
+       "gold": 24680,
+       "inventory": [
+        {
+         "uid": 98682,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "부적",
+         "name": "수정 수호자 부적",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98683,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "검",
+         "name": "수정 수호자 검",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98684,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "투구",
+         "name": "수정 수호자 투구",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98685,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "목걸이",
+         "name": "수정 수호자 목걸이",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98686,
+         "slot": "weapon",
+         "rarity": 3,
+         "tier": 5,
+         "kind": "도끼",
+         "name": "✧영웅의 숲의 파수꾼 도끼",
+         "stats": {
+          "atk": 64,
+          "crit": 6,
+          "hp": 44,
+          "def": 4
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98687,
+         "slot": "armor",
+         "rarity": 1,
+         "tier": 4,
+         "kind": "로브",
+         "name": "숲의 파수꾼 로브",
+         "stats": {
+          "hp": 119,
+          "def": 5
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98688,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 3,
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
+         "stats": {
+          "atk": 11,
+          "crit": 8,
+          "hp": 17
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98689,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        },
+        {
+         "uid": 98690,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        }
+       ],
+       "equip": {
+        "weapon": {
+         "uid": 98680,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "총",
+         "name": "수정 수호자 총",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1,
+         "plus": 2
+        },
+        "armor": {
+         "uid": 98681,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "로브",
+         "name": "수정 수호자 로브",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        "acc": null
+       },
+       "colors": {
+        "equip": null,
+        "skin": null,
+        "hair": null
+       }
+      }
+     },
+     "unlocked": 7,
+     "cleared": {
+      "0": 2,
+      "1": 1,
+      "2": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0
+     },
+     "diff": 1,
+     "name": "테스터",
+     "sound": true,
+     "gems": 1234,
+     "invCap": 50,
+     "gachaPity": 2,
+     "starterPack": true,
+     "lang": "ko",
+     "materials": {
+      "ore": 12,
+      "crystal": 5,
+      "core": 1
+     },
+     "special": {
+      "date": "",
+      "used": {}
+     },
+     "stamina": {
+      "cur": 17,
+      "adDate": "2026-12-29",
+      "lastAt": 1798593402596
+     },
+     "skillLv": {
+      "swordsman": [
+       3,
+       1,
+       0
+      ]
+     },
+     "skillSlots": {
+      "swordsman": [
+       2,
+       0,
+       1
+      ]
+     },
+     "attend": {
+      "lastDate": "2026-12-29",
+      "streak": 3
+     },
+     "daily": {
+      "date": "2026-12-30",
+      "run": 2,
+      "clear": 1,
+      "enh": 0,
+      "gacha": 0,
+      "claimed": {}
+     },
+     "mailClaimed": {
+      "welcome": true
+     },
+     "progressReset20261228": 1,
+     "progressFixV2": 1
+    },
+    "stored": {
+     "chars": {
+      "swordsman": {
+       "level": 17,
+       "exp": 340,
+       "gold": 24680,
+       "inventory": [
+        {
+         "uid": 98682,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "부적",
+         "name": "수정 수호자 부적",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98683,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "검",
+         "name": "수정 수호자 검",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98684,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "투구",
+         "name": "수정 수호자 투구",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98685,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "목걸이",
+         "name": "수정 수호자 목걸이",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98686,
+         "slot": "weapon",
+         "rarity": 3,
+         "tier": 5,
+         "kind": "도끼",
+         "name": "✧영웅의 숲의 파수꾼 도끼",
+         "stats": {
+          "atk": 64,
+          "crit": 6,
+          "hp": 44,
+          "def": 4
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98687,
+         "slot": "armor",
+         "rarity": 1,
+         "tier": 4,
+         "kind": "로브",
+         "name": "숲의 파수꾼 로브",
+         "stats": {
+          "hp": 119,
+          "def": 5
+         },
+         "setId": 0
+        },
+        {
+         "uid": 98688,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 3,
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
+         "stats": {
+          "atk": 11,
+          "crit": 8,
+          "hp": 17
+         },
+         "setId": 1
+        },
+        {
+         "uid": 98689,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        },
+        {
+         "uid": 98690,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        }
+       ],
+       "equip": {
+        "weapon": {
+         "uid": 98680,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "총",
+         "name": "수정 수호자 총",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1,
+         "plus": 2
+        },
+        "armor": {
+         "uid": 98681,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "로브",
+         "name": "수정 수호자 로브",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        "acc": null
+       },
+       "colors": {
+        "equip": null,
+        "skin": null,
+        "hair": null
+       }
+      }
+     },
+     "unlocked": 7,
+     "cleared": {
+      "0": 2,
+      "1": 1,
+      "2": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0
+     },
+     "diff": 1,
+     "name": "테스터",
+     "sound": true,
+     "gems": 1234,
+     "invCap": 50,
+     "gachaPity": 2,
+     "starterPack": true,
+     "lang": "ko",
+     "materials": {
+      "ore": 12,
+      "crystal": 5,
+      "core": 1
+     },
+     "special": {
+      "date": "",
+      "used": {}
+     },
+     "stamina": {
+      "cur": 17,
+      "adDate": "2026-12-29",
+      "lastAt": 1798593402596
+     },
+     "skillLv": {
+      "swordsman": [
+       3,
+       1,
+       0
+      ]
+     },
+     "skillSlots": {
+      "swordsman": [
+       2,
+       0,
+       1
+      ]
+     },
+     "attend": {
+      "lastDate": "2026-12-29",
+      "streak": 3
+     },
+     "daily": {
+      "date": "2026-12-30",
+      "run": 2,
+      "clear": 1,
+      "enh": 0,
+      "gacha": 0,
+      "claimed": {}
+     },
+     "mailClaimed": {
+      "welcome": true
+     },
+     "progressReset20261228": 1,
+     "progressFixV2": 1
+    },
+    "key": "dungeon-action-save-v1",
+    "version": 9
+   },
+   "v304_errors": [],
+   "load_vs_v303": {
+    "unlocked": true,
+    "cleared": true,
+    "gems": true,
+    "gachaPity": true,
+    "name": true,
+    "diff": true,
+    "materials": true,
+    "skillLv": true,
+    "skillSlots": true,
+    "attend": true,
+    "mailClaimed": true,
+    "invCap": true,
+    "starterPack": true,
+    "lang": true,
+    "chars": true,
+    "daily": true,
+    "stamina_not_decreased": true,
+    "missing_keys": [],
+    "added_keys": []
+   },
+   "stored_vs_mem": {
+    "unlocked": true,
+    "cleared": true,
+    "gems": true,
+    "gachaPity": true,
+    "name": true,
+    "diff": true,
+    "materials": true,
+    "skillLv": true,
+    "skillSlots": true,
+    "attend": true,
+    "mailClaimed": true,
+    "invCap": true,
+    "starterPack": true,
+    "lang": true,
+    "chars": true,
+    "daily": true,
+    "stamina_not_decreased": true,
+    "missing_keys": [],
+    "added_keys": []
+   },
+   "reload_vs_v303": {
+    "unlocked": true,
+    "cleared": true,
+    "gems": true,
+    "gachaPity": true,
+    "name": true,
+    "diff": true,
+    "materials": true,
+    "skillLv": true,
+    "skillSlots": true,
+    "attend": true,
+    "mailClaimed": true,
+    "invCap": true,
+    "starterPack": true,
+    "lang": true,
+    "chars": true,
+    "daily": true,
+    "stamina_not_decreased": true,
+    "missing_keys": [],
+    "added_keys": []
+   },
+   "reload_vs_v303_stored": {
+    "unlocked": true,
+    "cleared": true,
+    "gems": true,
+    "gachaPity": true,
+    "name": true,
+    "diff": true,
+    "materials": true,
+    "skillLv": true,
+    "skillSlots": true,
+    "attend": true,
+    "mailClaimed": true,
+    "invCap": true,
+    "starterPack": true,
+    "lang": true,
+    "chars": true,
+    "daily": true,
+    "stamina_not_decreased": true,
+    "missing_keys": [],
+    "added_keys": []
+   },
+   "ui_checks": {
+    "screen_hub": true,
+    "nick": true,
+    "lv": true,
+    "gold": true,
+    "gems": true,
+    "progress": true,
+    "equip_weapon_kept": true,
+    "equip_armor_kept": true,
+    "inv_len": true
+   },
+   "pass": true,
+   "errors": []
   }
  },
  "errors": [],
@@ -936,7 +2406,8 @@
    "combat": true,
    "bgm": true,
    "portrait": true,
-   "readability": true
+   "readability": true,
+   "save_compat": true
   },
   "errors": 0
  }

@@ -1,18 +1,19 @@
 # 던전 블레이즈 (DUNGEON BLAZE) — 3단계: 던파 모바일 레퍼런스 메뉴 개편 + 타이틀 로딩 정리
 
-> **3단계(메뉴 개편)**: `타이틀 → 직업/캐릭터 선택 → 메인 로비 허브 → 던전 출격(월드→스테이지)` 구조 + 「장비 · 가방」「스킬」「상점 · 보상」 대형 타일(4× 슈퍼샘플링 한글 베이크) + 상단 퀵메뉴(출석·미션·우편함·설정) + 타이틀 로딩 게이지 바 정리 + BGM 실제 악기 MP3 슬롯(기본 무음).
+> **3단계(메뉴 개편)**: `타이틀 → 직업/캐릭터 선택 → 메인 로비 허브 → 던전 출격(월드→스테이지)` 구조 + 「장비 · 가방」「스킬」「상점 · 보상」 대형 타일(4× 슈퍼샘플링 한글 베이크) + 상단 퀵메뉴(출석·미션·우편함·설정) + 타이틀 로딩 게이지 바 정리 + **실악기 BGM MP3 9종 연결(v3.0.4 · 외부 파일 `assets/audio/*.mp3` 참조, `AudioSys.useSynthBgm=false` 유지)**.
 > 기준: `main` 커밋 `5729fcb3…`(2F 완료본). 직업 6종(검사·창술사·마법사·힐러·거너·격투가), 8던전 × 5스테이지 = 총 40스테이지, 최대 4인 파티. 전투 엔진·몬스터 15종·18스킬 VFX·금빛 주먹 버튼·세이브 100% 유지.
 
 ## 저장소 구성
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | **단독 실행본** (9,998,340 B = 9.54 MiB, 모든 이미지·코드 인라인, 외부 파일 없음) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.3 반영) |
+| `index.html` | **단독 실행본** (9,999,069 B = 9.54 MiB, 이미지·코드 인라인 · BGM MP3 9종은 `assets/audio/*.mp3` 외부 참조) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.4 반영) |
 | `src/` | 소스 빌드 (`src/index.html` + `config.js`·`game.js`·`style.css`·`server.js` + `assets/`) |
 | `src/assets/hub/` | 허브 대형 타일 4종 `tile-{dungeon,gear,skill,shop}.webp` (444×456, 한글 4× 슈퍼샘플 베이크) |
-| `src/assets/audio/` | **BGM 실제 악기 MP3 슬롯** — `tracks.json`(슬롯 정의) · `tracks.js`(`__EW_BGM_MANIFEST`) · `README.md`(연결 방법) |
+| `src/assets/audio/` | **BGM 실제 악기 MP3 9종** — `hub·forest·cave·volcano·snow·desert·deepsea·sky·demon` `.mp3`(합계 11,626,485 B) · `tracks.json`(슬롯 정의·`connected` 9키) · `tracks.js`(`__EW_BGM_MANIFEST`) · `README.md`(연결 방법) |
 | `tools/art3_menu/` | 타일 베이크 빌더 `build_tiles.py` + 원본 일러스트 `raw/` + 미리보기 `preview/` |
-| `tools/build_single_3.py` | `src/` → 단독 `index.html` 재조립(이미지 data URL·시트 임베드·BGM 매니페스트·`backup/index_2f.html` 1회 보존) |
+| `tools/build_single_3.py` | `src/` → 단독 `index.html` 재조립(이미지 data URL·시트 임베드·BGM 매니페스트 9키만 기록·MP3 base64 인라인 금지·`backup/index_2f.html` 1회 보존) |
+| `tools/prepare_www.py` | `www/index.html` + `www/assets/audio/*.mp3` 9종 준비 (`__EW_BGM_MANIFEST` 의 파일 목록을 그대로 복사) |
 | `qa/` | `report_menu.md` · `qa_results_menu.json` · `_scripts/qa_stage3_menu.py` · `screenshots/` |
 | `backup/index_2f.html` | 이전 단계(2F) 단독본 — 전→후 비교/폴백 기준 |
 | `resources/`, `capacitor.config.ts`, `package.json` | Android 패키징 설정(이전 단계 그대로) |
@@ -40,7 +41,7 @@
 
 ### ⑤ 공통 음악 규칙 (BGM 기본 무음 + MP3 슬롯)
 - `AudioSys.useSynthBgm = false` — 합성(오실레이터) BGM 은 기본 무음. `startBgm()` 은 `window.__EW_BGM_MANIFEST` 에 실제 음원 슬롯이 있을 때만 `<audio>` 로 재생.
-- `src/assets/audio/` 에 `tracks.json`·`tracks.js`·`README.md` — `<key>.mp3` 를 넣고 `python3 tools/build_single_3.py` 실행 시 매니페스트·base64 자동 임베드.
+- `src/assets/audio/` 에 `tracks.json`·`tracks.js`·`README.md` + 실악기 MP3 9종 — v3.0.4 부터 **외부 파일 참조**: 빌드가 `__EW_BGM_MANIFEST`(경로·볼륨·루프 9키)만 기록하고 base64 인라인은 하지 않는다. `prepare_www.py` 가 `www/assets/audio/` 로 MP3 를 함께 복사한다.
 - BGM 즉시 정지 훅 유지(웹 5종 `visibilitychange`·`pagehide`·`blur`·`beforeunload`·`freeze` + Capacitor 2종 `appStateChange`·`backButton` → `AudioSys.suspendForBackground()`) — 이제 `<audio>` 트랙도 함께 pause/재개.
 
 ### ⑥ 유지 항목 (회귀 0건)
@@ -74,9 +75,25 @@
 - **③ 방 만들기 `undefined`**: Capacitor 앱은 `https://localhost` 로 서빙돼 `Net.available` 이 true 로 오판 → `WebViewLocalServer` 가 `index.html`(HTML 200)을 돌려주고 `res.json().catch(()=>({}))` 가 삼켜 `방 코드 undefined` 가 출력되던 문제. `Net` 에 Content-Type `application/json` 확인·파싱 실패 즉시 오프라인 오류 처리, `window.Capacitor.isNativePlatform()` 이면 파티 서버 없음으로 판단, `createRoom`/`joinRoom` 에서 `roomId`(영문·숫자 2~10자)·`playerId` 를 엄격 검증하고 실패 시 오프라인 안내 문구("현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.")만 표시. `joinRoomStream` 도 빈 값이면 SSE 를 열지 않음. 별도 서버는 `window.DB_PARTY_SERVER` 로 지정 가능.
 - 단독 `index.html` **9,998,340 B (9.54 MiB, ≤ 10,000,000 B)** · `qa_stage3_menu.py all` 7/7 PASS · 신규 `qa/_scripts/qa_v303_ui_party.py` 6/6 PASS (가상 뷰포트 960×412·412×915·884×1104, Capacitor/정적 http 모의, 전 메뉴 버튼 전수, 실제 `server.js` 방 생성·입장) · 캡처 `downloads/db-3-fixed-world-v303.png` · `db-3-fixed-stage-v303.png` · `db-3-fixed-room-v303.png`.
 
+## v3.0.4 (versionCode 7) — 실악기 BGM 9종 연결 (외부 파일 참조) · 이전 세이브 호환 검증 (2026-12-30)
+
+- **수신 음원 9종**: 2026-12-30 09:59 수신 폴더의 `0-hub.mp3` … `3-demon.mp3` → `src/assets/audio/<key>.mp3` 로 복사. `5-SHA256SUMS.txt` 대조 **9/9 일치**. 합계 **11,626,485 B (11.09 MiB)** · 44.1 kHz 스테레오 128 kbps CBR · 77.0~84.5 s.
+- **10MB 제한 보호(핵심)**: MP3 는 단독 `index.html` 에 base64 인라인하지 않았다. `tools/build_single_3.py` 를 외부 참조 모드로 변경 —
+  `window.__EW_BGM_MANIFEST = { hub: {file:"assets/audio/hub.mp3", volume:0.5, loop:true}, forest: {...0.55}, … }` **9키 메타데이터만 기록**, `window.__EW_AUDIO_EMBED` 는 빈 객체로 남기고 `data:audio/` 가 있으면 빌드 실패(assert).
+  `tracks.json` `connected` 9키(`hub·forest·cave·volcano·snow·desert·deepsea·sky·demon`) · `tracks.js` 도 같은 매니페스트로 갱신.
+- **배포 위치 3곳**: `src/assets/audio/*.mp3`(저장소) · `www/assets/audio/*.mp3`(`tools/prepare_www.py` 가 `__EW_BGM_MANIFEST` 파일 목록대로 복사) · `android/app/src/main/assets/public/assets/audio/*.mp3`(`npx cap sync android`, APK 내부).
+- **재생 경로(기존 코드 그대로 동작)**: `AudioSys._playTrack(key)` 가 `__EW_AUDIO_EMBED`(비어 있음) → `man.file`(`assets/audio/<key>.mp3`) 순으로 `<audio>` `src` 를 잡는다. `AudioSys.useSynthBgm = false` 유지(합성 BGM 금지). 타이틀→허브(`gotoHub`)에서 `hub`, 던전 월드 선택·전투 진입에서 해당 던전 키(`DUNGEONS[id].bgm`)로 전환. 웹 5종·Capacitor 2종 백그라운드/뒤로가기 즉시 정지 훅은 변경 없음(`<audio>` pause + WebAudio suspend).
+- **버전**: `package.json` `3.0.4` / `androidVersionCode 7` · `android/app/build.gradle` `versionName "3.0.4"` / `versionCode 7` (이전 `3.0.3`/`6`).
+- **QA 신규 BGM(`checks.bgm`)**: `prepare_www.py` 로 만든 `www/` 를 HTTP 로 서빙해 검증 — 매니페스트 9키·`useSynthBgm=false`·`__EW_AUDIO_EMBED` 빈 객체 · 9파일 `fetch` 200 OK·`audio/mpeg`·바이트 수 일치 · 허브 진입 시 `trackKey='hub'`·`src=assets/audio/hub.mp3`·`paused=false`·`readyState=4`·`duration=81.0`·`loop=true` (미디어 Range 요청 206) · `pagehide`/`blur`/`visibilitychange(hidden)`/`beforeunload`/`freeze` 각각 **즉시 pause** → 복귀 이어서 재생 · 어둠의 숲 진입 시 `trackKey='forest'`·`forest.mp3`·`duration=77.5` · 종료 후 허브 복귀 시 `hub` 로 전환 · 콘솔/페이지 에러 0.
+- **QA 신규 세이브 호환(`checks.save_compat`)**: git 이력의 **v3.0.3 단독 실행본(`ec62aec:index.html`, 9,998,340 B)** 에서 실제로 만든 세이브(클리어 0~6번·`unlocked 7`·`Lv.17`·`gold 24,680`·`gems 1,234`·장비 2종 장착(무기 +2)·인벤 9칸·재료·스킬 Lv/슬롯·출석 streak 3·우편 수령)를 v3.0.4 에 주입 → **진행도·재화·장비·인벤토리·스킬·출석·우편 기록 전 항목 동일(유실 0·누락 키 0)** · 허브 UI `테스터 / Lv.17 / 24,680 / 1,234 / ⭐ 8/40 · 🏆 13/120` 일치 · v3.0.4 에서 `persist()` 후 새로고침(재주입 없음)에도 동일. `SAVE_KEY = dungeon-action-save-v1` 유지.
+- **회귀**: `qa_stage3_menu.py all` 8/8 PASS(기존 7묶음 + `save_compat`) · `qa_v303_ui_party.py` 6/6 PASS · 에러 0.
+- 단독 `index.html` **9,999,069 B (9.54 MiB, ≤ 10,000,000 B, 여유 931 B)** · MP3 base64 인라인 0 B.
+- **APK**: `com.dungeonblaze.game` · `versionName 3.0.4` / `versionCode 7` · `www/index.html`(9,999,069 B) + `assets/public/assets/audio/*.mp3` 9종 포함 → `downloads/dungeon-blaze-3-menu.apk` 덮어쓰기(이전 `v3.0.3` 은 `work/db-3/backup-v303-dungeon-blaze-3-menu.apk` 로 백업).
+- **미검증 한계**: 실기기(갤럭시 폴드7) 설치·청음 미수행 · MP3 루프 경계 청음 미검증(제작 노트 기준 2.0 s 크로스페이드 접합) · 하드웨어 뒤로가기 버튼 실동작 미검증(소스 훅·Capacitor 모의까지) · 단독 `index.html` 만 따로 옮길 때는 `assets/audio/` 폴더를 동반해야 함.
+
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 
-- **QA 7개 묶음 전부 PASS**: `static` · `title_loading` · `hub` · `combat` · `bgm` · `portrait` · `readability` · 콘솔/페이지 에러 0건.
+- **QA 8개 묶음 전부 PASS**: `static` · `title_loading` · `hub` · `combat` · `bgm` · `save_compat` · `portrait` · `readability` · 콘솔/페이지 에러 0건.
 - 대표 스크린샷: `qa/screenshots/title_menu_1280x720.png` · `lobby_hub_1280x720.png` · `dungeon_select_1280x720.png` · `combat_check_1280x720.png` · `portrait_412x915_lobby.png` (+ 스킬·출석·미션·우편함·상점·인벤토리·파이터 허브).
 - 가독성: §4 전→후 비교표 (타일 제목 표시 35.67px · 닉 32px · 전투력 37.33px · 대비 9.45~16.75:1 · 터치 타겟 296×305 / 77×53 / 116×48).
 - 용량: 단독 `index.html` **9,912,533 B (9.45 MiB)** ≤ 10,000,000 B. 타일 4종 추가분은 스킬 아이콘 18종 PNG→WebP(q92) 재포장으로 상쇄(보정② 썸네일 1종 교체로 +64,975 B).
@@ -87,6 +104,7 @@
 ```bash
 cd downloads/dungeon-blaze-3-menu
 python3 tools/art3_menu/build_tiles.py     # (선택) 허브 타일 4종 재베이크
-python3 tools/build_single_3.py            # src/ → 단독 index.html
-python3 qa/_scripts/qa_stage3_menu.py all  # Playwright QA + 스크린샷
+python3 tools/build_single_3.py            # src/ → 단독 index.html (BGM 매니페스트 9키 · MP3 인라인 0)
+python3 tools/prepare_www.py               # www/index.html + www/assets/audio/*.mp3 9종
+python3 qa/_scripts/qa_stage3_menu.py all  # Playwright QA(8묶음: static·title_loading·hub·combat·bgm·save_compat·portrait·readability) + 스크린샷
 ```

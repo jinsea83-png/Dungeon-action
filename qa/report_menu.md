@@ -279,3 +279,26 @@ python3 qa/_scripts/qa_stage3_menu.py all # Playwright QA + 스크린샷
 - 실제 악기 MP3 는 아직 제공되지 않아 **실음원 재생은 무음 WAV 슬롯 테스트로만 검증**했다(실제 MP3 파일 재생은 파일 투입 후 확인 필요).
 - 2인 파티 서버 실접속 QA 는 이번에도 미수행(기존과 동일한 범위).
 - `tools/android/MainActivity.java` 템플릿은 저장소에 포함돼 있지 않아(`android/` gitignore) 이번 단계에서 수정하지 않았다. Java 훅은 그대로 `AudioSys.suspendForBackground()` 를 호출하며, 그 함수가 이제 `<audio>` 트랙까지 함께 정지시킨다.
+
+---
+
+## 7. v3.0.4 — 실악기 BGM 9종 외부 파일 연결 · 이전 세이브 호환 QA (2026-12-30)
+
+- **음원**: `src/assets/audio/{hub,forest,cave,volcano,snow,desert,deepsea,sky,demon}.mp3` 9종 · 합계 11,626,485 B (11.09 MiB) · `5-SHA256SUMS.txt` 9/9 일치.
+- **외부 참조(10MB 제한 보호)**: `tools/build_single_3.py` 가 `__EW_BGM_MANIFEST` 9키(`file`·`volume`·`loop`)만 기록하고 MP3 는 base64 인라인 0 B(`data:audio/` assert). 단독 `index.html` **9,999,069 B (9.54 MiB, ≤ 10,000,000 B)**.
+- **배포**: `src/assets/audio/*.mp3` → `tools/prepare_www.py` 로 `www/assets/audio/*.mp3` → `npx cap sync android` 로 `android/app/src/main/assets/public/assets/audio/*.mp3` → APK 내부.
+- **QA `checks.bgm`** (`www/` HTTP 서빙):
+  - `initial`: `useSynthBgm=false`, `musicTimer=false`, 매니페스트 9키, `__EW_AUDIO_EMBED` 빈 객체.
+  - `files`: 9종 모두 `fetch` 200 · `audio/mpeg` · 바이트 수 일치(허브 1,297,130 … 데몬 1,305,071).
+  - `lobby`: 허브 진입 → `trackKey='hub'` · `src='assets/audio/hub.mp3'` · `paused=false` · `readyState=4` · `duration=81.0` · `loop=true` · `volume=0.4` (0.5×0.8) · `musicTimer=false`.
+  - `hooks`: `playing_before=true` → `pagehide` pause(wasPlaying) → `pageshow` 재생 · `blur` pause → `focus` 재생 · `visibilitychange(hidden)` pause → 복귀 재생 · `beforeunload` pause → `focus` 재생 · `freeze` pause → `focus` 재생 (모두 즉시 pause·복귀 성공).
+  - `world_select`/`forest`: 어둠의 숲 선택·전투 진입 → `trackKey='forest'` · `src='assets/audio/forest.mp3'` · `paused=false` · `duration=77.5` · `loop=true` · `musicTimer=false`; 미디어 Range 응답 `hub.mp3`/`forest.mp3` 206(정상).
+  - `back_hub`: ✕ 종료 → 허브 복귀 시 `hub` 로 전환·재생.
+- **QA `checks.save_compat`** (v3.0.3 `ec62aec:index.html` → v3.0.4):
+  - v3.0.3 에서 만든 세이브: `cleared {0:2,1:1,2:0,3:2,4:1,5:0,6:0}`, `unlocked 7`, `diff 1`, `chars.swordsman {level:17, exp:340, gold:24680, equip: 무기(r2,tier6,+2)·방어구(r2,tier6), inventory 9칸}`, `gems 1234`, `gachaPity 2`, `name '테스터'`, `materials {12,5,1}`, `skillLv [3,1,0]`, `skillSlots [2,0,1]`, `attend {lastDate:'2026-12-29', streak:3}`, `daily`, `mailClaimed {welcome:true}`, `stamina.cur 17`, `invCap 50`, `lang 'ko'`.
+  - v3.0.4 로드 직후 in-memory·localStorage 저장본: 위 16개 항목 **전부 동일**(`load_vs_v303` all true · `missing_keys []` · `added_keys []`) · 스태미나 비감소.
+  - 허브 UI: `hub-nick '테스터'` · `hub-lv 'Lv.17'` · `hub-gold 24,680` · `hub-gems 1,234` · `hub-progress '⭐ 8/40 · 🏆 13/120'`(= save.cleared/unlocked 로 계산한 기대값) · 장착 무기(+2, r2) · 방어구(r2) · 인벤 9칸 유지.
+  - `persist()` 후 새로고침(세이브 재주입 없음): v3.0.3 세이브와 다시 비교해 전 항목 동일(`reload_vs_v303` all true).
+  - `SAVE_KEY='dungeon-action-save-v1'` 동일 · 콘솔/페이지 에러 0.
+- **회귀**: `qa_stage3_menu.py all` → `static` · `title_loading` · `hub` · `combat` · `bgm` · `save_compat` · `portrait` · `readability` **8/8 PASS**, errors 0. `qa_v303_ui_party.py` → `static` · `main` · `viewports` · `native_sim` · `buttons` · `real_server` **6/6 PASS**.
+- **스크린샷**: `qa/screenshots/bgm_forest_1280x720.png` (어둠의 숲 전투 + forest.mp3 재생 상태).

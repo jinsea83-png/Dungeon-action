@@ -12,6 +12,9 @@ import os
 import pathlib
 import re
 import socketserver
+import subprocess
+import sys
+import tempfile
 import threading
 import time
 
@@ -160,10 +163,27 @@ def run_static():
         'mail': 'id="screen-mail"' in src_idx and 'function claimMail(' in src_game,
         'daily_hooks': all(x in src_game for x in ["dailyInc('run')", "dailyInc('clear')", "dailyInc('enh')", "dailyInc('gacha')"]),
     }
+    BGM_KEYS = ['hub', 'forest', 'cave', 'volcano', 'snow', 'desert', 'deepsea', 'sky', 'demon']
+    mm = re.search(r'window\.__EW_BGM_MANIFEST = (\{.*?\});', single, re.S)
+    try:
+        single_manifest = json.loads(mm.group(1)) if mm else {}
+    except Exception:
+        single_manifest = {}
+    try:
+        tj = json.loads((ROOT / 'src' / 'assets' / 'audio' / 'tracks.json').read_text(encoding='utf-8'))
+    except Exception:
+        tj = {}
     st['bgm'] = {
         'synth_off_by_default': 'useSynthBgm: false' in src_game,
         'manifest_loader': 'window.__EW_BGM_MANIFEST' in src_game and '_playTrack(key)' in src_game,
-        'empty_manifest_in_single': 'window.__EW_BGM_MANIFEST = {}' in single,
+        # v3.0.4: 실악기 BGM 9종 외부 파일 참조(매니페스트 9키 · MP3 base64 인라인 0)
+        'manifest_9_keys_in_single': sorted(single_manifest.keys()) == sorted(BGM_KEYS),
+        'manifest_external_files': all(single_manifest.get(k, {}).get('file') == f'assets/audio/{k}.mp3' for k in BGM_KEYS),
+        'manifest_volumes_loops': (single_manifest.get('hub', {}).get('volume') == 0.5 and all(single_manifest.get(k, {}).get('volume') == 0.55 for k in BGM_KEYS[1:]) and all(single_manifest.get(k, {}).get('loop') is True for k in BGM_KEYS)),
+        'no_audio_inline_in_single': ('data:audio/' not in single) and ('window.__EW_AUDIO_EMBED = {' not in single),
+        'single_under_10m_decimal': sz <= 10_000_000,
+        'audio_mp3_9_in_src': all((ROOT / 'src' / 'assets' / 'audio' / f'{k}.mp3').exists() for k in BGM_KEYS),
+        'tracks_json_connected_9': (tj.get('connected') == BGM_KEYS),
         'no_synth_start_when_off': "if (!this.useSynthBgm) { if (this.musicTimer) this.stopSynthBgmOnly(); return; }" in src_game,
         'audio_dir': all((ROOT / 'src' / 'assets' / 'audio' / f).exists() for f in ['README.md', 'tracks.js', 'tracks.json']),
         'web_hooks_5': all(x in src_game for x in ["addEventListener('pagehide'", "addEventListener('blur'", "addEventListener('beforeunload'", "addEventListener('freeze'", "addEventListener('visibilitychange'"]),
@@ -462,46 +482,225 @@ def run_combat(p):
 
 # ---------------------------------------------------------------- BGM + suspend
 def run_bgm(p):
+    """v3.0.4 — 실악기 BGM 9종(외부 파일 assets/audio/*.mp3) 연결 · 로드(200 OK) · 즉시 정지 훅 검증.
+
+    tools/prepare_www.py 산출물(www/index.html + www/assets/audio/*.mp3 9종)을 HTTP 로 서빙해
+    실제 <audio> 로드·재생과 pagehide/blur/visibilitychange(hidden)/beforeunload/freeze 즉시 pause 를 검사한다.
+    """
     res = load_res()
     out = {}
+    BGM_KEYS = ['hub', 'forest', 'cave', 'volcano', 'snow', 'desert', 'deepsea', 'sky', 'demon']
+    EXPECT_BYTES = {'hub': 1297130, 'forest': 1241122, 'cave': 1233175, 'volcano': 1353129, 'snow': 1345194,
+                    'desert': 1281240, 'deepsea': 1249060, 'sky': 1321364, 'demon': 1305071}
+    prep = subprocess.run([sys.executable, str(ROOT / 'tools' / 'prepare_www.py')], capture_output=True, text=True)
+    out['prepare_www'] = {'code': prep.returncode, 'out': prep.stdout.strip().splitlines()[-2:]}
+    srv, port = start_server(ROOT / 'www')
+    base = f'http://127.0.0.1:{port}/'
     b, ctx, page, errs = new_page(p)
-    page.goto(STANDALONE, wait_until='load'); page.wait_for_timeout(900)
+    resp = {}
+    page.on('response', lambda r: resp.__setitem__(r.url.split('/')[-1], r.status) if r.url.endswith('.mp3') else None)
+    page.goto(base + 'index.html', wait_until='load'); page.wait_for_timeout(1100)
+    out['initial'] = page.evaluate("() => ({ useSynthBgm: AudioSys.useSynthBgm, musicTimer: !!AudioSys.musicTimer, manifest: Object.keys(window.__EW_BGM_MANIFEST || {}), manifestObj: window.__EW_BGM_MANIFEST, audioEmbed: Object.keys(window.__EW_AUDIO_EMBED || {}) })")
+    out['files'] = page.evaluate("""async (keys) => { const o = {};
+      for (const k of keys) { try { const r = await fetch(window.__EW_BGM_MANIFEST[k].file);
+        const buf = await r.arrayBuffer(); o[k] = { status: r.status, ok: r.ok, type: r.headers.get('content-type'), bytes: buf.byteLength }; }
+        catch (e) { o[k] = { error: String(e) }; } } return o; }""", BGM_KEYS)
+
+    # 타이틀 → 직업 선택 → 허브(로비): hub.mp3 가 <audio> 로 붙어 실제 재생되는지
     page.mouse.click(640, 400); page.wait_for_timeout(700)
     page.locator('.job-card').nth(0).click(); page.wait_for_timeout(300)
-    page.locator('#btn-job-ok').click(); page.wait_for_timeout(500)
-    out['initial'] = page.evaluate("() => ({ useSynthBgm: AudioSys.useSynthBgm, musicTimer: !!AudioSys.musicTimer, manifest: Object.keys(window.__EW_BGM_MANIFEST || {}), trackKey: AudioSys.trackKey, trackEl: !!AudioSys.trackAudio })")
-    out['after_lobby_and_game_bgm'] = page.evaluate("""() => { AudioSys.startBgm(DUNGEONS[0].bgm, 1); const t = !!AudioSys.musicTimer;
-      AudioSys.startBgm(DUNGEONS[3].bgm, 0.55); AudioSys.suspendForBackground();
-      const s1 = { musicTimer: !!AudioSys.musicTimer, bgmSet: !!AudioSys.bgm, ctxState: AudioSys.ctx ? AudioSys.ctx.state : 'none' };
-      AudioSys.resumeFromBackground(); AudioSys.stopBgm(); return { t, ...s1, afterStop: !!AudioSys.musicTimer || !!AudioSys.trackKey }; }""")
-    # 실제 음원 슬롯이 들어왔을 때 동작하는지: 가짜 매니페스트 + 무음 짧은 오디오(data URI wav) 주입해 확인
-    out['track_slot'] = page.evaluate("""async () => {
-      const sr = 8000, n = sr * 1; const buf = new ArrayBuffer(44 + n); const dv = new DataView(buf);
-      const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
-      w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
-      dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
-      w(36, 'data'); dv.setUint32(40, n, true); const u8 = new Uint8Array(buf); for (let i = 44; i < 44 + n; i++) u8[i] = 128;
-      const b64 = btoa(Array.from(u8).map(c => String.fromCharCode(c)).join(''));
-      window.__EW_BGM_MANIFEST = Object.assign({}, window.__EW_BGM_MANIFEST, { hub: { file: 'assets/audio/hub.mp3', volume: 0.5, loop: true } });
-      window.__EW_AUDIO_EMBED = Object.assign({}, window.__EW_AUDIO_EMBED, { hub: 'data:audio/wav;base64,' + b64 });
-      AudioSys.muted = false; AudioSys.startBgm({ id: 'hub' }, 0.55); await new Promise(r => setTimeout(r, 300));
-      const a = { key: AudioSys.trackKey, paused: AudioSys.trackAudio ? AudioSys.trackAudio.paused : null,
-        synthTimer: !!AudioSys.musicTimer, loop: AudioSys.trackAudio ? AudioSys.trackAudio.loop : null };
-      AudioSys.suspendForBackground(); const pausedAfterBg = AudioSys.trackAudio.paused; const wantResume = AudioSys._bgTrackWasPlaying;
-      AudioSys.resumeFromBackground(); await new Promise(r => setTimeout(r, 250)); const resumed = !AudioSys.trackAudio.paused;
-      AudioSys.stopBgm(); const stopped = AudioSys.trackAudio.paused && AudioSys.trackKey === null;
-      return { ...a, pausedAfterBg, wantResume, resumed, stopped };
-    }""")
-    out['pass'] = (out['initial']['useSynthBgm'] is False and out['initial']['manifest'] == [] and out['initial']['musicTimer'] is False
-                   and out['after_lobby_and_game_bgm']['t'] is False and out['after_lobby_and_game_bgm']['bgmSet'])
-    ts = out['track_slot']
-    out['track_slot_ok'] = bool(ts.get('key') == 'hub' and ts.get('synthTimer') is False and ts.get('pausedAfterBg') is True and ts.get('resumed') is True and ts.get('stopped') is True)
-    out['pass'] = out['pass'] and out['track_slot_ok'] and len(errs) == 0
+    page.locator('#btn-job-ok').click(); page.wait_for_timeout(900)
+    out['lobby'] = page.evaluate("""() => { const a = AudioSys.trackAudio;
+      return { screen: G.screen, trackKey: AudioSys.trackKey, src: a ? a.getAttribute('src') : null, curSrc: a ? a.currentSrc : null,
+               paused: a ? a.paused : null, readyState: a ? a.readyState : null, duration: a ? +a.duration.toFixed(2) : null,
+               loop: a ? a.loop : null, volume: a ? +a.volume.toFixed(3) : null, muted: a ? a.muted : null,
+               currentTime: a ? +a.currentTime.toFixed(2) : null, musicTimer: !!AudioSys.musicTimer, useSynthBgm: AudioSys.useSynthBgm }; }""")
+
+    # 즉시 정지 훅: pagehide · blur · visibilitychange(hidden) · beforeunload · freeze → pause, 복귀 → 이어서 재생
+    out['hooks'] = page.evaluate("""async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const a = AudioSys.trackAudio; const o = {};
+      o.playing_before = !a.paused;
+      window.dispatchEvent(new Event('pagehide')); o.pagehide_paused = a.paused; o.pagehide_wasPlaying = AudioSys._bgTrackWasPlaying;
+      window.dispatchEvent(new Event('pageshow')); await wait(150); o.pageshow_resumed = !a.paused;
+      window.dispatchEvent(new Event('blur')); o.blur_paused = a.paused;
+      window.dispatchEvent(new Event('focus')); await wait(150); o.focus_resumed = !a.paused;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange')); o.visibility_paused = a.paused;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange')); await wait(150); o.visibility_resumed = !a.paused;
+      window.dispatchEvent(new Event('beforeunload')); o.beforeunload_paused = a.paused;
+      window.dispatchEvent(new Event('focus')); await wait(150); o.focus_resumed2 = !a.paused;
+      document.dispatchEvent(new Event('freeze')); o.freeze_paused = a.paused;
+      window.dispatchEvent(new Event('focus')); await wait(150); o.focus_resumed3 = !a.paused;
+      return o; }""")
+
+    # 던전 출격(어둠의 숲 = DUNGEONS[0], key 'forest') → forest.mp3
+    page.locator('#tile-dungeon').click(); page.wait_for_timeout(700)
+    out['world_select'] = page.evaluate("""() => { const a = AudioSys.trackAudio;
+      return { screen: G.screen, view: G.lobbyView, tab: DUNGEONS[G.dungeonTab].id, trackKey: AudioSys.trackKey, src: a ? a.getAttribute('src') : null, paused: a ? a.paused : null }; }""")
+    page.locator('.world-card').nth(0).click(); page.wait_for_timeout(600)
+    page.locator('#btn-start-solo').click(); page.wait_for_timeout(1600)
+    out['forest'] = page.evaluate("""() => { const a = AudioSys.trackAudio;
+      return { screen: G.screen, dungeon: DUNGEONS[G.dungeonTab].id, trackKey: AudioSys.trackKey, src: a ? a.getAttribute('src') : null,
+               curSrc: a ? a.currentSrc : null, paused: a ? a.paused : null, readyState: a ? a.readyState : null,
+               duration: a ? +a.duration.toFixed(2) : null, loop: a ? a.loop : null, volume: a ? +a.volume.toFixed(3) : null,
+               currentTime: a ? +a.currentTime.toFixed(2) : null, musicTimer: !!AudioSys.musicTimer }; }""")
+    page.screenshot(path=str(SHOTS / 'bgm_forest_1280x720.png'))
+    # 전투 종료 → 허브 복귀 시 hub.mp3 로 전환
+    page.locator('#btn-exit').click(); page.wait_for_timeout(800)
+    out['back_hub'] = page.evaluate("""() => { const a = AudioSys.trackAudio;
+      return { screen: G.screen, trackKey: AudioSys.trackKey, src: a ? a.getAttribute('src') : null, paused: a ? a.paused : null }; }""")
+    out['mp3_responses'] = dict(resp)
+    b.close(); srv.shutdown()
+
+    ini = out['initial']; lob = out['lobby']; fr = out['forest']; hk = out['hooks']; fs = out['files']
+    out['pass'] = bool(
+        ini['useSynthBgm'] is False and ini['musicTimer'] is False
+        and sorted(ini['manifest']) == sorted(BGM_KEYS) and ini['audioEmbed'] == []
+        and all(fs.get(k, {}).get('status') == 200 and fs.get(k, {}).get('ok') and str(fs.get(k, {}).get('type', '')).startswith('audio/mpeg')
+                and fs.get(k, {}).get('bytes') == EXPECT_BYTES[k] for k in BGM_KEYS)
+        and lob['trackKey'] == 'hub' and (lob['src'] or '').endswith('assets/audio/hub.mp3') and lob['paused'] is False
+        and lob['readyState'] >= 2 and abs((lob['duration'] or 0) - 81.0) < 0.5 and lob['loop'] is True and lob['musicTimer'] is False
+        and hk['playing_before'] is True
+        and hk['pagehide_paused'] is True and hk['pagehide_wasPlaying'] is True and hk['pageshow_resumed'] is True
+        and hk['blur_paused'] is True and hk['focus_resumed'] is True
+        and hk['visibility_paused'] is True and hk['visibility_resumed'] is True
+        and hk['beforeunload_paused'] is True and hk['focus_resumed2'] is True
+        and hk['freeze_paused'] is True and hk['focus_resumed3'] is True
+        and fr['screen'] == 'game' and fr['dungeon'] == 'forest' and fr['trackKey'] == 'forest'
+        and (fr['src'] or '').endswith('assets/audio/forest.mp3') and fr['paused'] is False
+        and fr['readyState'] >= 2 and abs((fr['duration'] or 0) - 77.5) < 0.5 and fr['loop'] is True and fr['musicTimer'] is False
+        and out['world_select']['trackKey'] == 'forest' and (out['world_select']['src'] or '').endswith('assets/audio/forest.mp3')
+        and out['back_hub']['screen'] == 'hub' and out['back_hub']['trackKey'] == 'hub'
+        and (out['back_hub']['src'] or '').endswith('assets/audio/hub.mp3') and out['back_hub']['paused'] is False
+        and resp.get('hub.mp3') in (200, 206) and resp.get('forest.mp3') in (200, 206)   # <audio> Range 요청 → 206 Partial Content 정상
+        and len(errs) == 0)
     out['errors'] = errs
     res['checks']['bgm'] = out
     res.setdefault('errors', []).extend(errs)
     save_res(res)
-    print('bgm pass', out['pass'], ts)
+    print('bgm pass', out['pass'], 'lobby', lob['trackKey'], lob['src'], lob['duration'], 'forest', fr['trackKey'], fr['src'], fr['duration'], 'hooks', hk)
+    if errs:
+        print(errs[:5])
+    return out
+
+
+# ---------------------------------------------------------------- v3.0.3 → v3.0.4 세이브 호환
+def run_save_compat(p):
+    """v3.0.4 — 이전 버전(v3.0.3 / ec62aec) localStorage 세이브 호환 검증.
+
+    git 이력의 v3.0.3 단독 실행본(ec62aec:index.html)에서 실제로 저장한 세이브를 v3.0.4 빌드에 주입해
+    진행도(unlocked·cleared)·재화(gold·gems·materials)·장비(equip·inventory)·스킬·출석·우편 기록 유실 0건과
+    v3.0.4 저장 후 재접속(roundtrip) 유지를 확인한다.
+    """
+    res = load_res()
+    out = {}
+    CMP_KEYS = ['unlocked', 'cleared', 'gems', 'gachaPity', 'name', 'diff', 'materials', 'skillLv', 'skillSlots',
+                'attend', 'mailClaimed', 'invCap', 'starterPack', 'lang', 'chars', 'daily']
+    v303 = subprocess.run(['git', '-C', str(ROOT), 'show', 'ec62aec2ced473e7868c423c82a76da5b49b61d9:index.html'], capture_output=True)
+    out['v303_source'] = {'git_show_code': v303.returncode, 'bytes': len(v303.stdout), 'commit': 'ec62aec2ced473e7868c423c82a76da5b49b61d9 (v3.0.3 / versionCode 6)'}
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix='db303_v303_'))
+    (tmp / 'index.html').write_bytes(v303.stdout)
+    prep = subprocess.run([sys.executable, str(ROOT / 'tools' / 'prepare_www.py')], capture_output=True, text=True)
+    out['prepare_www_code'] = prep.returncode
+    old_srv, old_port = start_server(tmp)
+    new_srv, new_port = start_server(ROOT / 'www')
+
+    # ---------- 1) v3.0.3 에서 세이브 생성 (UI 로 허브까지 간 뒤, 실제 스키마 그대로 풍부한 세이브를 만들고 persist) ----------
+    b1, ctx1, pg1, err1 = new_page(p)
+    pg1.goto(f'http://127.0.0.1:{old_port}/index.html', wait_until='load'); pg1.wait_for_timeout(1100)
+    pg1.mouse.click(640, 400); pg1.wait_for_timeout(800)
+    pg1.locator('.job-card').nth(0).click(); pg1.wait_for_timeout(350)
+    pg1.locator('#btn-job-ok').click(); pg1.wait_for_timeout(700)
+    save303_str = pg1.evaluate("""() => {
+      const ch = charSave(G.job.id);
+      save.cleared = {0:2, 1:1, 2:0, 3:2, 4:1, 5:0, 6:0}; save.unlocked = 7; save.diff = 1;
+      ch.level = 17; ch.exp = 340; ch.gold = 24680;
+      const slots = ['weapon', 'armor', 'acc'];
+      for (let i = 0; i < 6; i++) ch.inventory.push(makeItem(6, { rarity: 2, slot: slots[i % 3], setId: 1 }));
+      ch.inventory.push(makeItem(5, { rarity: 3, slot: 'weapon', setId: 0 }));
+      ch.inventory.push(makeItem(4, { rarity: 1, slot: 'armor', setId: 0 }));
+      ch.inventory.push(makeItem(3, { rarity: 2, slot: 'acc', setId: 1 }));
+      ch.inventory.push(makePotion()); ch.inventory.push(makePotion());
+      equipItem(ch, ch.inventory.find(i => i.slot === 'weapon'));
+      equipItem(ch, ch.inventory.find(i => i.slot === 'armor'));
+      ch.equip.weapon.plus = 2;
+      save.gems = 1234; save.gachaPity = 2; save.name = '테스터'; save.starterPack = true;
+      save.materials = { ore: 12, crystal: 5, core: 1 };
+      save.skillLv[G.job.id] = [3, 1, 0]; save.skillSlots[G.job.id] = [2, 0, 1];
+      save.attend = { lastDate: '2026-12-29', streak: 3 };
+      const d = new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      save.daily = { date: t, run: 2, clear: 1, enh: 0, gacha: 0, claimed: {} };
+      save.mailClaimed = { welcome: true };
+      save.stamina = { cur: 17, adDate: '2026-12-29', lastAt: Date.now() };
+      save.invCap = 50; save.lang = 'ko';
+      persist();
+      return localStorage.getItem('dungeon-action-save-v1');
+    }""")
+    out['v303_save_key'] = 'dungeon-action-save-v1'
+    out['v303_save'] = json.loads(save303_str)
+    out['v303_errors'] = list(err1)
+    b1.close(); old_srv.shutdown()
+
+    # ---------- 2) v3.0.4 에 그 세이브를 주입해 로드 ----------
+    b2, ctx2, pg2, err2 = new_page(p)
+    ctx2.add_init_script("if (!sessionStorage.getItem('__db_seeded')) { localStorage.setItem('dungeon-action-save-v1', %s); sessionStorage.setItem('__db_seeded', '1'); }" % json.dumps(save303_str))
+    pg2.goto(f'http://127.0.0.1:{new_port}/index.html', wait_until='load'); pg2.wait_for_timeout(400)
+    snap_js = "() => ({ mem: JSON.parse(JSON.stringify(save)), stored: JSON.parse(localStorage.getItem('dungeon-action-save-v1')), key: SAVE_KEY, version: (window.__EW_BGM_MANIFEST ? Object.keys(window.__EW_BGM_MANIFEST).length : 0) })"
+    out['after_load'] = pg2.evaluate(snap_js)
+
+    # 타이틀 → 직업 선택 → 허브 UI 에 이전 세이브 값이 그대로 반영되는지
+    pg2.mouse.click(640, 400); pg2.wait_for_timeout(800)
+    pg2.locator('.job-card').nth(0).click(); pg2.wait_for_timeout(350)
+    pg2.locator('#btn-job-ok').click(); pg2.wait_for_timeout(800)
+    out['hub_ui'] = pg2.evaluate("""() => { const ch = charSave(G.job.id); const diffClears = Object.values(save.cleared || {}).reduce((a, v) => a + v + 1, 0);
+      return { screen: G.screen, job: G.job.id, nick: document.getElementById('hub-nick').textContent, lv: document.getElementById('hub-lv').textContent,
+               gold: document.getElementById('hub-gold').textContent, gems: document.getElementById('hub-gems').textContent,
+               progress: document.getElementById('hub-progress').textContent,
+               expectProgress: `⭐ ${Math.min(save.unlocked, 39) + 1}/40 · 🏆 ${diffClears}/120`,
+               equip: ch.equip, invLen: ch.inventory.length, power: document.getElementById('hub-power-num').textContent }; }""")
+    # v3.0.4 에서 persist 후 재접속(새로고침 — 재주입 없음): 저장된 세이브가 그대로 다시 읽히는지
+    pg2.evaluate("() => { persist(); }")
+    pg2.reload(wait_until='load'); pg2.wait_for_timeout(400)
+    out['after_reload'] = pg2.evaluate(snap_js)
+    out['v304_errors'] = list(err2)
+    b2.close(); new_srv.shutdown()
+
+    def cmp(ref, cur):
+        d = {k: (json.dumps(ref.get(k), sort_keys=True, ensure_ascii=False) == json.dumps(cur.get(k), sort_keys=True, ensure_ascii=False)) for k in CMP_KEYS}
+        d['stamina_not_decreased'] = ((cur.get('stamina') or {}).get('cur', -1) >= (ref.get('stamina') or {}).get('cur', 0))
+        d['missing_keys'] = [k for k in ref.keys() if k not in cur]
+        d['added_keys'] = [k for k in cur.keys() if k not in ref]
+        return d
+
+    s303 = out['v303_save']
+    out['load_vs_v303'] = cmp(s303, out['after_load']['mem'])
+    out['stored_vs_mem'] = cmp(out['after_load']['mem'], out['after_load']['stored'])
+    out['reload_vs_v303'] = cmp(s303, out['after_reload']['mem'])
+    out['reload_vs_v303_stored'] = cmp(s303, out['after_reload']['stored'])
+    ui = out['hub_ui']
+    out['ui_checks'] = {
+        'screen_hub': ui['screen'] == 'hub', 'nick': ui['nick'] == '테스터', 'lv': ui['lv'] == 'Lv.17',
+        'gold': '24,680' in ui['gold'], 'gems': '1,234' in ui['gems'],
+        'progress': ui['progress'] == ui['expectProgress'] and ui['progress'] == '⭐ 8/40 · 🏆 13/120',
+        'equip_weapon_kept': (ui['equip'].get('weapon') or {}).get('plus') == 2 and (ui['equip'].get('weapon') or {}).get('rarity') == 2 and (ui['equip'].get('weapon') or {}).get('tier') == 6,
+        'equip_armor_kept': (ui['equip'].get('armor') or {}).get('rarity') == 2 and (ui['equip'].get('armor') or {}).get('tier') == 6,
+        'inv_len': ui['invLen'] == 9,
+    }
+    ok_cmp = lambda d: all(v is True for k, v in d.items() if isinstance(v, bool)) and not d['missing_keys']
+    out['pass'] = bool(
+        out['v303_source']['git_show_code'] == 0 and out['v303_source']['bytes'] == 9998340
+        and out['after_load']['key'] == 'dungeon-action-save-v1'
+        and ok_cmp(out['load_vs_v303']) and ok_cmp(out['stored_vs_mem'])
+        and ok_cmp(out['reload_vs_v303']) and ok_cmp(out['reload_vs_v303_stored'])
+        and all(out['ui_checks'].values())
+        and len(out['v303_errors']) == 0 and len(out['v304_errors']) == 0)
+    out['errors'] = out['v303_errors'] + out['v304_errors']
+    res['checks']['save_compat'] = out
+    res.setdefault('errors', []).extend(out['errors'])
+    save_res(res)
+    print('save_compat pass', out['pass'], 'load_vs_v303', {k: v for k, v in out['load_vs_v303'].items() if v is not True}, 'ui', out['ui_checks'])
     return out
 
 
@@ -601,6 +800,8 @@ def main():
             run_combat(p)
         if which in ('bgm', 'all'):
             run_bgm(p)
+        if which in ('save', 'all'):
+            run_save_compat(p)
         if which in ('portrait', 'all'):
             run_portrait(p)
         if which in ('readability', 'all'):
