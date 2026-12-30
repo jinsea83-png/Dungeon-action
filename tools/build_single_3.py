@@ -99,12 +99,20 @@ def main():
         u = data_url(SRC / 'assets/sprites' / f'{j}_sheet.webp'); emb_mf[j] = u; t_mf += len(u)
         u = data_url(SRC / 'assets/sprites' / f'{j}_skills_sheet.webp'); emb_sk[j] = u; t_sk += len(u)
         for i in (1, 2, 3):
-            u = data_url(SRC / 'assets/hq' / f'sk-{j}-{i}.webp'); emb_hq[f'sk-{j}-{i}'] = u; t_hq += len(u)
+            rel = f'assets/hq/sk-{j}-{i}.webp'
+            if rel in path_to_n:
+                # v3.0.5: :root --imgN 과 같은 파일은 base64 를 중복 인라인하지 않고 cssVarImg(n) 로 참조 (128 KB 절감)
+                emb_hq[f'sk-{j}-{i}'] = f'cssVarImg({path_to_n[rel]})'
+            else:
+                u = data_url(SRC / rel); emb_hq[f'sk-{j}-{i}'] = "'" + u + "'"; t_hq += len(u)
     for k in VFX_KEYS:
         u = data_url(SRC / 'assets/vfx' / f'{k}.webp'); emb_vfx[k] = u; t_vfx += len(u)
 
-    def dict_block(name, d, paren=False):
-        body = ',\n'.join(f"'{k}': '{v}'" if not paren else f"{k}: '{v}'" for k, v in d.items())
+    def dict_block(name, d, paren=False, raw=False):
+        if raw:
+            body = ',\n'.join(f"'{k}': {v}" for k, v in d.items())
+        else:
+            body = ',\n'.join(f"'{k}': '{v}'" if not paren else f"{k}: '{v}'" for k, v in d.items())
         return f'window.{name} = {{\n{body}\n}};'
 
     embed_script = (
@@ -112,7 +120,7 @@ def main():
         '격투가 주먹 아이콘 + VFX 시트 26종 */\n' +
         dict_block('__EW_MF_EMBED', emb_mf, paren=True) + '\n' +
         dict_block('__EW_MF_SKILL_EMBED', emb_sk, paren=True) + '\n' +
-        dict_block('__EW_HQ_EXTRA', emb_hq) + '\n' +
+        dict_block('__EW_HQ_EXTRA', emb_hq, raw=True) + '\n' +
         dict_block('__EW_VFX_EMBED', emb_vfx)
     )
 
@@ -143,6 +151,20 @@ def main():
                     'window.__EW_BGM_MANIFEST = ' + json.dumps(manifest, ensure_ascii=False) + ';\n'
                     'window.__EW_AUDIO_EMBED = window.__EW_AUDIO_EMBED || {};\n')
 
+    # ---------- 4-2) SFX 슬롯(실악기 MP3 12종) — 외부 파일 참조 방식(v3.0.5) ----------
+    # src/assets/audio/sfx/sfx_<slot>.mp3 를 assets/audio/sfx/ 외부 파일로 참조한다(base64 인라인 0 B).
+    sfx_dir = audio_dir / 'sfx'
+    SFX_VOL = {'ui_click': 0.55, 'ui_confirm': 0.70, 'attack_swing': 0.60, 'hit_light': 0.60, 'hit_heavy': 0.80,
+               'skill_cast': 0.70, 'jump_dodge': 0.55, 'player_hurt': 0.75, 'enemy_ko': 0.65, 'coin_drop': 0.60,
+               'boss_roar': 0.90, 'stage_clear': 0.85}
+    sfx_manifest = {}
+    if sfx_dir.exists():
+        for mp3 in sorted(sfx_dir.glob('sfx_*.mp3')):
+            slot = mp3.stem[4:]
+            sfx_manifest[slot] = {'file': f'assets/audio/sfx/{mp3.name}', 'volume': SFX_VOL.get(slot, 0.6)}
+    audio_script += ('/* 던전 블레이즈 v3.0.5 — 실악기 MP3 SFX 슬롯 12종(외부 파일 참조). 합성 SFX 는 useSynthSfx=false 로 꺼져 있다. */\n'
+                     'window.__EW_SFX_MANIFEST = ' + json.dumps(sfx_manifest, ensure_ascii=False) + ';\n')
+
     # ---------- 5) HTML 조립 ----------
     script0 = ("function cssVarImg(n){var v=getComputedStyle(document.documentElement).getPropertyValue('--img'+n).trim();return v.slice(5,-2);}\n"
                "document.getElementById('title-bg').src=cssVarImg(0);")
@@ -168,12 +190,14 @@ def main():
 
     assert 'data:audio/' not in html, 'MP3 base64 인라인 금지 규칙 위반(data:audio/ 발견)'
     assert 'window.__EW_AUDIO_EMBED = {' not in html, 'MP3 base64 인라인 금지 규칙 위반(__EW_AUDIO_EMBED 객체)'
+    assert len(sfx_manifest) == 12, f'SFX 슬롯 12종이어야 합니다(현재 {len(sfx_manifest)}종) — src/assets/audio/sfx/sfx_*.mp3 확인'
+    assert "'sk-swordsman-1': 'data:" not in html, 'v3.0.5 HQ_EXTRA 중복 인라인 제거 실패'
 
     OUT.write_text(html, encoding='utf-8')
     sz = OUT.stat().st_size
     print(f'[ok] {OUT.name}: {sz:,} B ({sz / 1048576:.2f} MiB)  — 10 MiB 이하: {sz <= 10 * 1048576} · 10,000,000 이하: {sz <= 10_000_000}')
     print(f'     :root 이미지 {len(order)}종 data URL {total_img:,} B')
-    print(f'     임베드 MF {t_mf:,} · 스킬시트 {t_sk:,} · HQ_EXTRA {t_hq:,} · VFX {t_vfx:,} B · BGM 슬롯 {len(manifest)}개(외부 파일 참조, base64 인라인 0 B)')
+    print(f'     임베드 MF {t_mf:,} · 스킬시트 {t_sk:,} · HQ_EXTRA {t_hq:,} · VFX {t_vfx:,} B · BGM 슬롯 {len(manifest)}개 · SFX 슬롯 {len(sfx_manifest)}개(외부 파일 참조, base64 인라인 0 B)')
     print('     BGM manifest keys: ' + ', '.join(manifest.keys()))
     return 0 if sz <= 10_000_000 else 1
 

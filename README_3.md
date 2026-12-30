@@ -7,9 +7,10 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | **단독 실행본** (9,999,069 B = 9.54 MiB, 이미지·코드 인라인 · BGM MP3 9종은 `assets/audio/*.mp3` 외부 참조) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.4 반영) |
+| `index.html` | **단독 실행본** (9,882,092 B = 9.42 MiB, 이미지·코드 인라인 · BGM MP3 9종은 `assets/audio/*.mp3`, SFX MP3 12종은 `assets/audio/sfx/*.mp3` 외부 참조) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.5 반영) |
 | `src/` | 소스 빌드 (`src/index.html` + `config.js`·`game.js`·`style.css`·`server.js` + `assets/`) |
 | `src/assets/hub/` | 허브 대형 타일 4종 `tile-{dungeon,gear,skill,shop}.webp` (444×456, 한글 4× 슈퍼샘플 베이크) |
+| `src/assets/audio/sfx/` | **SFX 실제 악기 MP3 12종** (v3.0.5) — `sfx_ui_click·ui_confirm·attack_swing·hit_light·hit_heavy·skill_cast·jump_dodge·player_hurt·enemy_ko·coin_drop·boss_roar·stage_clear` `.mp3`(합계 158,892 B, 44.1 kHz/2ch/128 kbps CBR) · `README.md` |
 | `src/assets/audio/` | **BGM 실제 악기 MP3 9종** — `hub·forest·cave·volcano·snow·desert·deepsea·sky·demon` `.mp3`(합계 11,626,485 B) · `tracks.json`(슬롯 정의·`connected` 9키) · `tracks.js`(`__EW_BGM_MANIFEST`) · `README.md`(연결 방법) |
 | `tools/art3_menu/` | 타일 베이크 빌더 `build_tiles.py` + 원본 일러스트 `raw/` + 미리보기 `preview/` |
 | `tools/build_single_3.py` | `src/` → 단독 `index.html` 재조립(이미지 data URL·시트 임베드·BGM 매니페스트 9키만 기록·MP3 base64 인라인 금지·`backup/index_2f.html` 1회 보존) |
@@ -93,6 +94,23 @@
   - `apksigner verify --print-certs`: v1/v2 서명 검증 통과 · 서명 인증서 SHA-256 **`f53cf2a1b2cd227c4c9acde7f6a4d92726edf761db06cedf76d4c2bffaa2ef46`**(CN=Android Debug) — v3.0.3 백업 APK(`work/db-3/backup-v303-dungeon-blaze-3-menu.apk`)와 **동일** → 덮어쓰기 업데이트 시 앱 데이터(localStorage 세이브) 유지.
   - APK 내부: `assets/public/index.html` 9,999,069 B(매니페스트 9키 · `data:audio/` 0) + `assets/public/assets/audio/{hub,forest,cave,volcano,snow,desert,deepsea,sky,demon}.mp3` 9종(압축 저장 · 원본과 바이트 동일). 구 APK는 `work/db-3/backup-v303-dungeon-blaze-3-menu.apk` 로 백업.
 - **미검증 한계**: 실기기(갤럭시 폴드7) 설치·청음 미수행 · MP3 루프 경계 청음 미검증(제작 노트 기준 2.0 s 크로스페이드 접합) · 하드웨어 뒤로가기 버튼 실동작 미검증(소스 훅·Capacitor 모의까지) · 단독 `index.html` 만 따로 옮길 때는 `assets/audio/` 폴더를 동반해야 함.
+
+## v3.0.5 (versionCode 8) — 실악기 SFX 12종 · 타격감(히트스톱/슬로우모션/화면 흔들림) · 보스전 연출 (2026-12-30)
+
+- **실악기 SFX 12종(외부 파일 참조)**: `src/assets/audio/sfx/sfx_<slot>.mp3` 12종(합계 158,892 B, 44.1 kHz·2ch·128 kbps CBR)을 `music` 명령으로 만든 실악기 원본에서 온셋/원샷 구간으로 추출. 빌드가 `window.__EW_SFX_MANIFEST`(경로·볼륨 12키)만 기록하고 base64 인라인 0 B — `AudioSys.useSynthSfx = false`(합성 SFX 기본 OFF, 폴백은 명시적으로 켤 때만). `AudioSys.sfx(기존 이름)` 호출부는 그대로 두고 `SFX_ALIAS` 로 12슬롯에 매핑. `prepare_www.py` 가 `www/assets/audio/sfx/` 로 12종을 함께 복사.
+- **백그라운드 즉시 정지**: `AudioSys._sfxPool`(슬롯별 `<audio>` 풀 ≤6) 과 `activeSfx Set` 으로 재생 중 SFX 를 추적, `stopAllSfx()`·`stopAllAudio()` 추가. `suspendForBackground()` 가 BGM pause 와 함께 SFX 를 즉시 정지(웹 5종 훅), Capacitor `backButton` 은 `stopAllAudio()`(BGM+SFX 완전 정지).
+- **히트스톱**: 일반 30ms / 크리티컬·스킬 타격 65ms / 스킬 마무리 90~100ms / 보스 처치 100ms. 상한 `HITSTOP_MAX = 0.11s`, 실시간 감소(게임 시계·쿨다운은 0.12배로 함께 흘러 꼬임 없음), 스테이지 시작·허브 복귀 시 초기화.
+- **보스 처치 슬로우모션**: `G.slowmo = 0.45s` · `G.slowScale = 0.35`(상한 0.55s) — 보스 처치 순간 히트스톱 100ms 뒤 이어지고 `sfx_stage_clear.mp3` 는 `stageClear()` 의 `clear` 슬롯으로 재생.
+- **화면 흔들림**: 상한 `SHAKE_CAP = 16`(렌더 시 `Math.min(G.shake, 16)`), 설정 화면에 `화면 흔들림` 토글(기본 ON · `save.screenShake`, 기존 세이브에 없으면 ON).
+- **보스전 연출**: 보스/중간보스 등장 시 `WARNING` 경고 배너(`#boss-warn`, 2.2~2.4초) + `sfx_boss_roar.mp3` + 카메라 흔들림 동기화. 보스 HP 바 18px·2px 테두리·% 숫자(`#boss-hp`)·저체력(30% 이하) `rage` 펄스. 붉은 텔레그래프 링/돌진 레인 위에 화면 가장자리 경고 비네트 + 시작 플래시(`drawBossDanger`). 토스트 위치를 152px 로 내려 보스 HP 바와 겹침 0.
+- **10MB 보호**: `HQ_EXTRA` 18종이 `:root --imgN` 과 같은 파일이라 base64 중복 인라인(128,028 B)을 `cssVarImg(n)` 참조로 바꿔 회수 → 단독 `index.html` **9,882,092 B (9.42 MiB, 여유 117,908 B)** → 눈검수 UI 보정 3건 반영 후 **9,885,550 B (여유 114,450 B)**.
+- **눈검수 UI 보정 3건** (v3.0.5 배포 전 반영):
+  - ① 상단 중앙 스테이지 제목: `#stage-title`·`#objective` `white-space:nowrap` 1줄 고정 + `fitStageTitle()` 이 좌우 HUD(파티 프레임 `#party-frames`·우상단 버튼 `#top-right`) 사이 여유(≈390 logical px)에 맞춰 폰트를 자동 축소(23px→18px, 최소 13px)하고 340px 를 넘치면 `translateX` 로 가운데 정렬. 배경 랜드마크 위 **진행도 보석(다이아, `drawSubStructures`)** 이 상단 중앙 HUD 와 겹치면 HUD 아래로 내려 그림 → 보스 스테이지 제목·목표·진행 다이아 겹침 **0건**(1280×720 · 844×390).
+  - ② 보스 목표 문구 조사: `koHasBatchim`·`koJosa`(한글 완성형 음절 종성 판별) 추가 — `보스 {이름}을(를) 처치하세요!` → `보스 고블린 대장 그루크를 처치하세요!`, 중간보스도 `이(가)` → `이/가`(예: `고블린 투사장이`·`수정 수호자가`). 보스 8종·중간보스 8종 전수 확인, i18n 사전에 `을/를 처치하세요!` · `이/가 기다리고 있습니다!` 키 추가.
+  - ③ 하단 중앙 자원 표시: `#exp-bar` 와 자식 `span` 에 `white-space:nowrap; flex:none` → `EXP Lv.1`·`🪙 1,234,567 · 💎 98,765` 도 한 줄 유지(줄바꿈 0).
+- **QA**: 신규 `qa/_scripts/qa_v305_sfx.py all`(static·audio·combat·save_compat 4묶음 PASS, 콘솔/페이지 에러 0) + 신규 `qa/_scripts/qa_v305_ui_fix.py`(UI 보정 3건 · 1280×720·844×390 · `qa_results_v305_ui_fix.json`, 보스 WARNING 캡처 `downloads/db-v305-fixed-boss.png`) + 기존 `qa_stage3_menu.py` 8묶음(static·title_loading·hub·combat·bgm·save_compat·portrait·readability) PASS + `qa_v303_ui_party.py` 6/6 PASS.
+- **v3.0.4 세이브 호환**: git 이력의 v3.0.4 단독 실행본(`65da7fe:index.html`, 9,999,069 B)에서 만든 17키 세이브(진행도·재화·장비·인벤·스킬·출석·우편·스태미나 등)를 v3.0.5 에 주입 → 17키 전부 동일(유실 0) · 새 키 `screenShake` 기본 ON 보충 · `persist()` 후에도 유지.
+- **APK**: `downloads/dungeon-blaze-3-menu.apk` (v3.0.4 백업 `work/db-3/backup-v304-dungeon-blaze-3-menu.apk`)
 
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 

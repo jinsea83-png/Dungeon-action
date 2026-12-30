@@ -7,6 +7,7 @@ const randi = (a, b) => Math.floor(rand(a, b + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const FX_SCALE = 0.5;   // 이펙트 강도 (사용자 피드백: 너무 화려해서 절반으로) — 판정/범위는 그대로, 연출만 축소
+const SHAKE_CAP = 16;   // v3.0.5: 화면 흔들림 상한(멀미 방지) — G.shake 가 이 값을 넘어도 이 이상 흔들리지 않는다
 function seeded(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 
 /* ================= 픽셀 스프라이트 (코드로 그림) ================= */
@@ -525,9 +526,22 @@ function itemThumb(it) {
 }
 function itemIcon(slot, rarity) { return itemThumb({ slot, rarity, name: '' }); }
 
-/* ================= 오디오 (WebAudio 합성) ================= */
+/* ================= 오디오 (v3.0.5: 실악기 MP3 SFX + WebAudio 합성 폴백) ================= */
+/* 기존 합성 효과음 이름 → 실악기 MP3 SFX 슬롯(assets/audio/sfx/sfx_<slot>.mp3) 매핑.
+   호출부(AudioSys.sfx('hit') 등)는 그대로 두고 여기서 슬롯으로 연결한다. */
+const SFX_ALIAS = {
+  click: 'ui_click', equip: 'ui_confirm', gate: 'ui_confirm', levelup: 'ui_confirm',
+  pickup: 'coin_drop', rare: 'coin_drop', potion: 'coin_drop',
+  swing: 'attack_swing', thrust: 'attack_swing', spin: 'attack_swing',
+  hit: 'hit_light', shot: 'hit_light', shotgun: 'hit_light',
+  crit: 'hit_heavy', slashBig: 'hit_heavy', earth: 'hit_heavy', meteor: 'hit_heavy', bomb: 'hit_heavy', rain: 'hit_heavy',
+  magic: 'skill_cast', fire: 'skill_cast', ice: 'skill_cast', heal: 'skill_cast', holy: 'skill_cast', ult: 'skill_cast',
+  dash: 'jump_dodge', hurt: 'player_hurt', die: 'enemy_ko', roar: 'boss_roar', clear: 'stage_clear',
+};
 const AudioSys = {
   ctx: null, muted: false, musicTimer: null, step: 0, nextTime: 0, bgm: null,
+  useSynthSfx: false,        // v3.0.5: 합성 SFX 기본 OFF — 실악기 MP3 SFX 슬롯을 재생한다(합성 폴백은 명시적으로 켤 때만)
+  _sfxPool: {}, activeSfx: new Set(),   // 재생 중인 SFX Audio 인스턴스 추적(백그라운드 즉시 정지용)
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -594,14 +608,43 @@ const AudioSys = {
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     src.connect(f); f.connect(lp); lp.connect(g); g.connect(this.sfxGain); src.start(t);
   },
+  /* v3.0.5 실악기 MP3 SFX: 슬롯별 <audio> 풀(동시 최대 6개)에서 재생하고 activeSfx Set 에 추적한다. */
+  _playSfxFile(slot) {
+    const man = window.__EW_SFX_MANIFEST && window.__EW_SFX_MANIFEST[slot];
+    if (!man) return false;
+    if (this.muted) return true;
+    const src = man.file || ('assets/audio/sfx/sfx_' + slot + '.mp3');
+    const pool = this._sfxPool[slot] || (this._sfxPool[slot] = []);
+    let a = pool.find(x => x.paused || x.ended);
+    if (!a) { if (pool.length >= 6) a = pool[0]; else { a = new Audio(); a.preload = 'auto'; a.src = src; pool.push(a); } }
+    try { a.currentTime = 0; } catch (e) {}
+    a.volume = clamp(man.volume === undefined ? 0.6 : man.volume, 0, 1);
+    a.muted = false;
+    const set = this.activeSfx; set.add(a);
+    a.onended = () => set.delete(a);
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => set.delete(a));
+    return true;
+  },
+  stopAllSfx() {
+    if (this.activeSfx && this.activeSfx.size) { this.activeSfx.forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e) {} }); this.activeSfx.clear(); }
+    const pool = this._sfxPool || {}; Object.keys(pool).forEach(k => pool[k].forEach(a => { try { if (!a.paused) { a.pause(); a.currentTime = 0; } } catch (e) {} }));
+  },
+  stopAllAudio() {
+    // BGM(트랙·합성 타이머·WebAudio 컨텍스트) + 재생 중인 모든 SFX 즉시 정지 (뒤로가기·앱 이탈용)
+    this.stopAllSfx(); this.stopBgm();
+    if (this.ctx && this.ctx.state === 'running') { try { this.ctx.suspend(); } catch (e) {} }
+  },
   sfx(name) {
-    if (!this.ctx || this.muted) return;
+    if (this.muted) return;
     // 다단히트(융단/산탄) 때 같은 타격음이 수십 개 겹치지 않게 스로틀
     const now = performance.now();
     this._sfxLast = this._sfxLast || {};
-    const minGap = { hit: 55, crit: 70, die: 80, shot: 60, shotgun: 90 }[name] || 0;
+    const minGap = { hit: 55, crit: 70, die: 80, shot: 60, shotgun: 90, click: 28, pickup: 45 }[name] || 0;
     if (minGap && now - (this._sfxLast[name] || 0) < minGap) return;
     this._sfxLast[name] = now;
+    // v3.0.5: 실악기 MP3 SFX 슬롯 재생(기본). 슬롯이 없으면 합성 폴백 없이 조용히 넘어간다(useSynthSfx=false 기본).
+    if (this._playSfxFile(SFX_ALIAS[name] || 'hit_light')) return;
+    if (!this.useSynthSfx || !this.ctx) return;
     const T = this.tone.bind(this), N = this.noise.bind(this);
     // 질감 헬퍼: thud=부드러운 타격(북/흙), knock=목재 두드림, whoosh=바람/천, drop=물방울, bell=작은 종
     const thud = (v=0.3, f=150, w=0) => { T(f, 0.22, 'sine', v, f*0.45, w); N(0.16, v*0.55, 420, w, 160); };
@@ -861,6 +904,7 @@ const AudioSys = {
   _bgSuspended: false,
   suspendForBackground() {
     if (this.trackAudio && !this.trackAudio.paused) { this._bgTrackWasPlaying = true; try { this.trackAudio.pause(); } catch (e) {} }
+    this.stopAllSfx();   // v3.0.5: 재생 중인 SFX 도 즉시 정지(복귀 시 재개 없음)
     if (this.ctx && this.ctx.state === 'running') { this._bgSuspended = true; this.ctx.suspend(); }
   },
   resumeFromBackground() {
@@ -878,7 +922,7 @@ const AudioSys = {
 
 /* ================= 상태 / 저장 ================= */
 const SAVE_KEY = 'dungeon-action-save-v1';
-let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto',
+let save = { chars: {}, unlocked: 0, cleared: {}, diff: 0, name: '', sound: true, screenShake: true, gems: 300, invCap: 40, gachaPity: 0, starterPack: false, lang: 'auto',
   materials: { ore: 0, crystal: 0, core: 0 }, special: { date: '', used: {} },
   stamina: { cur: STAMINA_MAX, adDate: '', lastAt: Date.now() },
   skillLv: {}, skillSlots: {}, attend: { lastDate: '', streak: 0 }, daily: null, mailClaimed: {} };
@@ -1046,6 +1090,8 @@ const I18N_DICT = {
 '클리어 보상':['Clear Rewards','クリア報酬','通关奖励'],'등장:':['Enemies:','登場:','登场：'],'다음:':['Next:','次:','下一关：'],
 '처치':['Defeated','撃破','击杀'],'보스':['Boss','ボス','Boss'],'중간보스':['Mid-boss','中ボス','中Boss'],
 '이(가) 기다리고 있습니다!':[' awaits!','が待ち受けている！','正在等待！'],'을(를) 처치하세요!':[' — defeat it!','を倒そう！',' — 击败它！'],
+'을 처치하세요!':[' — defeat it!','を倒そう！',' — 击败它！'],'를 처치하세요!':[' — defeat it!','を倒そう！',' — 击败它！'],
+'이 기다리고 있습니다!':[' awaits!','が待ち受けている！','正在等待！'],'가 기다리고 있습니다!':[' awaits!','が待ち受けている！','正在等待！'],
 '⚔ 함정 지대 — 중간보스':['⚔ Trap Zone — Mid-boss','⚔ 罠地帯 — 中ボス','⚔ 陷阱地带 — 中Boss'],
 '🚪 입구 — 첫 교전':['🚪 Entrance — First Clash','🚪 入口 — 初戦','🚪 入口 — 初次交战'],
 '🌑 깊은 곳 — 매복 주의':['🌑 Depths — Beware Ambush','🌑 深部 — 待ち伏せ注意','🌑 深处 — 小心埋伏'],
@@ -1177,6 +1223,13 @@ Object.assign(I18N_DICT, {
   '진행 중':['In Progress','進行中','进行中'],'메인 메뉴':['Main Menu','メインメニュー','主菜单'],
   '오늘의 미션':['Daily Missions','今日のミッション','今日任务'],
 });
+/* v3.0.5 신규 문자열 (설정: 화면 흔들림 토글) */
+Object.assign(I18N_DICT, {
+  '화면 흔들림: 켜짐':['Screen Shake: On','画面揺れ: オン','画面震动: 开'],
+  '화면 흔들림: 꺼짐':['Screen Shake: Off','画面揺れ: オフ','画面震动: 关'],
+  '화면 흔들림':['Screen Shake','画面揺れ','画面震动'],
+  '타격·보스 등장 시 카메라 흔들림 효과를 켜거나 끕니다.':['Turns camera shake on hits and boss entrances on or off.','攻撃・ボス登場時の画面揺れを切り替えます。','开关攻击与首领登场时的镜头震动效果。'],
+});
 const LANGS = ['ko','en','ja','zh'];
 function deviceLang() {
   const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
@@ -1237,6 +1290,7 @@ function applyLanguage() {
   document.querySelectorAll('#lang-options .lang-btn').forEach(b =>
     b.classList.toggle('sel', b.dataset.lang === (save.lang || 'auto')));
   translateSubtree(document.body);
+  if (typeof fitStageTitle === 'function') fitStageTitle();
 }
 function setLanguage(lang) {
   save.lang = LANGS.includes(lang) || lang === 'auto' ? lang : 'auto'; persist(); applyLanguage();
@@ -1250,7 +1304,14 @@ let _settingsWasPaused = false;
 function openSettings() {
   _settingsWasPaused = !!(typeof G !== 'undefined' && G.paused);
   if (typeof G !== 'undefined' && G.screen === 'game') G.paused = true;
-  $('screen-settings').classList.remove('hidden'); applyLanguage();
+  $('screen-settings').classList.remove('hidden'); applyLanguage(); syncShakeToggle();
+}
+/* v3.0.5: 설정 → 화면 흔들림 토글 (기존 세이브에 screenShake 가 없으면 ON 으로 동작) */
+function syncShakeToggle() {
+  const b = $('btn-shake-toggle'), l = $('shake-toggle-label'); if (!b) return;
+  const on = save.screenShake !== false;
+  b.classList.toggle('sel', on);
+  if (l) l.textContent = on ? '화면 흔들림: 켜짐' : '화면 흔들림: 꺼짐';
 }
 function closeSettings() {
   $('screen-settings').classList.add('hidden');
@@ -1475,7 +1536,7 @@ function charSave(jobId) {
 const G = {
   screen: 'title', job: null, dungeonTab: 0, stageIdx: 0, diff: 0, lobbyView: 'world',
   player: null, enemies: [], projectiles: [], particles: [], texts: [], drops: [], effects: [], skillEvents: [],
-  camX: 0, shake: 0, hitstop: 0, time: 0, stage: null, waveIdx: 0, gates: [], kills: 0, totalMobs: 0,
+  camX: 0, shake: 0, hitstop: 0, slowmo: 0, slowScale: 0.35, time: 0, stage: null, waveIdx: 0, gates: [], kills: 0, totalMobs: 0,
   combo: 0, comboTimer: 0, paused: false, cleared: false, bossRef: null,
   cinema: null,   // 궁극기 임팩트 연출(짧은 화면 암전 + 집중선 + 타이틀) — 1.5단계
   remote: new Map(), party: { roomId: null, playerId: null, host: false, members: [], es: null },
@@ -1493,6 +1554,26 @@ const bodyCenterY = y => y - ANCHOR.center * depthAt(y);
 const weaponY = y => y - ANCHOR.weapon * depthAt(y);
 const headY = y => y - ANCHOR.head * depthAt(y);
 function scheduleSkill(delay, fn){ (G.skillEvents = G.skillEvents || []).push({ t: delay, fn }); }
+/* v3.0.5 타격감: 히트스톱·보스 처치 슬로우모션 설정기 (상한으로 시간이 영영 멈추지 않게 보호)
+   - 일반 타격 30ms / 크리티컬·강타 65ms / 스킬 마무리·보스 처치 90~100ms */
+const HITSTOP_MAX = 0.11, SLOWMO_MAX = 0.55;
+function hitstop(sec) { if (sec > 0) G.hitstop = Math.min(HITSTOP_MAX, Math.max(G.hitstop, sec)); }
+function bossSlowmo(sec) { G.slowmo = Math.min(SLOWMO_MAX, Math.max(G.slowmo, sec || 0.45)); G.slowScale = 0.35; }
+/* 보스 HP 바: 폭·% 숫자·저체력(30% 이하) 위험 펄스 */
+function updateBossBar(e) {
+  const pct = clamp(e.hp / e.maxHp * 100, 0, 100);
+  const f = $('boss-fill'); if (f) f.style.width = pct + '%';
+  const t = $('boss-hp'); if (t) t.textContent = Math.ceil(pct) + '%';
+  const bar = $('boss-bar'); if (bar) bar.classList.toggle('rage', e.hp > 0 && pct <= 30);
+}
+/* 보스 등장 경고 배너 (roar SFX·카메라 흔들림과 같은 순간에 표시) */
+function showBossWarn(name, ms) {
+  const el = $('boss-warn'); if (!el) return;
+  $('boss-warn-name').textContent = name || '';
+  el.classList.remove('hidden');
+  clearTimeout(el._h); el._h = setTimeout(() => el.classList.add('hidden'), ms || 2200);
+}
+function hideBossWarn() { const el = $('boss-warn'); if (el) { clearTimeout(el._h); el.classList.add('hidden'); } }
 /* 3D식 회전: dir(±1)이 아니라 yaw 각도를 스프링으로 돌린다.
    face=cos(yaw) (정면 폭), turnAmt=|sin(yaw)| (옆/뒤를 지나는 정도).
    뒤돌 때 종이처럼 뒤집히지 않고 몸통 두께를 유지하며 피벗 스텝을 밟는다. */
@@ -2037,6 +2118,15 @@ function buildStageCards() {
     (G.diff < 2 ? ` · 🔓 ${DIFFS[G.diff + 1].icon} ${DIFFS[G.diff + 1].name}` : '');
 }
 /* ================= 게임 시작 ================= */
+/* v3.0.5: 한국어 받침 판별 조사 — 동적 이름 뒤에 자연스러운 조사(을/를 · 이/가)를 붙인다 */
+function koHasBatchim(word) {
+  const s = String(word == null ? '' : word).trim();
+  if (!s) return false;
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) !== 0;   // 완성형 한글 음절의 종성(받침) 유무
+  return false;   // 숫자·영문 등은 받침 없음으로 처리
+}
+function koJosa(word, withBatchim, withoutBatchim) { return koHasBatchim(word) ? withBatchim : withoutBatchim; }
 function startGame(stageIdx, diff) {
   if (!STAGES[stageIdx] || stageIdx > save.unlocked) { toast('🔒 이전 스테이지를 먼저 클리어하세요'); return; }   // 잠긴 스테이지 시작 차단 (파티 초대 포함)
   if (!spendStamina()) return;   // 던전 입장마다 스태미나 소비 (부족하면 초기화 팝업)
@@ -2058,8 +2148,9 @@ function startGame(stageIdx, diff) {
     recLevel: base.recLevel + df.recAdd, diff: G.diff };
   G.stageIdx = stageIdx; G.dungeonTab = Math.floor(stageIdx / 5); G.special = null;
   closeSpecial(); closeForge();
+  const bossNm = DUNGEONS[G.dungeonTab].boss.name, midNm = MIDBOSS_NAMES[DUNGEONS[G.dungeonTab].id];
   beginStageRun(`${DUNGEONS[G.dungeonTab].icon} ${G.stage.name} · ${curDiff().icon} ${curDiff().name}`,
-    G.stage.bossStage ? `보스 ${DUNGEONS[G.dungeonTab].boss.name}을(를) 처치하세요!` : G.stage.sub === 2 ? `⚔ 중간보스 ${MIDBOSS_NAMES[DUNGEONS[G.dungeonTab].id]}이(가) 기다리고 있습니다!` : '몬스터를 처치하며 앞으로 나아가세요!');
+    G.stage.bossStage ? `보스 ${bossNm}${koJosa(bossNm, '을', '를')} 처치하세요!` : G.stage.sub === 2 ? `⚔ 중간보스 ${midNm}${koJosa(midNm, '이', '가')} 기다리고 있습니다!` : '몬스터를 처치하며 앞으로 나아가세요!');
 }
 const SKILL_ICON = { melee:'icon-slash', thrust:'icon-slash', barrage:'icon-ult', dash:'icon-dash', projectile:'icon-fire', aoe:'icon-void', rain:'icon-fire', heal:'icon-heal', buff:'icon-ult' };
 function skillIcon(job, sk, i) {  // 1.5단계: 스킬 전용 아이콘(iconKey) 우선, 없으면 기존 공통 아이콘 폴백
@@ -2082,6 +2173,29 @@ function fitSkillNames() {
   });
 }
 addEventListener('resize', () => setTimeout(fitSkillNames, 120));
+/* v3.0.5: 상단 중앙 스테이지 제목 — 1줄 고정(nowrap) + 좌우 HUD(파티 프레임·우상단 버튼)와 겹치지 않게 폰트 크기 자동 축소 */
+function fitStageTitle() {
+  const el = $('stage-title'); if (!el) return;
+  const pf = $('party-frames'), tr = $('top-right');
+  if (!tr.offsetWidth) return;   // HUD 숨김 상태
+  el.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(el).fontSize) || 23;
+  const pfRight = pf.offsetWidth ? pf.offsetLeft + pf.offsetWidth : pf.offsetLeft;
+  const avail = Math.max(140, 2 * Math.min(480 - pfRight, tr.offsetLeft - 480) - 16);   // 스테이지 960px 기준 좌우 여유
+  const m = document.createElement('span');
+  m.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-weight:bold;font-size:' + base + 'px';
+  m.textContent = el.textContent;
+  document.body.appendChild(m);
+  let fs = base, guard = 0;
+  while (m.getBoundingClientRect().width > avail && fs > 13 && guard++ < 40) { fs -= 0.5; m.style.fontSize = fs.toFixed(1) + 'px'; }
+  const tw = m.getBoundingClientRect().width;
+  m.remove();
+  el.style.fontSize = fs.toFixed(1) + 'px';
+  // #top-center(340px)보다 긴 제목은 왼쪽 기준으로 넘쳐 흐르므로, 넘칠 때만 좌우 대칭으로 가운데 정렬
+  el.style.transform = tw > 340 ? `translateX(${((340 - tw) / 2).toFixed(1)}px)` : '';
+  el.dataset.fs = fs.toFixed(1); el.dataset.tw = tw.toFixed(1); el.dataset.avail = avail.toFixed(1);
+}
+addEventListener('resize', () => setTimeout(fitStageTitle, 120));
 function setupSkillButtons() {
   const setIcon = (b, icon) => {
     b.style.backgroundImage = `url(${hqSrc(icon)})`;
@@ -2145,8 +2259,8 @@ function spawnWave(gate) {
       face: -1, moveBlend: 0, seed: rand(0, 9), hurtT: 0, deathT: 0, skillCd: 2.2, skillIdx: 0, chargeTele: 0, chargeT: 0, castT: 0, jumpT: 0, summoned: 0, slamT: 99 };
     G.enemies.push(mid); G.bossRef = mid;
     $('boss-name').textContent = mid.name;
-    $('boss-bar').classList.remove('hidden');
-    AudioSys.sfx('roar'); G.shake = 12; toast(`⚔ 중간보스 ${MIDBOSS_NAMES[d.id]} 등장!`, 3000);
+    $('boss-bar').classList.remove('hidden'); updateBossBar(mid);
+    AudioSys.sfx('roar'); G.shake = 12; showBossWarn('⚔ 중간보스 ' + MIDBOSS_NAMES[d.id], 2200);
   }
   if (gate.boss) {
     const d2 = DUNGEONS[G.dungeonTab];
@@ -2160,8 +2274,8 @@ function spawnWave(gate) {
       face: -1, moveBlend: 0, seed: rand(0, 9), hurtT: 0, deathT: 0, skillCd: 2.6, skillIdx: 0, chargeTele: 0, chargeT: 0, castT: 0, jumpT: 0 };
     G.enemies.push(boss); G.bossRef = boss;
     $('boss-name').textContent = '👹 ' + boss.name;
-    $('boss-bar').classList.remove('hidden');
-    AudioSys.sfx('roar'); G.shake = 14; toast(`👹 ${boss.name} 등장!`, 3000);
+    $('boss-bar').classList.remove('hidden'); updateBossBar(boss);
+    AudioSys.sfx('roar'); G.shake = 14; showBossWarn('👹 ' + boss.name, 2400);
   }
   updateWaveHud();
 }
@@ -2258,8 +2372,9 @@ function damageEnemy(e, mult, opts = {}) {
   if (opts.hitFx) G.effects.push({ kind: 'hitfx', fx: opts.hitFx, x: e.x, y: e.y, dir: opts.dir || G.player.dir,
     t: 0, life: 0.40, color: opts.color || '#ffe98a', r: (crit ? 92 : 68) * (opts.hitR || 1) });
   AudioSys.sfx(crit ? 'crit' : 'hit');
-  if (G.hitstop <= 0) G.hitstop = crit ? 0.045 : 0.02;   // 다단히트마다 갱신하면 멈춘 것처럼 됨
-  G.shake = Math.max(G.shake, crit ? 6 : 3);
+  const heavy = crit || opts.dmgType === 'skill';   // v3.0.5: 크리티컬·스킬 타격은 강타 히트스톱
+  if (G.hitstop <= 0) G.hitstop = heavy ? 0.065 : 0.03;   // 다단히트마다 갱신하면 멈춘 것처럼 됨
+  G.shake = Math.max(G.shake, heavy ? 6 : 3);
   if (opts.slow || (st.slowChance && Math.random() < st.slowChance)) e.slowT = Math.max(e.slowT, typeof opts.slow === 'number' ? opts.slow : 2.5);
   if (st.lifesteal && G.player.hp > 0) G.player.hp = Math.min(st.maxHp, G.player.hp + dmg * st.lifesteal);
   if (e.hp <= 0) killEnemy(e);
@@ -2306,7 +2421,10 @@ function killEnemy(e) {
   if (e.physImmune) drops.push(makeBuffDrop());   // 물리 면역 적 처치 시 버프 아이템 확정 드롭 (주우면 즉시 적용)
   if (Math.random() < BALANCE.potionChance) drops.push(makePotion());
   drops.forEach((item, i) => G.drops.push({ item, x: e.x + rand(-30, 30) + i * 26, y: e.y + rand(-8, 14), t: 0 }));
-  if (e.boss || e.midboss) { $('boss-bar').classList.add('hidden'); G.shake = 16; if (e.midboss) toast('⚔ 중간보스 처치!', 2600); }
+  if (e.boss || e.midboss) { $('boss-bar').classList.add('hidden'); $('boss-bar').classList.remove('rage');
+    G.shake = 16; hitstop(e.boss ? 0.1 : 0.085);
+    if (e.boss) bossSlowmo(0.45);   // v3.0.5: 보스 처치 슬로우모션 0.45s (0.35~0.55 범위)
+    if (e.midboss) toast('⚔ 중간보스 처치!', 2600); }
   persist(); updateHud();
   checkGateClear();
 }
@@ -2404,7 +2522,7 @@ function useSkill(i) {
   G._fxShape = JOB_PARTICLE[G.job.id];
   burst(p.x + p.dir * 34, weaponY(p.y), sk.color, si === 2 ? 80 : 44, si === 2 ? 520 : 430, G.job.id === 'swordsman');
   G.shake = Math.max(G.shake, si === 2 ? (sk.shake || 14) : Math.min(12, (sk.shake || 8)));
-  G.hitstop = Math.max(G.hitstop, si === 2 ? (sk.hitstop || 0.07) : 0.035);
+  hitstop(si === 2 ? (sk.hitstop || 0.085) : 0.035);
   sendPartyAction({ type: 'skill', skill: si, x: p.x, y: p.y, dir: p.dir });
   const st = calcStats(G.job, p.ch);
   const wy = weaponY(p.y), cy = bodyCenterY(p.y);
@@ -2421,7 +2539,7 @@ function useSkill(i) {
         G.effects.push({ kind: 'moonRift', x: p.x + p.dir * 54, y: wy - 40 - n * 8, dir: p.dir, vx: p.dir * 900, vy: n ? -22 : 30, t: 0, life: 0.42, color: sk.color, accent: acc, r: 118, tier: n });
         burst(p.x + p.dir * 120, wy - 10, sk.color, 24, 430);
         G.enemies.forEach(e => { if (inFront(e, sk.range)) damageEnemy(e, per, { kb: n === sk.hits - 1 ? sk.kb : 140, dir: kbDir(e), color: sk.color, dmgType: 'skill', hitFx: 'cut' }); });
-        G.shake = Math.max(G.shake, n ? 10 : 7); G.hitstop = Math.max(G.hitstop, 0.05);
+        G.shake = Math.max(G.shake, n ? 10 : 7); hitstop(0.06);
         AudioSys.sfx('slashBig');
       });
       break; }
@@ -2434,7 +2552,7 @@ function useSkill(i) {
           const dx = (e.x - p.x) * p.dir, dy = Math.abs(e.y - p.y);
           if (dx > -46 && dx < sk.radius + ANCHOR.hitHalfX && dy < 96 + ANCHOR.laneHalf * 0.4)
             damageEnemy(e, sk.mult, { kb: sk.kb, dir: e.x >= cx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'stun' }) && applyEnemyControl(e, sk.stun, 0); });
-        G.shake = Math.max(G.shake, sk.shake || 12); G.hitstop = Math.max(G.hitstop, sk.hitstop || 0.06);
+        G.shake = Math.max(G.shake, sk.shake || 12); hitstop(sk.hitstop || 0.065);
         AudioSys.sfx('earth');
       });
       break; }
@@ -2450,13 +2568,13 @@ function useSkill(i) {
         G.effects.push({ kind: 'swordStormSlash', x: ex, y: ey, dir: t ? (t.x >= p.x ? 1 : -1) : p.dir, t: 0, life: 0.28, color: sk.color, accent: acc, r: rand(86, 128), rot: rand(-0.7, 0.7) + (n % 2 ? 0.8 : -0.8), n });
         burst(ex, bodyCenterY(ey), sk.color, 14, 380, true); AudioSys.sfx('swing');
         targets.forEach(e => damageEnemy(e, per, { kb: 55, dir: e.x >= p.x ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'cut' }));
-        G.shake = Math.max(G.shake, 6); G.hitstop = Math.max(G.hitstop, 0.02);
+        G.shake = Math.max(G.shake, 6); hitstop(0.025);
       });
       scheduleSkill(0.08 + sk.hits * 0.075 + 0.26, () => { // 마무리: 십자 대폭발
         if (p.dead) return;
         const tx = p.x + p.dir * 130;
         G.effects.push({ kind: 'swordStormFinal', x: tx, y: p.y, dir: p.dir, t: 0, life: 0.95, color: sk.color, accent: acc, r: 420 });
-        G.hitstop = Math.max(G.hitstop, 0.1); burst(tx, wy, sk.color, 74, 620, true);
+        hitstop(0.1); burst(tx, wy, sk.color, 74, 620, true);
         AudioSys.sfx('ult'); G.shake = Math.max(G.shake, 18);
         G.enemies.forEach(e => { if (inCircle(e, tx, 360)) damageEnemy(e, fin, { kb: sk.kb, dir: e.x >= tx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'xcut' }); });
       });
@@ -2472,7 +2590,7 @@ function useSkill(i) {
         AudioSys.sfx('thrust');
         G.enemies.forEach(e => { if (inFront(e, sk.range + (big ? 60 : 0), ANCHOR.laneHalf + 8))
           damageEnemy(e, per * (big ? 1.5 : 1), { kb: big ? sk.kb : 56, dir: p.dir, color: sk.color, dmgType: 'skill', hitFx: 'pierce' }); });
-        G.shake = Math.max(G.shake, big ? 9 : 3); if (big) G.hitstop = Math.max(G.hitstop, 0.05);
+        G.shake = Math.max(G.shake, big ? 9 : 3); if (big) hitstop(0.065);
       });
       break; }
     case 'spearVortex': { // 창풍 소용돌이: 끌어당김 + 속박 + 4연타
@@ -2484,7 +2602,7 @@ function useSkill(i) {
           if (!(e.boss || e.midboss) && sk.pull) { e.x += (p.x - e.x) * 0.24; e.y += (p.y - e.y) * 0.16; }
           damageEnemy(e, per, { kb: n === sk.hits - 1 ? sk.kb : 40, dir: e.x >= p.x ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'spiral' });
           applyEnemyControl(e, 0, sk.bind); });
-        G.shake = Math.max(G.shake, n === sk.hits - 1 ? 11 : 4); G.hitstop = Math.max(G.hitstop, 0.03);
+        G.shake = Math.max(G.shake, n === sk.hits - 1 ? 11 : 4); hitstop(0.03);
       });
       break; }
     case 'spearRain': { // 천창 폭우: 22창 낙하 + 거대 천창 마무리
@@ -2501,7 +2619,7 @@ function useSkill(i) {
         const near = G.enemies.filter(e => e.hp > 0 && Math.abs(e.x - (p.x + p.dir * 300)) < 420);
         const tx = near.length ? pick(near).x : p.x + p.dir * 310;
         G.effects.push({ kind: 'spearRainFinal', x: tx, y: p.y, dir: p.dir, t: 0, life: 0.82, color: sk.color, accent: acc, r: 250 });
-        G.hitstop = Math.max(G.hitstop, 0.08); G.shake = Math.max(G.shake, 16);
+        hitstop(0.09); G.shake = Math.max(G.shake, 16);
         burst(tx, p.y - 30, sk.color, 58, 560); AudioSys.sfx('rain');
         G.enemies.forEach(e => { if (inCircle(e, tx, 220)) damageEnemy(e, 2.4, { kb: 420, dir: e.x >= tx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'pierce' }); });
       });
@@ -2520,7 +2638,7 @@ function useSkill(i) {
         if (p.dead) return;
         G.enemies.forEach(e => { if (inCircle(e, cx, sk.radius))
           damageEnemy(e, sk.mult, { kb: sk.kb, dir: e.x >= cx ? 1 : -1, color: sk.color, dmgType: 'skill', slow: sk.slow, hitFx: 'frost' }) && applyEnemyControl(e, 0, sk.bind); });
-        G.shake = Math.max(G.shake, sk.shake || 11); G.hitstop = Math.max(G.hitstop, 0.055);
+        G.shake = Math.max(G.shake, sk.shake || 11); hitstop(0.065);
         AudioSys.sfx('ice');
       });
       break; }
@@ -2538,7 +2656,7 @@ function useSkill(i) {
         const near = G.enemies.filter(e => e.hp > 0 && Math.abs(e.x - (p.x + p.dir * 300)) < 460);
         const tx = near.length ? pick(near).x : p.x + p.dir * 300;
         G.effects.push({ kind: 'meteorFinal', x: tx, y: p.y, dir: p.dir, t: 0, life: 0.9, color: sk.color, accent: acc, r: 280 });
-        G.hitstop = Math.max(G.hitstop, 0.09); G.shake = Math.max(G.shake, 20);
+        hitstop(0.1); G.shake = Math.max(G.shake, 20);
         AudioSys.sfx('meteor');
         G.enemies.forEach(e => { if (inCircle(e, tx, 230)) damageEnemy(e, 2.6, { kb: 460, dir: e.x >= tx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'craterHit' }); });
       });
@@ -2549,7 +2667,7 @@ function useSkill(i) {
       G.effects.push({ kind: 'holyStrike', x: p.x, y: p.y, dir: p.dir, t: 0, life: 0.44, color: sk.color, accent: acc, r: sk.range });
       G.enemies.forEach(e => { if (inFront(e, sk.range, ANCHOR.laneHalf + 24))
         damageEnemy(e, sk.mult, { kb: sk.kb, dir: p.dir, color: sk.color, dmgType: 'skill', hitFx: 'holy' }); });
-      G.shake = Math.max(G.shake, sk.shake || 9); G.hitstop = Math.max(G.hitstop, 0.055);
+      G.shake = Math.max(G.shake, sk.shake || 9); hitstop(0.065);
       break; }
     case 'healBloom': { // 치유의 빛: 회복 + 공격력·이속 버프 + 주변 정화
       const amount = playerAtk() * sk.mult + st.maxHp * 0.12;
@@ -2571,7 +2689,7 @@ function useSkill(i) {
         G.effects.push({ kind: 'holyBolt', x: cx + rand(-90, 90), y: p.y + rand(-24, 24), dir: p.dir, t: 0, life: 0.42, color: sk.color, accent: acc, r: rand(150, 190), n });
         G.enemies.forEach(e => { if (inCircle(e, cx, sk.radius))
           damageEnemy(e, per, { kb: n === sk.hits - 1 ? sk.kb : 70, dir: e.x >= cx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'holy' }); });
-        G.shake = Math.max(G.shake, n === sk.hits - 1 ? 18 : 7); G.hitstop = Math.max(G.hitstop, n === sk.hits - 1 ? 0.09 : 0.025);
+        G.shake = Math.max(G.shake, n === sk.hits - 1 ? 18 : 7); hitstop(n === sk.hits - 1 ? 0.095 : 0.03);
         AudioSys.sfx(n % 2 ? 'holy' : 'hit');
       });
       if (sk.healSelf) healPlayer(st.maxHp * sk.healSelf);
@@ -2584,7 +2702,7 @@ function useSkill(i) {
         const dx = (e.x - p.x) * p.dir;
         if (dx > -20 && dx < 660 && Math.abs(e.y - p.y) < ANCHOR.laneHalf + 14)
           damageEnemy(e, sk.mult, { kb: sk.kb, dir: p.dir, color: sk.color, dmgType: 'skill', hitFx: 'bullet', hitR: 0.8 }); });
-      G.shake = Math.max(G.shake, sk.shake || 9); G.hitstop = Math.max(G.hitstop, 0.05);
+      G.shake = Math.max(G.shake, sk.shake || 9); hitstop(0.06);
       break; }
     case 'flameShotgun': { // 화염 산탄: 부채꼴 7발 + 밀쳐내기 + 둔화
       G.effects.push({ kind: 'flameCone', x: p.x + p.dir * 64, y: wy, dir: p.dir, t: 0, life: 0.28, color: sk.color, accent: acc, r: 78 });
@@ -2595,7 +2713,7 @@ function useSkill(i) {
           mult: sk.mult, color: sk.color, accent: acc, friendly: true, pierce: false, kb: sk.kb, slow: sk.slow,
           r: 8, life: 0.5, kind: 'skill', fx: 'flameShotgun', hitFx: 'pellet', hitR: 0.55, shape: JOB_PARTICLE[G.job.id], dmgType: 'skill' });
       }
-      G.shake = Math.max(G.shake, sk.shake || 10); G.hitstop = Math.max(G.hitstop, 0.045);
+      G.shake = Math.max(G.shake, sk.shake || 10); hitstop(0.06);
       break; }
     case 'bomb': { // 융단 폭격: 26발 곡사 박격포 + 대형 폭발 마무리
       const targets = G.enemies.filter(e => e.hp > 0);
@@ -2613,7 +2731,7 @@ function useSkill(i) {
         if (p.dead) return;
         const tx = p.x + p.dir * 430;
         G.effects.push({ kind: 'bombFinal', x: tx, y: p.y, dir: p.dir, t: 0, life: 0.88, color: sk.color, accent: acc, r: 270 });
-        G.hitstop = Math.max(G.hitstop, 0.08); G.shake = Math.max(G.shake, 18);
+        hitstop(0.09); G.shake = Math.max(G.shake, 18);
         burst(tx, p.y - 24, sk.color, 62, 580); AudioSys.sfx('bomb');
         G.enemies.forEach(e => { if (inCircle(e, tx, 230)) damageEnemy(e, 2.4, { kb: 440, dir: e.x >= tx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'bombHit' }); });
       });
@@ -2629,7 +2747,7 @@ function useSkill(i) {
         AudioSys.sfx('thrust');
         G.enemies.forEach(e => { if (inFront(e, sk.range + (big ? 60 : 0), ANCHOR.laneHalf + 12))
           damageEnemy(e, per * (big ? 1.5 : 1), { kb: big ? sk.kb : 50, dir: p.dir, color: sk.color, dmgType: 'skill', hitFx: 'cut' }); });
-        G.shake = Math.max(G.shake, big ? 9 : 3); if (big) G.hitstop = Math.max(G.hitstop, 0.05);
+        G.shake = Math.max(G.shake, big ? 9 : 3); if (big) hitstop(0.065);
       });
       break; }
     case 'crushQuake': { // 파쇄격: 전방 지면 강타 — 대지 파쇄 충격파 + 밀쳐내기 + 기절
@@ -2641,7 +2759,7 @@ function useSkill(i) {
           const dx = (e.x - p.x) * p.dir, dy = Math.abs(e.y - p.y);
           if (dx > -46 && dx < sk.radius + ANCHOR.hitHalfX && dy < 96 + ANCHOR.laneHalf * 0.4)
             damageEnemy(e, sk.mult, { kb: sk.kb, dir: e.x >= cx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'stun' }) && applyEnemyControl(e, sk.stun, 0); });
-        G.shake = Math.max(G.shake, sk.shake || 12); G.hitstop = Math.max(G.hitstop, sk.hitstop || 0.06);
+        G.shake = Math.max(G.shake, sk.shake || 12); hitstop(sk.hitstop || 0.065);
         AudioSys.sfx('earth');
       });
       break; }
@@ -2657,13 +2775,13 @@ function useSkill(i) {
         G.effects.push({ kind: 'lotusHit', x: ex, y: ey, dir: t ? (t.x >= p.x ? 1 : -1) : p.dir, t: 0, life: 0.28, color: sk.color, accent: acc, r: rand(94, 138), n });
         burst(ex, bodyCenterY(ey), sk.color, 14, 380, true); AudioSys.sfx('swing');
         targets.forEach(e => damageEnemy(e, per, { kb: 55, dir: e.x >= p.x ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'cut' }));
-        G.shake = Math.max(G.shake, 6); G.hitstop = Math.max(G.hitstop, 0.02);
+        G.shake = Math.max(G.shake, 6); hitstop(0.025);
       });
       scheduleSkill(0.08 + sk.hits * 0.085 + 0.28, () => { // 마무리: 홍련 불꽃 대폭발
         if (p.dead) return;
         const tx = p.x + p.dir * 140;
         G.effects.push({ kind: 'lotusFinal', x: tx, y: p.y, dir: p.dir, t: 0, life: 0.95, color: sk.color, accent: acc, r: 420 });
-        G.hitstop = Math.max(G.hitstop, 0.1); burst(tx, wy, sk.color, 74, 620, true);
+        hitstop(0.1); burst(tx, wy, sk.color, 74, 620, true);
         AudioSys.sfx('ult'); G.shake = Math.max(G.shake, 18);
         G.enemies.forEach(e => { if (inCircle(e, tx, 360)) damageEnemy(e, fin, { kb: sk.kb, dir: e.x >= tx ? 1 : -1, color: sk.color, dmgType: 'skill', hitFx: 'xcut' }); });
       });
@@ -2859,6 +2977,7 @@ function beginStageRun(title, objective) {
     face: 1, moveBlend: 0, seed: 0, anim: null, deathT: 0, ghosts: [], atkLockT: 0, lockDir: 1 };
   G.enemies = []; G.projectiles = []; G.particles = []; G.texts = []; G.drops = []; G.effects = [];
   G.camX = 0; G.kills = 0; G.combo = 0; G.cleared = false; G.bossRef = null; G.paused = false;
+  G.hitstop = 0; G.slowmo = 0; G.shake = 0; hideBossWarn();   // v3.0.5: 스테이지 시작 시 연출 타이머 초기화
   const total = G.stage.mobCount, waveCount = G.stage.bossStage ? 6 : 8;   // 스테이지 길이 2배: 구간 수 2배
   G.gates = []; let remain = total;
   for (let i = 0; i < waveCount; i++) {
@@ -2870,8 +2989,9 @@ function beginStageRun(title, objective) {
   G.screen = 'game'; show(null);
   $('stage-title').textContent = title;
   $('objective').textContent = objective;
-  $('boss-bar').classList.add('hidden');
+  $('boss-bar').classList.add('hidden'); $('boss-bar').classList.remove('rage');
   setupSkillButtons(); updateHud(); buildPartyFrames();
+  fitStageTitle();   // v3.0.5: 제목 1줄 + 좌우 HUD 겹침 0 (파티 프레임 생성 후 측정)
   AudioSys.init(); AudioSys.startBgm(DUNGEONS[G.dungeonTab].bgm, 1);
   toast(title, 2600);
   spawnWave(G.gates[0]);   // 첫 웨이브는 입장 즉시 등장 (오른쪽으로 걸어가야만 적이 나오는 문제 수정)
@@ -3046,7 +3166,10 @@ function renderForge(keepResult) {
 /* ================= 업데이트 ================= */
 function update(dt) {
   if (G.screen !== 'game' || G.paused) return;
-  if (G.hitstop > 0) { G.hitstop -= dt; dt *= 0.12; }
+  const realDt = dt;   // v3.0.5: 히트스톱 상한·실시간 감소로 타이머/쿨다운이 꼬이지 않게
+  if (G.hitstop > HITSTOP_MAX) G.hitstop = HITSTOP_MAX;
+  if (G.hitstop > 0) { G.hitstop = Math.max(0, G.hitstop - realDt); dt *= 0.12; }
+  if (G.slowmo > 0) { G.slowmo = Math.max(0, G.slowmo - realDt); dt *= G.slowScale || 0.35; }   // 보스 처치 슬로우모션
   G.time += dt;
   if (G.cinema) { G.cinema.t += dt; if (G.cinema.t >= G.cinema.dur) G.cinema = null; }
   const p = G.player, st = calcStats(G.job, p.ch);
@@ -3149,7 +3272,7 @@ function update(dt) {
         else { e.jumpT = 0.7;
           G.effects.push({ kind: 'telegraph', x: p.x, y: p.y, t: 0, life: 0.72, color: '#ff5c3c', r: 126, atk: e.atk * 1.5 }); }
       }
-      if (G.bossRef === e) $('boss-fill').style.width = clamp(e.hp / e.maxHp * 100, 0, 100) + '%';
+      if (G.bossRef === e) updateBossBar(e);
     }
     // 보스 패턴: 슬램 + 소환
     if (e.boss && !p.dead && !stunned && !bound) {
@@ -3171,7 +3294,7 @@ function update(dt) {
           G.totalMobs++; }
         updateWaveHud();
       }
-      $('boss-fill').style.width = clamp(e.hp / e.maxHp * 100, 0, 100) + '%';
+      updateBossBar(e);
     }
   });
   // 투사체
@@ -3185,7 +3308,7 @@ function update(dt) {
           damageEnemy(e, pr.mult, { kb: pr.kb || 190, dir: Math.sign(pr.vx), color: pr.color, dmgType: pr.dmgType || 'physical', hitFx: pr.hitFx, shape: pr.shape, slow: pr.slow, hitR: pr.hitR, bloodScale: (pr.fx === 'shotgun' || pr.fx === 'flameShotgun') ? 0.45 : 1 });
           if (pr.fx === 'fireball') { // 작열 화염구: 착탄 화염 폭발 + 주변 연쇄 폭발 (1.5단계)
             G.effects.push({ kind: 'fireBurst', x: e.x, y: e.y, dir: Math.sign(pr.vx), t: 0, life: 0.58, color: pr.color, accent: pr.accent || pr.color, r: 175, big: true });
-            burst(pr.x, bodyCenterY(e.y), pr.color, 42, 380); G.shake = Math.max(G.shake, 9); G.hitstop = Math.max(G.hitstop, 0.045);
+            burst(pr.x, bodyCenterY(e.y), pr.color, 42, 380); G.shake = Math.max(G.shake, 9); hitstop(0.06);
             G.enemies.forEach(o => { if (o !== e && o.hp > 0 && Math.hypot(o.x - e.x, (o.y - e.y) * 1.7) < 175) {
               G.effects.push({ kind: 'fireBurst', x: o.x, y: o.y, dir: o.x >= e.x ? 1 : -1, t: 0, life: 0.46, color: pr.color, accent: pr.accent || pr.color, r: 132 });
               damageEnemy(o, pr.mult * 0.55, { kb: 240, dir: o.x >= e.x ? 1 : -1, color: pr.color, dmgType: 'skill', hitFx: 'flame' }); } }); }
@@ -3351,7 +3474,7 @@ function render() {
   ctx.save();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // 1.55: 매 프레임 고품질 스무딩 보장
   ctx.scale(RENDER_SCALE, RENDER_SCALE);
-  if (G.shake > 0) { const sh = G.shake * FX_SCALE; ctx.translate(rand(-sh, sh), rand(-sh, sh) * 0.6); }
+  if (G.shake > 0 && save.screenShake !== false) { const sh = Math.min(G.shake, SHAKE_CAP) * FX_SCALE; ctx.translate(rand(-sh, sh), rand(-sh, sh) * 0.6); }
   drawBackground(d, cam);
   if (G.screen === 'game' || G.screen === 'result' || G.screen === 'dead') {
     // 게이트 장벽 / GO 화살표
@@ -3494,9 +3617,28 @@ function render() {
     ctx.globalAlpha = 1;
     // 미니맵
     drawMinimap(d);
+    drawBossDanger();   // v3.0.5: 보스 위험 패턴 예고 시 화면 가장자리 붉은 경고 비네트 + 플래시
     // 1.5단계: 궁극기 임팩트 연출 (짧은 암전 + 집중선 + 스킬명 타이틀)
     drawUltCinema(cam);
   }
+  ctx.restore();
+}
+/* v3.0.5 보스 위험 패턴 예고 마감: 붉은 텔레그래프가 살아있는 동안 화면 가장자리 경고 비네트와
+   예고 시작 직후 짧은 테두리 플래시를 그린다(캔버스 2D·960×540 스테이지 좌표). */
+function drawBossDanger() {
+  let tele = null;
+  for (const ef of G.effects) if ((ef.kind === 'telegraph' || ef.kind === 'chargeTele') && ef.t >= 0 && (!tele || ef.t / ef.life > tele.t / tele.life)) tele = ef;
+  if (!tele) return;
+  const u = clamp(tele.t / tele.life, 0, 1), pulse = 0.55 + 0.45 * Math.sin(G.time * 24);
+  ctx.save();
+  const vg = ctx.createRadialGradient(480, 270, 200, 480, 270, 610);
+  vg.addColorStop(0, 'rgba(255,40,20,0)');
+  vg.addColorStop(0.72, 'rgba(255,40,20,' + (0.04 + 0.07 * pulse * (0.4 + u)).toFixed(3) + ')');
+  vg.addColorStop(1, 'rgba(255,28,10,' + (0.14 + 0.20 * pulse * (0.4 + u)).toFixed(3) + ')');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, 960, 540);
+  if (tele.t < 0.14) { const f = 1 - tele.t / 0.14;
+    ctx.strokeStyle = 'rgba(255,96,64,' + (0.8 * f).toFixed(3) + ')'; ctx.lineWidth = 7 * f + 1;
+    ctx.strokeRect(3.5, 3.5, 953, 533); }
   ctx.restore();
 }
 /* 궁극기 임팩트 연출: 짧은 화면 암전·비네트 + 방사 집중선 + 스킬명 큰 타이틀 (캔버스 2D 전용) */
@@ -3846,8 +3988,18 @@ function drawSubStructures(d, cam) {
     drawPropImg(key, x, by, h, 0.98, idx % 2 === 0,
       'brightness(1.0) saturate(1.12) contrast(1.06)');
     // 진행도 보석: 단계+1개
-    for (let gi = 0; gi <= sub; gi++) {
-      const gx = x + (gi - sub / 2) * 24, gy = by - h - 16;
+    // v3.0.5: 상단 중앙 HUD(제목·목표·웨이브 바·보스 바)와 겹치면 HUD 바로 아래로 내려 그린다(겹침 0)
+    const gems = sub + 1;
+    let gy = by - h - 16;
+    const hudEl = $('top-center');
+    if (hudEl && hudEl.offsetWidth) {
+      const hudL = hudEl.offsetLeft - hudEl.offsetWidth / 2, hudR = hudL + hudEl.offsetWidth;
+      const hudB = hudEl.offsetTop + hudEl.offsetHeight;
+      const gx0 = x - sub / 2 * 24 - 9, gx1 = x + sub / 2 * 24 + 9;   // 보석 무리 좌우 범위(회전 사각 반대각 8.5 + 여유)
+      if (gx1 > hudL && gx0 < hudR && gy - 9 < hudB + 4) gy = hudB + 4 + 9;
+    }
+    for (let gi = 0; gi < gems; gi++) {
+      const gx = x + (gi - sub / 2) * 24;
       ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.PI / 4);
       ctx.fillStyle = gi === sub ? d.glow : d.accent;
       ctx.fillRect(-6, -6, 12, 12);
@@ -7851,6 +8003,7 @@ function gotoHub() {
   closeSkill(); closeAttend(); closeMission(); closeMail();
   if (!G.job) { G.screen = 'job'; buildJobCards(); show('screen-job'); return; }
   G.screen = 'hub'; show('screen-hub');
+  G.hitstop = 0; G.slowmo = 0; G.shake = 0; hideBossWarn();   // v3.0.5: 전투 연출 타이머 초기화
   updateHub();
   if (window.__EW_BGM_MANIFEST && window.__EW_BGM_MANIFEST.hub) AudioSys.startBgm({ id: 'hub' }, 0.55);   // 실제 음원 슬롯이 있을 때만 로비 BGM
 }
@@ -8147,7 +8300,7 @@ function claimMail(id) {
 /* ================= UI 버튼 연결 ================= */
 function enterFromTitle() {
   if (G.titleReady === false) return;   // 타이틀 로딩이 아직 안 끝났으면 시작 동작 무시
-  AudioSys.init(); AudioSys.sfx('clear');
+  AudioSys.init(); AudioSys.sfx('gate');   // v3.0.5: 타이틀 시작음은 짧은 확인음(ui_confirm)으로 — stage_clear 팡파르는 스테이지 클리어 전용
   G.jobFromHub = false;
   G.screen = 'job'; buildJobCards(); show('screen-job');
   // 전체화면 + 가로 고정 시도 (지원 기기에서만)
@@ -8161,6 +8314,11 @@ function enterFromTitle() {
 $('screen-title').addEventListener('pointerdown', e => { if (e.target.closest('#btn-settings-title')) return; enterFromTitle(); });
 ['btn-settings-title','btn-settings-lobby','btn-settings-hud'].forEach(id => { const el = $(id); if (el) el.onclick = e => { e.stopPropagation(); AudioSys.init(); openSettings(); }; });
 $('btn-settings-close').onclick = closeSettings;
+$('btn-shake-toggle').onclick = () => {
+  AudioSys.init(); AudioSys.sfx('click');
+  save.screenShake = save.screenShake === false;   // ON(미설정 포함) → OFF, OFF → ON
+  persist(); syncShakeToggle();
+};
 document.querySelectorAll('#lang-options .lang-btn').forEach(b => b.onclick = () => { AudioSys.init(); AudioSys.sfx('click'); setLanguage(b.dataset.lang); });
 $('btn-lobby-back').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); G.lobbyView = 'world'; buildDungeonTabs(); buildStageCards(); };
 $('input-name').addEventListener('input', () => { save.name = $('input-name').value.trim(); persist(); updateLobbyTop(); buildPartySlots(); });
@@ -8223,7 +8381,7 @@ $('btn-full').onclick = () => {
     if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
   }).catch(() => {});
 };
-$('btn-exit').onclick = () => { AudioSys.stopBgm(); gotoHub(); };
+$('btn-exit').onclick = () => { AudioSys.stopBgm(); AudioSys.stopAllSfx(); gotoHub(); };
 $('btn-result-lobby').onclick = gotoHub;
 $('btn-result-next').onclick = () => {
   if (G.stage && G.stage.special) {
@@ -8270,7 +8428,7 @@ try {
       if (st && st.isActive === false) { AudioSys.suspendForBackground(); persist(); }
       else { AudioSys.resumeFromBackground(); }
     });
-    _CapApp.addListener('backButton', () => { AudioSys.suspendForBackground(); });
+    _CapApp.addListener('backButton', () => { AudioSys.stopAllAudio(); });   // v3.0.5: 하드웨어 뒤로가기 → BGM+SFX 즉시 정지
   }
 } catch (e) {}
 window.addEventListener('focus', () => AudioSys.resumeFromBackground());
@@ -8314,5 +8472,5 @@ fitStage();
 if (save.sound === false) { AudioSys.muted = true; $('btn-sound').textContent = '🔇'; }
 show('screen-title');
 initTitleLoading();   // 3단계: 실제 로딩 대기가 있을 때만 게이지 바 표시, 완료 즉시 숨김
-applyLanguage(); startI18nObserver();
+applyLanguage(); startI18nObserver(); syncShakeToggle();
 requestAnimationFrame(loop);

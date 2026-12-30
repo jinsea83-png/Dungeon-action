@@ -1,0 +1,1398 @@
+{
+ "checks": {
+  "v305_ui_fix": {
+   "vp_1280x720": {
+    "boss": {
+     "titleText": "🌲 어둠의 숲 5 — 고블린 대장 그루크 · 🟢 노멀",
+     "titleFs": "18px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 22,
+     "titleClientH": 22,
+     "titleRect": [
+      388,
+      14.7,
+      892,
+      38.7
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 98.7,
+     "titleGapTopRight": 18.7,
+     "titleData": {
+      "fs": "18.0",
+      "tw": "378.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "보스 고블린 대장 그루크를 처치하세요!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 100 · 💎 300",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      876,
+      692,
+      994.7,
+      709.3
+     ],
+     "expLabelRect": [
+      285.3,
+      690.7,
+      354.7,
+      708
+     ],
+     "expBarRect": [
+      285.3,
+      689.3,
+      994.7,
+      710.7
+     ],
+     "expTrackH": 17.33331298828125,
+     "goldSingleLineH": 17.3333740234375,
+     "expLabelSingleLineH": 17.33331298828125
+    },
+    "boss_gems": {
+     "gems": [
+      [
+       -1077,
+       47.6
+      ],
+      [
+       -1053,
+       47.6
+      ],
+      [
+       -1029,
+       47.6
+      ],
+      [
+       -1005,
+       47.6
+      ],
+      [
+       -981,
+       47.6
+      ],
+      [
+       -338.6,
+       22.1
+      ],
+      [
+       -314.6,
+       22.1
+      ],
+      [
+       -290.6,
+       22.1
+      ],
+      [
+       -266.6,
+       22.1
+      ],
+      [
+       -242.6,
+       22.1
+      ],
+      [
+       392.1,
+       121
+      ],
+      [
+       416.1,
+       121
+      ],
+      [
+       440.1,
+       121
+      ],
+      [
+       464.1,
+       121
+      ],
+      [
+       488.1,
+       121
+      ],
+      [
+       1223,
+       42.2
+      ],
+      [
+       1247,
+       42.2
+      ],
+      [
+       1271,
+       42.2
+      ],
+      [
+       1295,
+       42.2
+      ],
+      [
+       1319,
+       42.2
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        291,
+        11,
+        669,
+        29
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        368,
+        31,
+        592,
+        44
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        49,
+        650,
+        65
+       ]
+      },
+      {
+       "id": "boss-bar",
+       "r": [
+        310,
+        71,
+        650,
+        108
+       ]
+      }
+     ]
+    },
+    "boss_warn_visible": true,
+    "boss_name": "👹 고블린 대장 그루크",
+    "boss_big": {
+     "titleText": "🌲 어둠의 숲 5 — 고블린 대장 그루크 · 🟢 노멀",
+     "titleFs": "18px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 22,
+     "titleClientH": 22,
+     "titleRect": [
+      388,
+      14.7,
+      892,
+      38.7
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 98.7,
+     "titleGapTopRight": 18.7,
+     "titleData": {
+      "fs": "18.0",
+      "tw": "378.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "보스 고블린 대장 그루크를 처치하세요!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 1,234,567 · 💎 98,765",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      842,
+      692,
+      1028.7,
+      709.3
+     ],
+     "expLabelRect": [
+      251.3,
+      690.7,
+      320.7,
+      708
+     ],
+     "expBarRect": [
+      251.3,
+      689.3,
+      1028.7,
+      710.7
+     ],
+     "expTrackH": 17.33331298828125,
+     "goldSingleLineH": 17.3333740234375,
+     "expLabelSingleLineH": 17.33331298828125
+    },
+    "boss_big_gems": {
+     "gems": [
+      [
+       -1077,
+       47.6
+      ],
+      [
+       -1053,
+       47.6
+      ],
+      [
+       -1029,
+       47.6
+      ],
+      [
+       -1005,
+       47.6
+      ],
+      [
+       -981,
+       47.6
+      ],
+      [
+       -338.6,
+       22.1
+      ],
+      [
+       -314.6,
+       22.1
+      ],
+      [
+       -290.6,
+       22.1
+      ],
+      [
+       -266.6,
+       22.1
+      ],
+      [
+       -242.6,
+       22.1
+      ],
+      [
+       392.1,
+       121
+      ],
+      [
+       416.1,
+       121
+      ],
+      [
+       440.1,
+       121
+      ],
+      [
+       464.1,
+       121
+      ],
+      [
+       488.1,
+       121
+      ],
+      [
+       1223,
+       42.2
+      ],
+      [
+       1247,
+       42.2
+      ],
+      [
+       1271,
+       42.2
+      ],
+      [
+       1295,
+       42.2
+      ],
+      [
+       1319,
+       42.2
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        291,
+        11,
+        669,
+        29
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        368,
+        31,
+        592,
+        44
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        49,
+        650,
+        65
+       ]
+      },
+      {
+       "id": "boss-bar",
+       "r": [
+        310,
+        71,
+        650,
+        108
+       ]
+      }
+     ]
+    },
+    "mid": {
+     "titleText": "🌲 어둠의 숲 3 — 함정 지대 · 🟢 노멀",
+     "titleFs": "23px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 27,
+     "titleClientH": 27,
+     "titleRect": [
+      384.7,
+      14.7,
+      895.3,
+      45.3
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 95.3,
+     "titleGapTopRight": 15.3,
+     "titleData": {
+      "fs": "23.0",
+      "tw": "383.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "⚔ 중간보스 고블린 투사장이 기다리고 있습니다!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 1,234,567 · 💎 98,765",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      842,
+      692,
+      1028.7,
+      709.3
+     ],
+     "expLabelRect": [
+      251.3,
+      690.7,
+      320.7,
+      708
+     ],
+     "expBarRect": [
+      251.3,
+      689.3,
+      1028.7,
+      710.7
+     ],
+     "expTrackH": 17.33331298828125,
+     "goldSingleLineH": 17.3333740234375,
+     "expLabelSingleLineH": 17.33331298828125
+    },
+    "mid_gems": {
+     "gems": [
+      [
+       -392.3,
+       76
+      ],
+      [
+       -368.3,
+       76
+      ],
+      [
+       -344.3,
+       76
+      ],
+      [
+       337,
+       83
+      ],
+      [
+       361,
+       83
+      ],
+      [
+       385,
+       83
+      ],
+      [
+       1075.1,
+       67.6
+      ],
+      [
+       1099.1,
+       67.6
+      ],
+      [
+       1123.1,
+       67.6
+      ],
+      [
+       1903.9,
+       85.5
+      ],
+      [
+       1927.9,
+       85.5
+      ],
+      [
+       1951.9,
+       85.5
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        288.5,
+        11,
+        671.5,
+        34
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        340,
+        36,
+        620,
+        49
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        54,
+        650,
+        70
+       ]
+      }
+     ]
+    },
+    "normal": {
+     "titleText": "🌲 어둠의 숲 1 — 입구 · 🟢 노멀",
+     "titleFs": "23px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 27,
+     "titleClientH": 27,
+     "titleRect": [
+      419.3,
+      14.7,
+      860.7,
+      45.3
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 130,
+     "titleGapTopRight": 50,
+     "titleData": {
+      "fs": "23.0",
+      "tw": "331.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "몬스터를 처치하며 앞으로 나아가세요!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 1,234,567 · 💎 98,765",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      842,
+      692,
+      1028.7,
+      709.3
+     ],
+     "expLabelRect": [
+      251.3,
+      690.7,
+      320.7,
+      708
+     ],
+     "expBarRect": [
+      251.3,
+      689.3,
+      1028.7,
+      710.7
+     ],
+     "expTrackH": 17.33331298828125,
+     "goldSingleLineH": 17.3333740234375,
+     "expLabelSingleLineH": 17.33331298828125
+    },
+    "normal_gems": {
+     "gems": [
+      [
+       -333.4,
+       107.3
+      ],
+      [
+       420.1,
+       98.9
+      ],
+      [
+       1111.9,
+       120.7
+      ],
+      [
+       1883.7,
+       110.1
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        314.5,
+        11,
+        645.5,
+        34
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        369.5,
+        36,
+        590.5,
+        49
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        54,
+        650,
+        70
+       ]
+      }
+     ]
+    },
+    "josa": {
+     "bosses": {
+      "고블린 대장 그루크": "를",
+      "수정 골렘 카르자": "를",
+      "화산의 군주 이그니스": "를",
+      "서리 기사 발두르": "를",
+      "모래의 왕 아누비스": "를",
+      "심해의 여왕 네레이아": "를",
+      "폭풍의 선장 제피르": "를",
+      "마왕 아스모데우스": "를"
+     },
+     "mids": {
+      "고블린 투사장": "이",
+      "수정 수호자": "가",
+      "용암 투사": "가",
+      "서리 술사장": "이",
+      "태양 대사제": "가",
+      "심해 파수꾼": "이",
+      "폭풍 부선장": "이",
+      "마왕군 대장군": "이"
+     },
+     "edge": {
+      "123": "를",
+      "테스터": "를",
+      "왕": "을",
+      "가": "를",
+      "한글": "을",
+      "ABC": "를",
+      "(빈)": "를"
+     },
+     "hasBatchim": {
+      "그루크": false,
+      "투사장": true,
+      "수호자": false,
+      "몰드": false,
+      "발두르": false
+     }
+    },
+    "boss_objectives": {
+     "forest": {
+      "title": "🌲 어둠의 숲 5 — 고블린 대장 그루크 · 🟢 노멀",
+      "objective": "보스 고블린 대장 그루크를 처치하세요!"
+     },
+     "cave": {
+      "title": "💎 수정 동굴 5 — 수정 골렘 카르자 · 🟢 노멀",
+      "objective": "보스 수정 골렘 카르자를 처치하세요!"
+     },
+     "volcano": {
+      "title": "🌋 용암 화산 5 — 화산의 군주 이그니스 · 🟢 노멀",
+      "objective": "보스 화산의 군주 이그니스를 처치하세요!"
+     },
+     "snow": {
+      "title": "❄ 설원 요새 5 — 서리 기사 발두르 · 🟢 노멀",
+      "objective": "보스 서리 기사 발두르를 처치하세요!"
+     },
+     "desert": {
+      "title": "🏜 사막 유적 5 — 모래의 왕 아누비스 · 🟢 노멀",
+      "objective": "보스 모래의 왕 아누비스를 처치하세요!"
+     },
+     "deepsea": {
+      "title": "🌊 심해 신전 5 — 심해의 여왕 네레이아 · 🟢 노멀",
+      "objective": "보스 심해의 여왕 네레이아를 처치하세요!"
+     },
+     "sky": {
+      "title": "☁ 하늘 섬 5 — 폭풍의 선장 제피르 · 🟢 노멀",
+      "objective": "보스 폭풍의 선장 제피르를 처치하세요!"
+     },
+     "demon": {
+      "title": "👹 마왕성 5 — 마왕 아스모데우스 · 🟢 노멀",
+      "objective": "보스 마왕 아스모데우스를 처치하세요!"
+     }
+    },
+    "errors": []
+   },
+   "vp_844x390": {
+    "boss": {
+     "titleText": "🌲 어둠의 숲 5 — 고블린 대장 그루크 · 🟢 노멀",
+     "titleFs": "18px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 22,
+     "titleClientH": 22,
+     "titleRect": [
+      285.5,
+      7.9,
+      558.5,
+      20.9
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 53.4,
+     "titleGapTopRight": 10.1,
+     "titleData": {
+      "fs": "18.0",
+      "tw": "378.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "보스 고블린 대장 그루크를 처치하세요!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 100 · 💎 300",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      549.8,
+      374.8,
+      614.1,
+      384.2
+     ],
+     "expLabelRect": [
+      229.9,
+      374.1,
+      267.4,
+      383.5
+     ],
+     "expBarRect": [
+      229.9,
+      373.4,
+      614.1,
+      384.9
+     ],
+     "expTrackH": 9.388885498046875,
+     "goldSingleLineH": 9.388916015625,
+     "expLabelSingleLineH": 9.388885498046875
+    },
+    "boss_gems": {
+     "gems": [
+      [
+       -1077,
+       47.6
+      ],
+      [
+       -1053,
+       47.6
+      ],
+      [
+       -1029,
+       47.6
+      ],
+      [
+       -1005,
+       47.6
+      ],
+      [
+       -981,
+       47.6
+      ],
+      [
+       -338.6,
+       22.1
+      ],
+      [
+       -314.6,
+       22.1
+      ],
+      [
+       -290.6,
+       22.1
+      ],
+      [
+       -266.6,
+       22.1
+      ],
+      [
+       -242.6,
+       22.1
+      ],
+      [
+       392.1,
+       121
+      ],
+      [
+       416.1,
+       121
+      ],
+      [
+       440.1,
+       121
+      ],
+      [
+       464.1,
+       121
+      ],
+      [
+       488.1,
+       121
+      ],
+      [
+       1223,
+       42.2
+      ],
+      [
+       1247,
+       42.2
+      ],
+      [
+       1271,
+       42.2
+      ],
+      [
+       1295,
+       42.2
+      ],
+      [
+       1319,
+       42.2
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        291,
+        11,
+        669,
+        29
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        368,
+        31,
+        592,
+        44
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        49,
+        650,
+        65
+       ]
+      },
+      {
+       "id": "boss-bar",
+       "r": [
+        310,
+        71,
+        650,
+        108
+       ]
+      }
+     ]
+    },
+    "boss_warn_visible": true,
+    "boss_name": "👹 고블린 대장 그루크",
+    "boss_big": {
+     "titleText": "🌲 어둠의 숲 5 — 고블린 대장 그루크 · 🟢 노멀",
+     "titleFs": "18px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 22,
+     "titleClientH": 22,
+     "titleRect": [
+      285.5,
+      7.9,
+      558.5,
+      20.9
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 53.4,
+     "titleGapTopRight": 10.1,
+     "titleData": {
+      "fs": "18.0",
+      "tw": "378.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "보스 고블린 대장 그루크를 처치하세요!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 1,234,567 · 💎 98,765",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      531.4,
+      374.8,
+      632.5,
+      384.2
+     ],
+     "expLabelRect": [
+      211.5,
+      374.1,
+      249,
+      383.5
+     ],
+     "expBarRect": [
+      211.5,
+      373.4,
+      632.5,
+      384.9
+     ],
+     "expTrackH": 9.388885498046875,
+     "goldSingleLineH": 9.388916015625,
+     "expLabelSingleLineH": 9.388885498046875
+    },
+    "boss_big_gems": {
+     "gems": [
+      [
+       -1077,
+       47.6
+      ],
+      [
+       -1053,
+       47.6
+      ],
+      [
+       -1029,
+       47.6
+      ],
+      [
+       -1005,
+       47.6
+      ],
+      [
+       -981,
+       47.6
+      ],
+      [
+       -338.6,
+       22.1
+      ],
+      [
+       -314.6,
+       22.1
+      ],
+      [
+       -290.6,
+       22.1
+      ],
+      [
+       -266.6,
+       22.1
+      ],
+      [
+       -242.6,
+       22.1
+      ],
+      [
+       392.1,
+       121
+      ],
+      [
+       416.1,
+       121
+      ],
+      [
+       440.1,
+       121
+      ],
+      [
+       464.1,
+       121
+      ],
+      [
+       488.1,
+       121
+      ],
+      [
+       1223,
+       42.2
+      ],
+      [
+       1247,
+       42.2
+      ],
+      [
+       1271,
+       42.2
+      ],
+      [
+       1295,
+       42.2
+      ],
+      [
+       1319,
+       42.2
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        291,
+        11,
+        669,
+        29
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        368,
+        31,
+        592,
+        44
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        49,
+        650,
+        65
+       ]
+      },
+      {
+       "id": "boss-bar",
+       "r": [
+        310,
+        71,
+        650,
+        108
+       ]
+      }
+     ]
+    },
+    "mid": {
+     "titleText": "🌲 어둠의 숲 3 — 함정 지대 · 🟢 노멀",
+     "titleFs": "23px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 27,
+     "titleClientH": 27,
+     "titleRect": [
+      283.7,
+      7.9,
+      560.3,
+      24.6
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 51.6,
+     "titleGapTopRight": 8.3,
+     "titleData": {
+      "fs": "23.0",
+      "tw": "383.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "⚔ 중간보스 고블린 투사장이 기다리고 있습니다!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 1,234,567 · 💎 98,765",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      531.4,
+      374.8,
+      632.5,
+      384.2
+     ],
+     "expLabelRect": [
+      211.5,
+      374.1,
+      249,
+      383.5
+     ],
+     "expBarRect": [
+      211.5,
+      373.4,
+      632.5,
+      384.9
+     ],
+     "expTrackH": 9.388885498046875,
+     "goldSingleLineH": 9.388916015625,
+     "expLabelSingleLineH": 9.388885498046875
+    },
+    "mid_gems": {
+     "gems": [
+      [
+       -392.3,
+       76
+      ],
+      [
+       -368.3,
+       76
+      ],
+      [
+       -344.3,
+       76
+      ],
+      [
+       337,
+       83
+      ],
+      [
+       361,
+       83
+      ],
+      [
+       385,
+       83
+      ],
+      [
+       1075.1,
+       67.6
+      ],
+      [
+       1099.1,
+       67.6
+      ],
+      [
+       1123.1,
+       67.6
+      ],
+      [
+       1903.9,
+       85.5
+      ],
+      [
+       1927.9,
+       85.5
+      ],
+      [
+       1951.9,
+       85.5
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        288.5,
+        11,
+        671.5,
+        34
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        340,
+        36,
+        620,
+        49
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        54,
+        650,
+        70
+       ]
+      }
+     ]
+    },
+    "normal": {
+     "titleText": "🌲 어둠의 숲 1 — 입구 · 🟢 노멀",
+     "titleFs": "23px",
+     "titleWhiteSpace": "nowrap",
+     "titleLines": 1,
+     "titleScrollH": 27,
+     "titleClientH": 27,
+     "titleRect": [
+      302.5,
+      7.9,
+      541.5,
+      24.6
+     ],
+     "titleOverlapParty": false,
+     "titleOverlapTopRight": false,
+     "titleOverlapWaveBar": false,
+     "titleOverlapObjective": false,
+     "titleAboveObjective": true,
+     "titleGapParty": 70.4,
+     "titleGapTopRight": 27.1,
+     "titleData": {
+      "fs": "23.0",
+      "tw": "331.0",
+      "avail": "390.0"
+     },
+     "objectiveText": "몬스터를 처치하며 앞으로 나아가세요!",
+     "objectiveLines": 1,
+     "objectiveWhiteSpace": "nowrap",
+     "objectiveHasPlaceholder": false,
+     "objectiveOverlapWaveBar": false,
+     "goldText": "🪙 1,234,567 · 💎 98,765",
+     "goldLines": 1,
+     "goldWhiteSpace": "nowrap",
+     "expLabelText": "EXP Lv.1",
+     "expLabelLines": 1,
+     "expLabelWhiteSpace": "nowrap",
+     "expPctLines": 1,
+     "expBarWhiteSpace": "nowrap",
+     "goldRect": [
+      531.4,
+      374.8,
+      632.5,
+      384.2
+     ],
+     "expLabelRect": [
+      211.5,
+      374.1,
+      249,
+      383.5
+     ],
+     "expBarRect": [
+      211.5,
+      373.4,
+      632.5,
+      384.9
+     ],
+     "expTrackH": 9.388885498046875,
+     "goldSingleLineH": 9.388916015625,
+     "expLabelSingleLineH": 9.388885498046875
+    },
+    "normal_gems": {
+     "gems": [
+      [
+       -333.4,
+       107.3
+      ],
+      [
+       420.1,
+       98.9
+      ],
+      [
+       1111.9,
+       120.7
+      ],
+      [
+       1883.7,
+       110.1
+      ]
+     ],
+     "hits": [],
+     "blocks": [
+      {
+       "id": "stage-title",
+       "r": [
+        314.5,
+        11,
+        645.5,
+        34
+       ]
+      },
+      {
+       "id": "objective",
+       "r": [
+        369.5,
+        36,
+        590.5,
+        49
+       ]
+      },
+      {
+       "id": "wave-bar",
+       "r": [
+        310,
+        54,
+        650,
+        70
+       ]
+      }
+     ]
+    },
+    "josa": {
+     "bosses": {
+      "고블린 대장 그루크": "를",
+      "수정 골렘 카르자": "를",
+      "화산의 군주 이그니스": "를",
+      "서리 기사 발두르": "를",
+      "모래의 왕 아누비스": "를",
+      "심해의 여왕 네레이아": "를",
+      "폭풍의 선장 제피르": "를",
+      "마왕 아스모데우스": "를"
+     },
+     "mids": {
+      "고블린 투사장": "이",
+      "수정 수호자": "가",
+      "용암 투사": "가",
+      "서리 술사장": "이",
+      "태양 대사제": "가",
+      "심해 파수꾼": "이",
+      "폭풍 부선장": "이",
+      "마왕군 대장군": "이"
+     },
+     "edge": {
+      "123": "를",
+      "테스터": "를",
+      "왕": "을",
+      "가": "를",
+      "한글": "을",
+      "ABC": "를",
+      "(빈)": "를"
+     },
+     "hasBatchim": {
+      "그루크": false,
+      "투사장": true,
+      "수호자": false,
+      "몰드": false,
+      "발두르": false
+     }
+    },
+    "boss_objectives": {
+     "forest": {
+      "title": "🌲 어둠의 숲 5 — 고블린 대장 그루크 · 🟢 노멀",
+      "objective": "보스 고블린 대장 그루크를 처치하세요!"
+     },
+     "cave": {
+      "title": "💎 수정 동굴 5 — 수정 골렘 카르자 · 🟢 노멀",
+      "objective": "보스 수정 골렘 카르자를 처치하세요!"
+     },
+     "volcano": {
+      "title": "🌋 용암 화산 5 — 화산의 군주 이그니스 · 🟢 노멀",
+      "objective": "보스 화산의 군주 이그니스를 처치하세요!"
+     },
+     "snow": {
+      "title": "❄ 설원 요새 5 — 서리 기사 발두르 · 🟢 노멀",
+      "objective": "보스 서리 기사 발두르를 처치하세요!"
+     },
+     "desert": {
+      "title": "🏜 사막 유적 5 — 모래의 왕 아누비스 · 🟢 노멀",
+      "objective": "보스 모래의 왕 아누비스를 처치하세요!"
+     },
+     "deepsea": {
+      "title": "🌊 심해 신전 5 — 심해의 여왕 네레이아 · 🟢 노멀",
+      "objective": "보스 심해의 여왕 네레이아를 처치하세요!"
+     },
+     "sky": {
+      "title": "☁ 하늘 섬 5 — 폭풍의 선장 제피르 · 🟢 노멀",
+      "objective": "보스 폭풍의 선장 제피르를 처치하세요!"
+     },
+     "demon": {
+      "title": "👹 마왕성 5 — 마왕 아스모데우스 · 🟢 노멀",
+      "objective": "보스 마왕 아스모데우스를 처치하세요!"
+     }
+    },
+    "errors": []
+   }
+  }
+ },
+ "fails": [],
+ "pass": true
+}

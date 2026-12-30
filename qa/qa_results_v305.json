@@ -1,0 +1,1426 @@
+{
+ "checks": {
+  "v305_static": {
+   "size": {
+    "index_bytes": 9885550,
+    "index_mib": 9.43,
+    "under_10m_decimal": true,
+    "headroom_bytes": 114450
+   },
+   "manifest_keys": [
+    "attack_swing",
+    "boss_roar",
+    "coin_drop",
+    "enemy_ko",
+    "hit_heavy",
+    "hit_light",
+    "jump_dodge",
+    "player_hurt",
+    "skill_cast",
+    "stage_clear",
+    "ui_click",
+    "ui_confirm"
+   ],
+   "manifest_files_ok": true,
+   "manifest_volumes_ok": true,
+   "no_audio_inline": true,
+   "src_sfx_files": {
+    "ui_click": true,
+    "ui_confirm": true,
+    "attack_swing": true,
+    "hit_light": true,
+    "hit_heavy": true,
+    "skill_cast": true,
+    "jump_dodge": true,
+    "player_hurt": true,
+    "enemy_ko": true,
+    "coin_drop": true,
+    "boss_roar": true,
+    "stage_clear": true
+   },
+   "src_sfx_all_12": true,
+   "src_sfx_bytes_ok": true,
+   "code": {
+    "useSynthSfx_false": true,
+    "alias_12_slots": true,
+    "playSfxFile": true,
+    "activeSfx_set": true,
+    "stopAllSfx": true,
+    "stopAllAudio": true,
+    "suspend_stops_sfx": true,
+    "backButton_stopAllAudio": true,
+    "hitstop_helper": true,
+    "hitstop_normal_30ms": true,
+    "boss_slowmo": true,
+    "slowmo_in_update": true,
+    "shake_cap": true,
+    "shake_toggle_save": true,
+    "shake_toggle_ui": true,
+    "boss_warn": true,
+    "boss_hp_text": true,
+    "boss_rage": true,
+    "drawBossDanger": true,
+    "hq_extra_dedupe": true
+   },
+   "pass": true
+  },
+  "v305_audio": {
+   "prepare_www": {
+    "code": 0,
+    "lines": [
+     "[ok] www/index.html — 9,885,550 B",
+     "[ok] www/assets/audio/ — MP3 9종 11,626,485 B: hub.mp3, forest.mp3, cave.mp3, volcano.mp3, snow.mp3, desert.mp3, deepsea.mp3, sky.mp3, demon.mp3",
+     "[ok] www/assets/audio/sfx/ — SFX MP3 12종 158,892 B: sfx_attack_swing.mp3, sfx_boss_roar.mp3, sfx_coin_drop.mp3, sfx_enemy_ko.mp3, sfx_hit_heavy.mp3, sfx_hit_light.mp3, sfx_jump_dodge.mp3, sfx_player_hurt.mp3, sfx_skill_cast.mp3, sfx_stage_clear.mp3, sfx_ui_click.mp3, sfx_ui_confirm.mp3"
+    ]
+   },
+   "initial": {
+    "useSynthSfx": false,
+    "useSynthBgm": false,
+    "manifest": [
+     "attack_swing",
+     "boss_roar",
+     "coin_drop",
+     "enemy_ko",
+     "hit_heavy",
+     "hit_light",
+     "jump_dodge",
+     "player_hurt",
+     "skill_cast",
+     "stage_clear",
+     "ui_click",
+     "ui_confirm"
+    ],
+    "capHooks": [
+     "appStateChange",
+     "backButton"
+    ]
+   },
+   "fetch": {
+    "ui_click": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 3974
+    },
+    "ui_confirm": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 8574
+    },
+    "attack_swing": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 6904
+    },
+    "hit_light": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 6483
+    },
+    "hit_heavy": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 8573
+    },
+    "skill_cast": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 15261
+    },
+    "jump_dodge": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 7320
+    },
+    "player_hurt": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 8575
+    },
+    "enemy_ko": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 8572
+    },
+    "coin_drop": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 8574
+    },
+    "boss_roar": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 28636
+    },
+    "stage_clear": {
+     "status": 200,
+     "ok": true,
+     "type": "audio/mpeg",
+     "bytes": 47446
+    }
+   },
+   "hub": {
+    "screen": "hub",
+    "trackKey": "hub",
+    "bgmPaused": false
+   },
+   "slots": {
+    "ui_click": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_ui_click.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.175,
+     "volume": 0.55
+    },
+    "ui_confirm": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_ui_confirm.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.45,
+     "volume": 0.7
+    },
+    "attack_swing": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_attack_swing.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.341,
+     "volume": 0.6
+    },
+    "hit_light": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_hit_light.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.32,
+     "volume": 0.6
+    },
+    "hit_heavy": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_hit_heavy.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.465,
+     "volume": 0.8
+    },
+    "skill_cast": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_skill_cast.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.87,
+     "volume": 0.7
+    },
+    "jump_dodge": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_jump_dodge.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.38,
+     "volume": 0.55
+    },
+    "player_hurt": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_player_hurt.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.445,
+     "volume": 0.75
+    },
+    "enemy_ko": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_enemy_ko.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.46,
+     "volume": 0.65
+    },
+    "coin_drop": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_coin_drop.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 0.47,
+     "volume": 0.6
+    },
+    "boss_roar": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_boss_roar.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 1.72,
+     "volume": 0.9
+    },
+    "stage_clear": {
+     "play_ret": true,
+     "pool": 1,
+     "src": "assets/audio/sfx/sfx_stage_clear.mp3",
+     "paused": false,
+     "activeHas": true,
+     "readyState": 4,
+     "duration": 2.88,
+     "volume": 0.85
+    }
+   },
+   "slots_stop": {
+    "active": 0,
+    "anyPlaying": false
+   },
+   "game": {
+    "screen": "game",
+    "trackKey": "forest",
+    "bgmPaused": false
+   },
+   "triggers": {
+    "ui_click": {
+     "alias": "click",
+     "playing": [
+      "sfx_ui_click.mp3"
+     ],
+     "hit": true
+    },
+    "ui_confirm": {
+     "alias": "equip",
+     "playing": [
+      "sfx_ui_click.mp3",
+      "sfx_ui_confirm.mp3"
+     ],
+     "hit": true
+    },
+    "attack_swing": {
+     "alias": "swing",
+     "playing": [
+      "sfx_ui_click.mp3",
+      "sfx_ui_confirm.mp3",
+      "sfx_attack_swing.mp3"
+     ],
+     "hit": true
+    },
+    "hit_light": {
+     "alias": "hit",
+     "playing": [
+      "sfx_ui_confirm.mp3",
+      "sfx_attack_swing.mp3",
+      "sfx_hit_light.mp3"
+     ],
+     "hit": true
+    },
+    "hit_heavy": {
+     "alias": "crit",
+     "playing": [
+      "sfx_ui_confirm.mp3",
+      "sfx_attack_swing.mp3",
+      "sfx_hit_light.mp3",
+      "sfx_hit_heavy.mp3"
+     ],
+     "hit": true
+    },
+    "skill_cast": {
+     "alias": "magic",
+     "playing": [
+      "sfx_ui_confirm.mp3",
+      "sfx_attack_swing.mp3",
+      "sfx_hit_light.mp3",
+      "sfx_hit_heavy.mp3",
+      "sfx_skill_cast.mp3"
+     ],
+     "hit": true
+    },
+    "jump_dodge": {
+     "alias": "dash",
+     "playing": [
+      "sfx_ui_confirm.mp3",
+      "sfx_attack_swing.mp3",
+      "sfx_hit_light.mp3",
+      "sfx_hit_heavy.mp3",
+      "sfx_skill_cast.mp3",
+      "sfx_jump_dodge.mp3"
+     ],
+     "hit": true
+    },
+    "player_hurt": {
+     "alias": "hurt",
+     "playing": [
+      "sfx_ui_confirm.mp3",
+      "sfx_hit_light.mp3",
+      "sfx_hit_heavy.mp3",
+      "sfx_skill_cast.mp3",
+      "sfx_jump_dodge.mp3",
+      "sfx_player_hurt.mp3"
+     ],
+     "hit": true
+    },
+    "enemy_ko": {
+     "alias": "die",
+     "playing": [
+      "sfx_hit_heavy.mp3",
+      "sfx_skill_cast.mp3",
+      "sfx_jump_dodge.mp3",
+      "sfx_player_hurt.mp3",
+      "sfx_enemy_ko.mp3"
+     ],
+     "hit": true
+    },
+    "coin_drop": {
+     "alias": "pickup",
+     "playing": [
+      "sfx_hit_heavy.mp3",
+      "sfx_skill_cast.mp3",
+      "sfx_jump_dodge.mp3",
+      "sfx_player_hurt.mp3",
+      "sfx_enemy_ko.mp3",
+      "sfx_coin_drop.mp3"
+     ],
+     "hit": true
+    },
+    "boss_roar": {
+     "alias": "roar",
+     "playing": [
+      "sfx_hit_heavy.mp3",
+      "sfx_skill_cast.mp3",
+      "sfx_jump_dodge.mp3",
+      "sfx_player_hurt.mp3",
+      "sfx_enemy_ko.mp3",
+      "sfx_coin_drop.mp3",
+      "sfx_boss_roar.mp3"
+     ],
+     "hit": true
+    },
+    "stage_clear": {
+     "alias": "clear",
+     "playing": [
+      "sfx_skill_cast.mp3",
+      "sfx_jump_dodge.mp3",
+      "sfx_player_hurt.mp3",
+      "sfx_enemy_ko.mp3",
+      "sfx_coin_drop.mp3",
+      "sfx_boss_roar.mp3",
+      "sfx_stage_clear.mp3"
+     ],
+     "hit": true
+    }
+   },
+   "hooks": {
+    "sfx_active_before": 2,
+    "sfx_playing_before": true,
+    "bgm_playing_before": true,
+    "pagehide": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true,
+     "wasPlaying": true
+    },
+    "pageshow": {
+     "bgmResumed": true
+    },
+    "blur": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "focus": {
+     "bgmResumed": true
+    },
+    "visibility": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "visibility_resumed": {
+     "bgmResumed": true
+    },
+    "beforeunload": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "freeze": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "freeze_resumed": {
+     "bgmResumed": true
+    },
+    "capBackground": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true,
+     "hasListener": true
+    },
+    "capResume": {
+     "bgmResumed": true
+    },
+    "capBack": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true,
+     "trackKey": null,
+     "hasListener": true
+    },
+    "stopAllAudio": {
+     "before": {
+      "bgm": true,
+      "active": 1,
+      "key": "forest"
+     },
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true,
+     "trackKey": null
+    }
+   },
+   "mp3_responses": {
+    "sfx_ui_click.mp3": 206,
+    "sfx_ui_confirm.mp3": 206,
+    "sfx_attack_swing.mp3": 206,
+    "sfx_hit_light.mp3": 206,
+    "sfx_hit_heavy.mp3": 206,
+    "sfx_skill_cast.mp3": 206,
+    "sfx_jump_dodge.mp3": 206,
+    "sfx_player_hurt.mp3": 206,
+    "sfx_enemy_ko.mp3": 206,
+    "sfx_coin_drop.mp3": 206,
+    "sfx_boss_roar.mp3": 206,
+    "sfx_stage_clear.mp3": 206,
+    "hub.mp3": 200,
+    "forest.mp3": 206
+   },
+   "errors": [],
+   "pass": true
+  },
+  "v305_combat": {
+   "game": {
+    "screen": "game",
+    "enemies": 3,
+    "hitstop": 0,
+    "slowmo": 0,
+    "shake": 0
+   },
+   "settings_ui": {
+    "visible": true,
+    "hasBtn": true,
+    "label": "화면 흔들림: 켜짐",
+    "sel": true,
+    "saveVal": true,
+    "tilted": "ok"
+   },
+   "settings_off": {
+    "label": "화면 흔들림: 꺼짐",
+    "sel": false,
+    "saveVal": false,
+    "stored": false
+   },
+   "settings_on": {
+    "label": "화면 흔들림: 켜짐",
+    "sel": true,
+    "saveVal": true
+   },
+   "after_settings": {
+    "paused": false,
+    "screen": "game"
+   },
+   "shake_render": {
+    "onFirst": [
+     3.09,
+     0.325
+    ],
+    "onN": 38,
+    "offFirst": [
+     -286.594,
+     360
+    ],
+    "offN": 37,
+    "onHasShakeTranslate": true,
+    "offHasShakeTranslate": false
+   },
+   "hitstop_normal": {
+    "hitstop": 0.03,
+    "alive": true
+   },
+   "hitstop_skill": {
+    "hitstop": 0.065
+   },
+   "hitstop_decay": {
+    "dtimeHitstop": 0.012,
+    "cdDropHitstop": 0.012,
+    "hsAfter": 0,
+    "dtimeAfter": 0.05,
+    "cdDropAfter": 0.05,
+    "ratioHitstop": 0.12
+   },
+   "hitstop_realtime": {
+    "hsAfter600": 0,
+    "timeAdvanced": 0.745
+   },
+   "hitstop_cap": {
+    "after40ms": 0.01
+   },
+   "skill_cast": {
+    "hitstop": 0.035,
+    "shake": 12,
+    "anim": "swordQuake"
+   },
+   "boss_stage": {
+    "screen": "game",
+    "stage": "어둠의 숲 5 — 고블린 대장 그루크",
+    "bossStage": true,
+    "gates": 6
+   },
+   "boss_spawn": {
+    "boss": {
+     "name": "고블린 대장 그루크",
+     "hp": 2370,
+     "boss": true
+    },
+    "warnHidden": false,
+    "warnName": "👹 고블린 대장 그루크",
+    "barHidden": false,
+    "bossName": "👹 고블린 대장 그루크",
+    "hpText": "100%",
+    "fillWidth": "100%",
+    "shake": 0.7,
+    "activeSfx": [
+     "sfx_boss_roar.mp3"
+    ],
+    "roarPlaying": true,
+    "warnOpacity": "0.921926"
+   },
+   "warn_autohide": true,
+   "telegraph_after_warn": {
+    "screen": "game",
+    "bossAlive": true
+   },
+   "boss_rage": {
+    "hpText": "20%",
+    "fillWidth": "20%",
+    "rage": true
+   },
+   "telegraph": {
+    "before": [
+     46,
+     79,
+     115,
+     255
+    ],
+    "during": [
+     87,
+     70,
+     95,
+     255
+    ],
+    "cornerRedUp": true,
+    "redMinusBlueUp": true
+   },
+   "telegraph_live": true,
+   "telegraph_active": true,
+   "boss_kill_slowmo": {
+    "hitstop": 0.1,
+    "slowmo": 0.45,
+    "slowScale": 0.35,
+    "cleared": false,
+    "barHidden": true,
+    "barRage": false,
+    "dtime200": 0.0392,
+    "slowmoAfter200": 0.25,
+    "dtime600": 0.2442,
+    "slowmoAfter600": 0
+   },
+   "errors": [],
+   "pass": true
+  },
+  "v305_save_compat": {
+   "base_index_bytes": 9999069,
+   "v304_save_keys": [
+    "attend",
+    "chars",
+    "cleared",
+    "daily",
+    "diff",
+    "gachaPity",
+    "gems",
+    "invCap",
+    "lang",
+    "mailClaimed",
+    "materials",
+    "name",
+    "progressFixV2",
+    "progressReset20261228",
+    "skillLv",
+    "skillSlots",
+    "sound",
+    "special",
+    "stamina",
+    "starterPack",
+    "unlocked"
+   ],
+   "v304_has_screenShake": false,
+   "after_load": {
+    "mem": {
+     "chars": {
+      "swordsman": {
+       "level": 17,
+       "exp": 340,
+       "gold": 24680,
+       "inventory": [
+        {
+         "uid": 57313,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "귀걸이",
+         "name": "수정 수호자 귀걸이",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57314,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "지팡이",
+         "name": "수정 수호자 지팡이",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57315,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "갑옷",
+         "name": "수정 수호자 갑옷",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57316,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "반지",
+         "name": "수정 수호자 반지",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57317,
+         "slot": "weapon",
+         "rarity": 3,
+         "tier": 5,
+         "kind": "건틀릿",
+         "name": "✧영웅의 숲의 파수꾼 건틀릿",
+         "stats": {
+          "atk": 64,
+          "crit": 6,
+          "hp": 44,
+          "def": 4
+         },
+         "setId": 0
+        },
+        {
+         "uid": 57318,
+         "slot": "armor",
+         "rarity": 1,
+         "tier": 4,
+         "kind": "투구",
+         "name": "숲의 파수꾼 투구",
+         "stats": {
+          "hp": 119,
+          "def": 5
+         },
+         "setId": 0
+        },
+        {
+         "uid": 57319,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 3,
+         "kind": "반지",
+         "name": "수정 수호자 반지",
+         "stats": {
+          "atk": 11,
+          "crit": 8,
+          "hp": 17
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57320,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        },
+        {
+         "uid": 57321,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        }
+       ],
+       "equip": {
+        "weapon": {
+         "uid": 57311,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "건틀릿",
+         "name": "수정 수호자 건틀릿",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1,
+         "plus": 2
+        },
+        "armor": {
+         "uid": 57312,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "갑옷",
+         "name": "수정 수호자 갑옷",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        "acc": null
+       },
+       "colors": {
+        "equip": null,
+        "skin": null,
+        "hair": null
+       }
+      }
+     },
+     "unlocked": 7,
+     "cleared": {
+      "0": 2,
+      "1": 1,
+      "2": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0
+     },
+     "diff": 1,
+     "name": "테스터",
+     "sound": true,
+     "screenShake": true,
+     "gems": 1234,
+     "invCap": 50,
+     "gachaPity": 2,
+     "starterPack": true,
+     "lang": "ko",
+     "materials": {
+      "ore": 12,
+      "crystal": 5,
+      "core": 1
+     },
+     "special": {
+      "date": "",
+      "used": {}
+     },
+     "stamina": {
+      "cur": 17,
+      "adDate": "2026-12-29",
+      "lastAt": 1798601961128
+     },
+     "skillLv": {
+      "swordsman": [
+       3,
+       1,
+       0
+      ]
+     },
+     "skillSlots": {
+      "swordsman": [
+       2,
+       0,
+       1
+      ]
+     },
+     "attend": {
+      "lastDate": "2026-12-29",
+      "streak": 3
+     },
+     "daily": {
+      "date": "2026-12-30",
+      "run": 2,
+      "clear": 1,
+      "enh": 0,
+      "gacha": 0,
+      "claimed": {}
+     },
+     "mailClaimed": {
+      "welcome": true
+     },
+     "progressReset20261228": 1,
+     "progressFixV2": 1
+    },
+    "stored": {
+     "chars": {
+      "swordsman": {
+       "level": 17,
+       "exp": 340,
+       "gold": 24680,
+       "inventory": [
+        {
+         "uid": 57313,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "귀걸이",
+         "name": "수정 수호자 귀걸이",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57314,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "지팡이",
+         "name": "수정 수호자 지팡이",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57315,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "갑옷",
+         "name": "수정 수호자 갑옷",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57316,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "반지",
+         "name": "수정 수호자 반지",
+         "stats": {
+          "atk": 18,
+          "crit": 8,
+          "hp": 27
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57317,
+         "slot": "weapon",
+         "rarity": 3,
+         "tier": 5,
+         "kind": "건틀릿",
+         "name": "✧영웅의 숲의 파수꾼 건틀릿",
+         "stats": {
+          "atk": 64,
+          "crit": 6,
+          "hp": 44,
+          "def": 4
+         },
+         "setId": 0
+        },
+        {
+         "uid": 57318,
+         "slot": "armor",
+         "rarity": 1,
+         "tier": 4,
+         "kind": "투구",
+         "name": "숲의 파수꾼 투구",
+         "stats": {
+          "hp": 119,
+          "def": 5
+         },
+         "setId": 0
+        },
+        {
+         "uid": 57319,
+         "slot": "acc",
+         "rarity": 2,
+         "tier": 3,
+         "kind": "반지",
+         "name": "수정 수호자 반지",
+         "stats": {
+          "atk": 11,
+          "crit": 8,
+          "hp": 17
+         },
+         "setId": 1
+        },
+        {
+         "uid": 57320,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        },
+        {
+         "uid": 57321,
+         "slot": "potion",
+         "rarity": 0,
+         "tier": 0,
+         "name": "HP 포션",
+         "stats": {},
+         "count": 1
+        }
+       ],
+       "equip": {
+        "weapon": {
+         "uid": 57311,
+         "slot": "weapon",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "건틀릿",
+         "name": "수정 수호자 건틀릿",
+         "stats": {
+          "atk": 52,
+          "crit": 4,
+          "hp": 35
+         },
+         "setId": 1,
+         "plus": 2
+        },
+        "armor": {
+         "uid": 57312,
+         "slot": "armor",
+         "rarity": 2,
+         "tier": 6,
+         "kind": "갑옷",
+         "name": "수정 수호자 갑옷",
+         "stats": {
+          "hp": 221,
+          "def": 9,
+          "atk": 4
+         },
+         "setId": 1
+        },
+        "acc": null
+       },
+       "colors": {
+        "equip": null,
+        "skin": null,
+        "hair": null
+       }
+      }
+     },
+     "unlocked": 7,
+     "cleared": {
+      "0": 2,
+      "1": 1,
+      "2": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0
+     },
+     "diff": 1,
+     "name": "테스터",
+     "sound": true,
+     "screenShake": true,
+     "gems": 1234,
+     "invCap": 50,
+     "gachaPity": 2,
+     "starterPack": true,
+     "lang": "ko",
+     "materials": {
+      "ore": 12,
+      "crystal": 5,
+      "core": 1
+     },
+     "special": {
+      "date": "",
+      "used": {}
+     },
+     "stamina": {
+      "cur": 17,
+      "adDate": "2026-12-29",
+      "lastAt": 1798601961128
+     },
+     "skillLv": {
+      "swordsman": [
+       3,
+       1,
+       0
+      ]
+     },
+     "skillSlots": {
+      "swordsman": [
+       2,
+       0,
+       1
+      ]
+     },
+     "attend": {
+      "lastDate": "2026-12-29",
+      "streak": 3
+     },
+     "daily": {
+      "date": "2026-12-30",
+      "run": 2,
+      "clear": 1,
+      "enh": 0,
+      "gacha": 0,
+      "claimed": {}
+     },
+     "mailClaimed": {
+      "welcome": true
+     },
+     "progressReset20261228": 1,
+     "progressFixV2": 1
+    },
+    "key": "dungeon-action-save-v1"
+   },
+   "hub_ui": {
+    "screen": "hub",
+    "job": "swordsman",
+    "nick": "테스터",
+    "lv": "Lv.17",
+    "gold": "🪙 24,680",
+    "gems": "💎 1,234",
+    "progress": "⭐ 8/40 · 🏆 13/120",
+    "screenShake": true,
+    "shakeToggleSel": true
+   },
+   "settings_label_on": "화면 흔들림: 켜짐",
+   "after_persist": {
+    "chars": {
+     "swordsman": {
+      "level": 17,
+      "exp": 340,
+      "gold": 24680,
+      "inventory": [
+       {
+        "uid": 57313,
+        "slot": "acc",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "귀걸이",
+        "name": "수정 수호자 귀걸이",
+        "stats": {
+         "atk": 18,
+         "crit": 8,
+         "hp": 27
+        },
+        "setId": 1
+       },
+       {
+        "uid": 57314,
+        "slot": "weapon",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "지팡이",
+        "name": "수정 수호자 지팡이",
+        "stats": {
+         "atk": 52,
+         "crit": 4,
+         "hp": 35
+        },
+        "setId": 1
+       },
+       {
+        "uid": 57315,
+        "slot": "armor",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "갑옷",
+        "name": "수정 수호자 갑옷",
+        "stats": {
+         "hp": 221,
+         "def": 9,
+         "atk": 4
+        },
+        "setId": 1
+       },
+       {
+        "uid": 57316,
+        "slot": "acc",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "반지",
+        "name": "수정 수호자 반지",
+        "stats": {
+         "atk": 18,
+         "crit": 8,
+         "hp": 27
+        },
+        "setId": 1
+       },
+       {
+        "uid": 57317,
+        "slot": "weapon",
+        "rarity": 3,
+        "tier": 5,
+        "kind": "건틀릿",
+        "name": "✧영웅의 숲의 파수꾼 건틀릿",
+        "stats": {
+         "atk": 64,
+         "crit": 6,
+         "hp": 44,
+         "def": 4
+        },
+        "setId": 0
+       },
+       {
+        "uid": 57318,
+        "slot": "armor",
+        "rarity": 1,
+        "tier": 4,
+        "kind": "투구",
+        "name": "숲의 파수꾼 투구",
+        "stats": {
+         "hp": 119,
+         "def": 5
+        },
+        "setId": 0
+       },
+       {
+        "uid": 57319,
+        "slot": "acc",
+        "rarity": 2,
+        "tier": 3,
+        "kind": "반지",
+        "name": "수정 수호자 반지",
+        "stats": {
+         "atk": 11,
+         "crit": 8,
+         "hp": 17
+        },
+        "setId": 1
+       },
+       {
+        "uid": 57320,
+        "slot": "potion",
+        "rarity": 0,
+        "tier": 0,
+        "name": "HP 포션",
+        "stats": {},
+        "count": 1
+       },
+       {
+        "uid": 57321,
+        "slot": "potion",
+        "rarity": 0,
+        "tier": 0,
+        "name": "HP 포션",
+        "stats": {},
+        "count": 1
+       }
+      ],
+      "equip": {
+       "weapon": {
+        "uid": 57311,
+        "slot": "weapon",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "건틀릿",
+        "name": "수정 수호자 건틀릿",
+        "stats": {
+         "atk": 52,
+         "crit": 4,
+         "hp": 35
+        },
+        "setId": 1,
+        "plus": 2
+       },
+       "armor": {
+        "uid": 57312,
+        "slot": "armor",
+        "rarity": 2,
+        "tier": 6,
+        "kind": "갑옷",
+        "name": "수정 수호자 갑옷",
+        "stats": {
+         "hp": 221,
+         "def": 9,
+         "atk": 4
+        },
+        "setId": 1
+       },
+       "acc": null
+      },
+      "colors": {
+       "equip": null,
+       "skin": null,
+       "hair": null
+      }
+     }
+    },
+    "unlocked": 7,
+    "cleared": {
+     "0": 2,
+     "1": 1,
+     "2": 0,
+     "3": 2,
+     "4": 1,
+     "5": 0,
+     "6": 0
+    },
+    "diff": 1,
+    "name": "테스터",
+    "sound": true,
+    "screenShake": true,
+    "gems": 1234,
+    "invCap": 50,
+    "gachaPity": 2,
+    "starterPack": true,
+    "lang": "ko",
+    "materials": {
+     "ore": 12,
+     "crystal": 5,
+     "core": 1
+    },
+    "special": {
+     "date": "",
+     "used": {}
+    },
+    "stamina": {
+     "cur": 17,
+     "adDate": "2026-12-29",
+     "lastAt": 1798601961128
+    },
+    "skillLv": {
+     "swordsman": [
+      3,
+      1,
+      0
+     ]
+    },
+    "skillSlots": {
+     "swordsman": [
+      2,
+      0,
+      1
+     ]
+    },
+    "attend": {
+     "lastDate": "2026-12-29",
+     "streak": 3
+    },
+    "daily": {
+     "date": "2026-12-30",
+     "run": 2,
+     "clear": 1,
+     "enh": 0,
+     "gacha": 0,
+     "claimed": {}
+    },
+    "mailClaimed": {
+     "welcome": true
+    },
+    "progressReset20261228": 1,
+    "progressFixV2": 1
+   },
+   "errors": [],
+   "equal_keys": {
+    "unlocked": true,
+    "cleared": true,
+    "gems": true,
+    "gachaPity": true,
+    "name": true,
+    "diff": true,
+    "materials": true,
+    "skillLv": true,
+    "skillSlots": true,
+    "attend": true,
+    "mailClaimed": true,
+    "invCap": true,
+    "starterPack": true,
+    "lang": true,
+    "chars": true,
+    "daily": true,
+    "stamina": true
+   },
+   "new_key_default_on": true,
+   "persist_keeps_all": true,
+   "pass": true
+  }
+ },
+ "errors": [],
+ "summary_v305": {
+  "all_pass": true,
+  "checks": {
+   "v305_static": true,
+   "v305_audio": true,
+   "v305_combat": true,
+   "v305_save_compat": true
+  }
+ }
+}

@@ -89,20 +89,33 @@ input:focus{border-color:#ffd76a}
 .bar.mp{height:8px}.bar.mp>i{background:linear-gradient(180deg,#7ac7ff,#1f6fd9)}
 .bar span{position:absolute;inset:0;font-size:9px;font-weight:bold;text-align:center;line-height:11px;text-shadow:0 1px 1px #000}
 #top-center{position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;width:340px}
-#stage-title{font-size:21px;font-weight:bold;color:#fff;text-shadow:0 2px 5px #000}
-#objective{font-size:13px;color:#ffeec2;text-shadow:0 1px 3px #000}
+#stage-title{font-size:21px;font-weight:bold;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap}
+#objective{font-size:13px;color:#ffeec2;text-shadow:0 1px 3px #000;white-space:nowrap}
 #wave-bar{margin-top:4px;height:16px;background:rgba(10,7,26,.8);border:1.5px solid #6b5a2e;border-radius:8px;position:relative;overflow:hidden}
 #wave-fill{height:100%;width:0;background:linear-gradient(90deg,#c98a2b,#ffd76a);transition:width .25s}
 #wave-text{position:absolute;inset:0;font-size:11px;font-weight:bold;line-height:16px;text-shadow:0 1px 2px #000}
-#boss-bar{margin-top:5px}
-#boss-name{font-size:14px;font-weight:bold;color:#ff9a7a;text-shadow:0 1px 3px #000}
-#boss-track{height:14px;background:#2a0d0d;border:1.5px solid #a33;border-radius:7px;overflow:hidden}
-#boss-fill{height:100%;width:100%;background:linear-gradient(90deg,#d92b1f,#ff7a5c);transition:width .15s}
+#boss-bar{margin-top:6px}
+#boss-name{font-size:16px;font-weight:900;letter-spacing:.5px;color:#ffb08a;text-shadow:0 1px 3px #000,0 0 10px rgba(255,70,40,.75)}
+#boss-track{position:relative;height:18px;background:repeating-linear-gradient(90deg,#1c0709 0 24.5%,#000 24.5% 25%),#1c0709;border:2px solid #ff6b4a;border-radius:9px;overflow:hidden;box-shadow:0 0 12px rgba(255,80,50,.55),inset 0 0 0 1px rgba(255,190,150,.25)}
+#boss-fill{height:100%;width:100%;background:linear-gradient(90deg,#8f0d18,#b3221c 55%,#d43a1e);transition:width .15s}
+#boss-hp{position:absolute;inset:0;font-size:11px;font-weight:900;line-height:18px;text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+#boss-bar.rage #boss-track{border-color:#ff2a1a;animation:boss-rage .35s ease-in-out infinite alternate}
+#boss-bar.rage #boss-name{color:#ff5c3c}
+@keyframes boss-rage{0%{box-shadow:0 0 8px rgba(255,60,40,.55),inset 0 0 0 1px rgba(255,190,150,.25)}100%{box-shadow:0 0 22px rgba(255,60,40,1),inset 0 0 0 1px rgba(255,220,190,.5)}}
+/* v3.0.5: 보스 등장 경고 배너 (roar SFX·화면 흔들림과 동기화) */
+#boss-warn{position:absolute;left:0;right:0;top:34%;display:flex;justify-content:center;pointer-events:none;z-index:30}
+#boss-warn.hidden{display:none}
+#boss-warn .bw-band{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:9px 0 11px;background:linear-gradient(90deg,rgba(120,10,10,0),rgba(180,20,20,.92) 18%,rgba(60,4,8,.96) 50%,rgba(180,20,20,.92) 82%,rgba(120,10,10,0));border-top:3px solid #ff5c3c;border-bottom:3px solid #ff5c3c;box-shadow:0 0 40px rgba(255,60,30,.65);animation:boss-warn-in .28s ease-out,boss-warn-pulse .5s ease-in-out .28s infinite alternate}
+#boss-warn b{font-size:34px;font-weight:900;letter-spacing:10px;color:#fff2b8;text-shadow:0 0 14px #ff3b1f,0 3px 0 #6a0d0d}
+#boss-warn span{font-size:21px;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}
+@keyframes boss-warn-in{0%{transform:scaleY(.2) translateY(-30px);opacity:0}100%{transform:scaleY(1) translateY(0);opacity:1}}
+@keyframes boss-warn-pulse{0%{filter:brightness(1)}100%{filter:brightness(1.35)}}
 #top-right{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #combo{position:absolute;right:26px;top:24%;text-align:center;color:#ffd76a;text-shadow:0 3px 0 #7a4a12,0 5px 12px #000}
 #combo-num{font-size:52px;font-weight:900;font-style:italic}
 #combo small{display:block;font-size:16px;font-weight:bold;letter-spacing:4px}
-#exp-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:7px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold;text-shadow:0 1px 3px #000;z-index:5}
+#exp-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:7px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold;text-shadow:0 1px 3px #000;z-index:5;white-space:nowrap}
+#exp-bar>span{flex:none;white-space:nowrap}
 #exp-track{width:340px;height:13px;background:rgba(10,7,26,.85);border:1.5px solid #6b5a2e;border-radius:7px;overflow:hidden}
 #exp-fill{height:100%;width:0;background:linear-gradient(90deg,#2b8fd9,#7ae0ff);transition:width .25s}
 #gold-label{color:#ffd76a}
@@ -404,7 +417,7 @@ input:focus{border-color:#ffd76a}
 .panel{overflow:hidden}
 
 
-#toast{top:122px}
+#toast{top:152px}   /* v3.0.5: 보스 HP 바(아래쪽 ≈140px)와 겹치지 않게 살짝 아래로 */
 
 /* 컬러 커스터마이징 (장비색/피부색/머리색) + 상세 패널 압축 */
 #job-detail{gap:6px;padding:12px 14px}
@@ -685,6 +698,7 @@ input:focus{border-color:#ffd76a}
 .lang-btn:hover{border-color:#ffd76a;filter:brightness(1.15)}
 .lang-btn.sel{border-color:#ffd76a;background:linear-gradient(180deg,#6e4a12,#3a2a08);color:#fff2b8;box-shadow:0 0 14px rgba(255,215,106,.45)}
 .lang-flag{font-size:23px;line-height:1;flex:none}
+#btn-shake-toggle{width:100%}
 
 /* 난이도 선택 (노멀/하드/헬) */
 #diff-select{display:flex;gap:8px;justify-content:center;margin-top:8px}
