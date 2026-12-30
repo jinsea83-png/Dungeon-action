@@ -12,3 +12,7 @@ __pycache__/
 
 # QA screenshots (generated)
 qa/screenshots/
+
+# 릴리스 서명 키·비밀번호 (절대 커밋 금지)
+*.jks
+keystore.properties
