@@ -110,7 +110,11 @@
   - ③ 하단 중앙 자원 표시: `#exp-bar` 와 자식 `span` 에 `white-space:nowrap; flex:none` → `EXP Lv.1`·`🪙 1,234,567 · 💎 98,765` 도 한 줄 유지(줄바꿈 0).
 - **QA**: 신규 `qa/_scripts/qa_v305_sfx.py all`(static·audio·combat·save_compat 4묶음 PASS, 콘솔/페이지 에러 0) + 신규 `qa/_scripts/qa_v305_ui_fix.py`(UI 보정 3건 · 1280×720·844×390 · `qa_results_v305_ui_fix.json`, 보스 WARNING 캡처 `downloads/db-v305-fixed-boss.png`) + 기존 `qa_stage3_menu.py` 8묶음(static·title_loading·hub·combat·bgm·save_compat·portrait·readability) PASS + `qa_v303_ui_party.py` 6/6 PASS.
 - **v3.0.4 세이브 호환**: git 이력의 v3.0.4 단독 실행본(`65da7fe:index.html`, 9,999,069 B)에서 만든 17키 세이브(진행도·재화·장비·인벤·스킬·출석·우편·스태미나 등)를 v3.0.5 에 주입 → 17키 전부 동일(유실 0) · 새 키 `screenShake` 기본 ON 보충 · `persist()` 후에도 유지.
-- **APK**: `downloads/dungeon-blaze-3-menu.apk` (v3.0.4 백업 `work/db-3/backup-v304-dungeon-blaze-3-menu.apk`)
+- **APK**: `downloads/dungeon-blaze-3-menu.apk` **27,489,252 B (26.22 MiB)** · 엔트리 468 · `zipfile.testzip()=None` · SHA-256 `bb45090ae29bcb4247f423a0fc5f55cc8ef46e63e9b7cc1af24702eea26fb973` (v3.0.4 백업 `work/db-3/backup-v304-dungeon-blaze-3-menu.apk`, 27,407,183 B).
+  - `aapt dump badging`: `package com.dungeonblaze.game` · `versionCode 8` · `versionName 3.0.5` · label `던전 블레이즈`.
+  - `apksigner verify --print-certs`: 서명 인증서 SHA-256 `f53cf2a1b2cd227c4c9acde7f6a4d92726edf761db06cedf76d4c2bffaa2ef46`(CN=Android Debug) — v3.0.4 백업 APK와 **동일** → 덮어쓰기 업데이트 시 세이브 유지.
+  - APK 내부: `assets/public/index.html` 9,885,550 B(로컬 단독본과 바이트 동일 · `data:audio/` 0) + `assets/public/assets/audio/*.mp3` 9종 + `assets/public/assets/audio/sfx/sfx_*.mp3` 12종(원본과 바이트 동일) · `MainActivity` onPause/onStop/onDestroy 훅 유지 · `FLAG_SECURE` 없음.
+  - 미검증 한계: 실기기(갤럭시 폴드7) 설치·청음 미수행 · SFX 12종 청음·볼륨 밸런스 미검증(파형·스펙트럴 실측만) · 하드웨어 뒤로가기 실동작 미검증(소스 훅·Capacitor 모의까지).
 
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 
