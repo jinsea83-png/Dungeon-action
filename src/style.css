@@ -610,7 +610,7 @@ input:focus{border-color:#ffd76a}
 #shop-body{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
 .shop-sec{margin:10px 0}
 .shop-sec h3{color:#ffd76a;font-size:17px;margin-bottom:7px}
-.shop-sec h3 .test-pay{color:#9d92c4;font-size:11.5px;font-weight:normal}
+.shop-sec h3 .shop-badge{color:#ffb84d;font-size:11.5px;font-weight:800}
 .gacha-banner{display:flex;gap:16px;align-items:center;border:2.5px solid #ffd76a;border-radius:14px;padding:12px 16px;
   background:linear-gradient(120deg,#3a1c5e,#14102c 60%,#0d2c4d);box-shadow:0 0 20px rgba(199,122,255,.4)}
 .gacha-banner h3{font-size:23px;margin:0 0 4px}
@@ -627,6 +627,10 @@ input:focus{border-color:#ffd76a}
   color:#f3e9d2;font-family:inherit}
 .shop-card:hover{filter:brightness(1.18);border-color:#ffd76a}
 .shop-card:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
+.shop-card.locked{cursor:pointer;border-color:#6b6488;background:linear-gradient(180deg,#1b1a30,#0b0b1a);filter:saturate(.5)}
+.shop-card.locked:hover{filter:saturate(.65) brightness(1.1);border-color:#9d92c4}
+.shop-card.locked .shop-price{background:linear-gradient(180deg,#8a83a8,#5b5478);color:#f1ecff}
+.shop-card .shop-lock{color:#ffd76a;font-weight:900;font-size:12px;margin-top:2px}
 .shop-card .shop-ico{font-size:27px;line-height:1.1}
 .shop-card b{font-size:14.5px;color:#fff}
 .shop-card small{color:#b7a8e8;font-size:11.5px;line-height:1.4;min-height:15px}
@@ -813,22 +817,10 @@ input:focus{border-color:#ffd76a}
 #stamina-msg{margin:0;min-height:20px;color:#ffb84d;font-size:14px;font-weight:800}
 .stamina-panel .gold-btn{width:100%}
 .stamina-ad-btn{background:linear-gradient(180deg,#7ae08f,#2ea84d);border-color:#d8ffd8;color:#06280f;font-size:18px}
+.stamina-ad-btn.locked{background:linear-gradient(180deg,#8a83a8,#4a4566);border-color:#cfc8ea;color:#f1ecff;font-size:16px;opacity:.88}
 .stamina-paid-btn{background:linear-gradient(180deg,#7ae0ff,#1f6fd9);border-color:#d9f4ff;color:#06283d;font-size:18px}
 .stamina-panel .gold-btn:disabled{opacity:.42;cursor:default;filter:grayscale(.65)}
 .stamina-note{color:#b7a8e8;font-size:12px;line-height:1.45;margin-top:-4px}
-#screen-ad{z-index:90;background:rgba(3,2,12,.9)}
-.ad-panel{display:flex;flex-direction:column;align-items:center;gap:9px}
-.ad-badge{background:#ffd76a;color:#2c1c05;font-weight:900;border-radius:9px;padding:5px 14px;font-size:15px}
-.ad-badge small{font-weight:700;opacity:.75}
-#ad-orb{font-size:84px;line-height:1.1;filter:drop-shadow(0 0 26px rgba(63,217,94,.9));
-  animation:ad-orb .8s ease-in-out infinite alternate}
-@keyframes ad-orb{from{transform:scale(.9) rotate(-6deg)}to{transform:scale(1.12) rotate(6deg)}}
-#ad-title{margin:0;color:#fff2b8}
-#ad-desc{margin:0;color:#e8ddff;font-size:14px}
-#ad-bar{width:100%;height:14px;border-radius:8px;background:#101736;border:1.5px solid #554a7a;overflow:hidden}
-#ad-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd95e,#ffd76a)}
-#ad-count{margin:0;font-size:20px;font-weight:900;color:#fff}
-
 /* ===== 로비 2단계: ① 월드 선택만 한 화면 → ② 해당 월드 스테이지만 ===== */
 #lobby-nav{position:absolute;left:10px;right:10px;top:52px;z-index:7;display:flex;align-items:center;gap:10px}
 #btn-lobby-back{flex:none;padding:8px 16px;border-radius:10px;border:2px solid #ffd76a;cursor:pointer;

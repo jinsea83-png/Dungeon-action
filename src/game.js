@@ -207,7 +207,6 @@ Object.keys(VFX_SHEETS).forEach(key => {
 });
 function vfxImg(key) { const im = VFX_IMG[key]; return (im && im.complete && im.naturalWidth > 0) ? im : null; }
 function vfxReady(key) { return !!vfxImg(key); }
-window.__EW_VFX = { state: VFX_STATE, defs: VFX_SHEETS };
 /* VFX 시트 1프레임 그리기. u=0..1 진행률 → cols 중 한 프레임. anchorY: 0.5=중심, 1=하단(지면) 기준.
    blend: 'lighter'(가산 글로우) | 'screen'(지면 데칼) — 시트별 기본값은 def.blend. */
 function drawVfxSheet(key, cx, cy, w, h, u, alpha = 1, rot = 0, anchorY = 0.5, blend = null) {
@@ -982,7 +981,7 @@ const I18N_DICT = {
 '💎 270 · 영웅 이상 1개 보장':['💎 270 · 1 Hero+ guaranteed','💎 270 · 英雄以上1個保証','💎 270 · 保底1件英雄以上'],
 '✨ 소환 중…':['✨ Summoning…','✨ 召喚中…','✨ 召唤中…'],'결과 확인':['See Results','結果を見る','查看结果'],
 '건너뛰기':['Skip','スキップ','跳过'],'뽑기 결과':['Gacha Results','ガチャ結果','抽卡结果'],'닫기':['Close','閉じる','关闭'],
-'💎 보석 충전':['💎 Buy Gems','💎 ジェム購入','💎 充值宝石'],'테스트 결제 (실결제 미연동)':['Test payment (not real)','テスト決済（実決済なし）','测试支付（非真实支付）'],
+'💎 보석 충전':['💎 Buy Gems','💎 ジェム購入','💎 充值宝石'],'출시 준비 중':['Coming soon','準備中','即将上线'],
 '🎁 패키지 · 편의':['🎁 Packs · Convenience','🎁 パック・便利','🎁 礼包·便利'],
 '스테이지 클리어!':['Stage Clear!','ステージクリア！','关卡通关！'],'로비로':['To Lobby','ロビーへ','返回大厅'],
 '다음 스테이지 ▶':['Next Stage ▶','次のステージ ▶','下一关 ▶'],'💀 쓰러졌습니다…':['💀 You have fallen…','💀 倒れてしまった…','💀 你倒下了…'],
@@ -1061,7 +1060,6 @@ const I18N_DICT = {
 '방 코드를 입력하세요':['Enter a room code','部屋コードを入力','请输入房间代码'],
 '파티장이 게임을 시작합니다!':['The host is starting the game!','ホストがゲームを開始します！','房主正在开始游戏！'],
 '💚 파티원의 치유를 받았습니다!':['💚 Healed by a party member!','💚 味方に回復してもらった！','💚 受到队友治疗！'],
-'🔓 전체 스테이지 해금 (테스트용)':['🔓 All stages unlocked (test)','🔓 全ステージ解放（テスト）','🔓 全部关卡解锁（测试）'],
 '💎 부활했습니다! (보석 30개 사용)':['💎 Revived! (30 gems used)','💎 復活！（ジェム30個使用）','💎 已复活！（消耗30宝石）'],
 '보석이':['Need ','ジェムがあと','还差'],'개 부족해요':[' more gems','個不足','颗宝石'],
 '가방 확장 +20칸':['Bag Expansion +20 slots','バッグ拡張 +20枠','背包扩容 +20格'],
@@ -1133,13 +1131,12 @@ const I18N_DICT = {
 '현재':['Now ','現在','当前'],'최대 100칸':['max 100 slots','最大100枠','最多100格'],
 '골드 +5,000 (판매·강화 자금)':['Gold +5,000 (selling/enhancing funds)','ゴールド+5,000（売却・強化資金）','金币+5,000（出售·强化资金）'],
 '💎300 + 포션 5개 + 영웅 장비 1개':['💎300 + 5 Potions + 1 Heroic gear','💎300+ポーション5個+英雄装備1個','💎300+药水5瓶+英雄装备1件'],
-'초보자 패키지 지급 완료! 영웅 장비':['Starter pack claimed! Heroic gear ','初心者パック支給完了！英雄装備','新手礼包已领取！英雄装备'],
-'는 팝업에서 바로 장착하세요.':[' — equip it in the popup.','はポップアップからすぐ装備。','可在弹窗中立即装备。'],
 '🧪 포션 5개를 가방에 넣었어요!':['🧪 5 potions added to bag!','🧪 ポーション5個をバッグへ！','🧪 5瓶药水已放入背包！'],
 '🪙 골드 5,000개를 받았어요!':['🪙 Received 5,000 gold!','🪙 ゴールド5,000獲得！','🪙 获得5,000金币！'],
-'충전 완료 (테스트 결제 · 실결제 아님). 잔액':['charged (test payment, not real). Balance ','購入完了（テスト決済）。残高','充值完成（测试支付）。余额'],
+'💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.':['💎 Gem top-up is coming soon. It will open once real payments are connected.','💎 ジェム購入は準備中です。決済連携後に開きます。','💎 宝石充值为即将上线。接入真实支付后开放。'],
+'🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.':['🎁 Package purchases are coming soon. They will open once real payments are connected.','🎁 パック購入は準備中です。決済連携後に開きます。','🎁 礼包购买为即将上线。接入真实支付后开放。'],
+'📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.':['📺 Ad rewards are coming soon. They will open once real ads are connected.','📺 広告視聴報酬は準備中です。広告連携後に開きます。','📺 广告观看奖励为即将上线。接入真实广告后开放。'],
 '아래에서 충전하거나 스테이지 첫 클리어·보스 처치로 모을 수 있어요.':['Charge below or earn from first clears/boss kills.','下で購入するか初クリア・ボス撃破で集めよう。','可在下方充值，或通过首通/Boss击杀获得。'],
-'가방이 가득 차 영웅 장비 대신 보석 30개로 바꿔 드렸어요.':['Bag full — Heroic gear converted to 30 gems.','バッグ満杯のため英雄装備をジェム30個に変換。','背包已满，英雄装备已转换为30宝石。'],
 '으로 확장됐어요!':[' slots!','枠に拡張！','格！'],'🎒 가방이':['🎒 Bag expanded to ','🎒 バッグが','🎒 背包扩容至'],
 '정말 판매?':['Really sell?','本当に売却？','确定出售？'],'개를 팔까요? 한 번 더 누르면 판매돼요.':[' items? Tap again to sell.','個を売る？もう一度タップで売却。','件？再点一次出售。'],
 '인벤토리 (I) — 장비 착용':['Inventory (I) — Equip gear','インベントリ (I) — 装備','背包 (I) — 装备'],
@@ -1148,23 +1145,14 @@ const I18N_DICT = {
 '스태미나':['Stamina','スタミナ','体力'],'스태미나 — 눌러서 초기화':['Stamina — tap to refill','スタミナ — タップで回復','体力 — 点击恢复'],
 '던전 입장마다':['Each dungeon entry costs ','ダンジョン入場ごとに','每次进入地牢消耗'],'소비':['','消費',''],
 '일반 스테이지·특수 던전 공통':['normal & special dungeons','通常・特殊共通','普通与特殊地牢通用'],
-'광고 보고 전체 초기화':['Watch ad — full refill','広告を見て全回復','看广告全恢复'],
-'오늘 1회 남음':['1 left today','今日あと1回','今日剩余1次'],
-'오늘 광고 초기화 사용 완료':['Ad refill used today','今日の広告回復は使用済み','今日广告恢复已用'],
-'테스트 광고':['Test Ad','テスト広告','测试广告'],'실광고 미연동':['no real ad SDK','実広告未連携','未接入真实广告'],
-'광고가 끝나면 스태미나가 가득 찹니다.':['Stamina refills fully when the ad ends.','広告終了でスタミナ全回復。','广告结束后体力全满。'],
-'스태미나 전체 초기화':['Full Stamina Refill','スタミナ全回復','体力全恢复'],
-'광고 취소 (보상 없음)':['Cancel ad (no reward)','広告キャンセル（報酬なし）','取消广告（无奖励）'],
 '으로 전체 초기화':[' full refill','で全回復','全恢复'],
 '보석 충전하러 가기':['Buy Gems','ジェム購入へ','去充值宝石'],
 '이미 가득 찼어요':['Already full','すでに満タン','已经满了'],
 '입장에':['Entry needs ','入場に','进入需要'],'필요해요':['','必要',''],
 '부족해요':[' short','不足','不足'],
-'오늘은 광고 초기화를 먼저 사용하세요':['Use the ad refill first today','今日はまず広告回復を使ってください','今天请先使用广告恢复'],
-'내일 자정에 광고 초기화 1회가 다시 열려요':['Ad refill returns at midnight','明日0時に広告回復が戻ります','明天零点广告恢复刷新'],
+'보석으로 스태미나를 가득 채울 수 있어요. (':['Refill your stamina with gems. (','ジェムでスタミナを全回復できます。（','可用宝石回满体力。（'],
 '보석 잔액':['Gem balance','ジェム残高','宝石余额'],
 '초기화 완료! 다시 입장해 주세요':['Refilled! Please enter again','回復完了！もう一度入場してください','恢复完成！请重新进入'],
-'광고를 취소했어요. 오늘 광고 초기화 기회는 그대로예요.':['Ad cancelled. Your ad refill is still available.','広告をキャンセル。今日の広告回復は残っています。','已取消广告。今日广告恢复仍可用。'],
 '스태미나 초기화':['Stamina refill','スタミナ回復','体力恢复'],
 '입장 스태미나':['Entry stamina','入場スタミナ','进入体力'],
 '1분마다 ⚡1 회복':['⚡1 every minute','1分ごとに⚡1回復','每分钟恢复⚡1'],'접속하지 않아도 회복돼요':['regenerates while offline','オフラインでも回復','离线也会恢复'],
@@ -1382,9 +1370,9 @@ save.stamina.cur = clamp(Math.round(save.stamina.cur), 0, STAMINA_MAX);
 if (typeof save.stamina.adDate !== 'string') save.stamina.adDate = '';
 if (typeof save.stamina.lastAt !== 'number' || !isFinite(save.stamina.lastAt) || save.stamina.lastAt > Date.now()) save.stamina.lastAt = Date.now();
 persist();
-/* ================= 스태미나 (입장 소비 · 1분마다 1 회복 · 광고 하루 1회 초기화 → 이후 보석) =================
-   초기화 순서 고정: 그날 첫 초기화는 광고(하루 1회), 광고를 쓴 뒤부터는 보석.
-   광고를 취소하면 기회는 차감되지 않는다.
+/* ================= 스태미나 (입장 소비 · 1분마다 1 회복 · 보석 초기화) =================
+   P0 패치: 광고 보상 무료 초기화(5초 후 지급)를 제거했다 — 광고 보상 버튼은 '출시 준비 중' 안내만 하고 지급하지 않는다.
+   초기화는 보석 STAMINA_REFILL_GEMS개로만 가능하다. (세이브 필드 stamina.adDate 는 구버전 호환용으로 유지)
    자연 회복: 1분마다 ⚡1. lastAt 기준으로 계산하므로 게임에 접속하지 않아도
    다음 접속 때 지난 시간만큼 한꺼번에 회복된다 (가득 차면 초과분은 쌓이지 않음). */
 function staminaToday() {
@@ -1409,8 +1397,7 @@ function staminaNextRegenSec() {
   if (staminaCur() >= STAMINA_MAX) return 0;
   return Math.max(1, Math.ceil((save.stamina.lastAt + STAMINA_REGEN_MS - Date.now()) / 1000));
 }
-function staminaAdAvailable() { return save.stamina.adDate !== staminaToday(); }
-let staminaNeed = 0, adTimer = null;
+let staminaNeed = 0, staminaHint = '';   // staminaHint: 광고 보상 '출시 준비 중' 안내(다음 renderStamina 에도 유지)
 function updateStaminaUI() {
   const cur = staminaCur(), pct = cur / STAMINA_MAX * 100;
   [['lobby-stamina', 'lobby-stamina-num', 'lobby-stamina-fill'],
@@ -1426,7 +1413,7 @@ function updateStaminaUI() {
   if (party) party.textContent = `▶ 파티로 시작 · ⚡ ${STAMINA_COST}`;
 }
 function renderStamina() {
-  const cur = staminaCur(), full = cur >= STAMINA_MAX, adOk = staminaAdAvailable();
+  const cur = staminaCur(), full = cur >= STAMINA_MAX;
   $('stamina-fill').style.width = (cur / STAMINA_MAX * 100) + '%';
   $('stamina-bar').classList.toggle('full', full);
   $('stamina-num').textContent = `⚡ ${cur}/${STAMINA_MAX}`;
@@ -1434,31 +1421,29 @@ function renderStamina() {
     `던전 입장마다 <b style="color:#8fe38f">⚡ ${STAMINA_COST}</b> 소비 (일반 스테이지·특수 던전 공통)<br>` +
     `⏱ <b>1분마다 ⚡1 회복</b> · 접속하지 않아도 회복돼요` + (full ? '' : ` (다음 회복까지 ${staminaNextRegenSec()}초)`) + `<br>` +
     `초기화하면 <b>⚡ ${STAMINA_MAX}</b>까지 가득 차요.`;
-  $('stamina-msg').textContent = full ? '이미 가득 찼어요'
-    : staminaNeed > cur ? `입장에 ⚡ ${staminaNeed} 필요해요. 현재 ⚡ ${cur}라 ⚡ ${staminaNeed - cur} 부족해요.` : '';
+  $('stamina-msg').textContent = staminaHint || (full ? '이미 가득 찼어요'
+    : staminaNeed > cur ? `입장에 ⚡ ${staminaNeed} 필요해요. 현재 ⚡ ${cur}라 ⚡ ${staminaNeed - cur} 부족해요.` : '');
+  // 광고 초기화 — P0 패치: 출시 준비 중(눌러도 안내만 표시, 스태미나 지급 없음)
   const adBtn = $('btn-stamina-ad');
-  adBtn.textContent = adOk ? `📺 광고 보고 전체 초기화 (오늘 1회 남음)` : '📺 오늘 광고 초기화 사용 완료';
-  adBtn.disabled = full || !adOk;
-  $('stamina-ad-note').textContent = adOk
-    ? `테스트 광고 ${STAMINA_AD_SECONDS}초 · 실광고 미연동 · 하루 1회만 가능해요.`
-    : '내일 자정에 광고 초기화 1회가 다시 열려요.';
+  adBtn.textContent = '📺 광고 보고 전체 초기화 · 출시 준비 중';
+  adBtn.classList.add('locked');
+  adBtn.disabled = full;
+  $('stamina-ad-note').textContent = '광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.';
   const paidBtn = $('btn-stamina-paid');
   paidBtn.textContent = `💎 ${STAMINA_REFILL_GEMS}으로 전체 초기화`;
-  paidBtn.disabled = full || adOk || save.gems < STAMINA_REFILL_GEMS;
-  $('stamina-paid-note').textContent = adOk
-    ? `오늘은 광고 초기화를 먼저 사용하세요. (보석 잔액 💎 ${fmt(save.gems)})`
-    : save.gems < STAMINA_REFILL_GEMS
-      ? `보석이 ${STAMINA_REFILL_GEMS - save.gems}개 부족해요. (보석 잔액 💎 ${fmt(save.gems)})`
-      : `광고 초기화 이후에는 보석으로 초기화해요. (보석 잔액 💎 ${fmt(save.gems)})`;
-  $('btn-stamina-shop').classList.toggle('hidden', full || adOk || save.gems >= STAMINA_REFILL_GEMS);
+  paidBtn.disabled = full || save.gems < STAMINA_REFILL_GEMS;
+  $('stamina-paid-note').textContent = save.gems < STAMINA_REFILL_GEMS
+    ? `보석이 ${STAMINA_REFILL_GEMS - save.gems}개 부족해요. (보석 잔액 💎 ${fmt(save.gems)})`
+    : `보석으로 스태미나를 가득 채울 수 있어요. (보석 잔액 💎 ${fmt(save.gems)})`;
+  $('btn-stamina-shop').classList.toggle('hidden', full || save.gems >= STAMINA_REFILL_GEMS);
   updateStaminaUI();
 }
 function openStamina(need) {
-  staminaNeed = need || 0;
+  staminaNeed = need || 0; staminaHint = '';
   renderStamina();
   $('screen-stamina').classList.remove('hidden');
 }
-function closeStamina() { $('screen-stamina').classList.add('hidden'); staminaNeed = 0; }
+function closeStamina() { $('screen-stamina').classList.add('hidden'); staminaNeed = 0; staminaHint = ''; }
 function afterStaminaRefill(msg) {
   save.stamina.cur = STAMINA_MAX; save.stamina.lastAt = Date.now();
   persist(); AudioSys.sfx('levelup');
@@ -1468,35 +1453,17 @@ function afterStaminaRefill(msg) {
   if (G.screen === 'lobby') buildStageCards();
   toast(msg, 3000);
 }
-function startStaminaAd() {
-  if (!staminaAdAvailable() || staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
-  AudioSys.init();
-  $('screen-ad').classList.remove('hidden');
-  const t0 = Date.now(), total = STAMINA_AD_SECONDS * 1000;
-  const tick = () => {
-    const left = Math.max(0, total - (Date.now() - t0));
-    $('ad-fill').style.width = ((total - left) / total * 100) + '%';
-    $('ad-count').textContent = `${Math.ceil(left / 1000)}초`;
-    if (left <= 0) {
-      clearInterval(adTimer); adTimer = null;
-      $('screen-ad').classList.add('hidden');
-      save.stamina.adDate = staminaToday();   // 광고를 끝까지 본 경우에만 오늘 기회 차감
-      afterStaminaRefill('📺 광고 시청 완료! ⚡ 스태미나 초기화 완료! 다시 입장해 주세요.');
-    }
-  };
-  tick();
-  clearInterval(adTimer); adTimer = setInterval(tick, 100);
-}
-function cancelStaminaAd() {
-  clearInterval(adTimer); adTimer = null;
-  $('screen-ad').classList.add('hidden');
+/* P0 패치: 광고 시청 보상은 출시 준비 중 — 버튼을 눌러도 안내만 하고 스태미나를 지급하지 않는다. */
+function lockedAdNotice() {
+  AudioSys.sfx('click');
+  staminaHint = '📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.';
   renderStamina();
-  toast('광고를 취소했어요. 오늘 광고 초기화 기회는 그대로예요.', 3000);
+  toast(staminaHint, 3200);
 }
 function paidStaminaRefill() {
-  if (staminaAdAvailable() || staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
+  if (staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
   if (save.gems < STAMINA_REFILL_GEMS) { renderStamina(); return; }
-  save.gems -= STAMINA_REFILL_GEMS;
+  save.gems -= STAMINA_REFILL_GEMS; staminaHint = '';
   afterStaminaRefill(`💎 ${STAMINA_REFILL_GEMS} 사용! ⚡ 스태미나 초기화 완료! 다시 입장해 주세요. (잔액 💎 ${fmt(save.gems)})`);
 }
 /* 입장 직전에만 호출: 부족하면 팝업을 열고 false (다른 재화·횟수는 차감하지 않음) */
@@ -4519,33 +4486,13 @@ function heroSource(jobId, colors) {
   return colors ? recolorHero(im, job, colors) : im;
 }
 
-/* ================= 멀티프레임 스프라이트 시트 1단계 (5직업 13f: idle2 · run6 · attack3 · dash1 · hit1) =================
-   런타임 전환 스위치(즉시 원복):
-     - window.USE_MULTIFRAME_SPRITES = true/false   (기본 true)
-     - URL ?mf=0 / ?mf=1,  localStorage 'endward_mf' = '0'/'1',  window.setMultiframeSprites(false)
-   false 이거나 시트 미로드·로드 실패·렌더 오류 시 → 기존 10x6 스프라이트 시트(drawHeroSheet 기존 경로) → 관절 리그 순으로 자동 폴백.
+/* ================= 멀티프레임 스프라이트 시트 (5직업 13f: idle2 · run6 · attack3 · dash1 · hit1) =================
+   P0/P1 패치: QA·개발용 런타임 전환 훅(전역 MF 상태 객체 · 스프라이트 전환 함수 · 전역 스위치 · URL 쿼리 · localStorage 키)을
+   전부 제거했다 — 프로덕션에서는 항상 멀티프레임 스프라이트를 쓰고 외부에서 끄거나 상태를 조작할 수 없다.
+   시트 미로드·로드 실패·렌더 오류 시 → 기존 10x6 스프라이트 시트(drawHeroSheet 기존 경로) → 관절 리그 순으로 자동 폴백.
    매니페스트는 이 파일에 내장(fetch 없음). src 빌드는 assets/sprites/<job>_sheet.webp,
    단독 실행본은 빌드 시 window.__EW_MF_EMBED[job] = 'data:image/webp;base64,...' 로 주입된다. */
-const MF_DEFAULT = true;
-if (window.USE_MULTIFRAME_SPRITES === undefined) window.USE_MULTIFRAME_SPRITES = MF_DEFAULT;
-function mfEnabled() {
-  try {
-    const q = new URLSearchParams(location.search || '');
-    if (q.get('mf') === '0') return false;
-    if (q.get('mf') === '1') return true;
-    if (window.USE_MULTIFRAME_SPRITES === false) return false;
-    const ls = localStorage.getItem('endward_mf');
-    if (ls === '0') return false;
-    if (ls === '1') return true;
-  } catch (e) {}
-  return window.USE_MULTIFRAME_SPRITES !== false;
-}
-window.setMultiframeSprites = function (on) {
-  on = !!on; window.USE_MULTIFRAME_SPRITES = on;
-  try { localStorage.setItem('endward_mf', on ? '1' : '0'); } catch (e) {}
-  mfNotify();
-  return on;
-};
+function mfEnabled() { return true; }
 const MF_SHEETS = {"swordsman":{"image":"assets/sprites/swordsman_sheet.webp","imageW":1934,"imageH":993,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":6,"y":6,"w":331,"h":384,"ax":146.9},{"i":1,"clip":"idle","x":625,"y":6,"w":333,"h":368,"ax":144.8},{"i":2,"clip":"run","x":1566,"y":6,"w":318,"h":331,"ax":155.9},{"i":3,"clip":"run","x":651,"y":396,"w":328,"h":328,"ax":152.2},{"i":4,"clip":"run","x":964,"y":6,"w":310,"h":333,"ax":156.5},{"i":5,"clip":"run","x":366,"y":396,"w":279,"h":330,"ax":141.8},{"i":6,"clip":"run","x":985,"y":396,"w":284,"h":324,"ax":143.3},{"i":7,"clip":"run","x":1280,"y":6,"w":280,"h":333,"ax":140.9},{"i":8,"clip":"attack","x":343,"y":6,"w":276,"h":375,"ax":146.0},{"i":9,"clip":"attack","x":6,"y":396,"w":354,"h":331,"ax":175.6},{"i":10,"clip":"attack","x":1571,"y":396,"w":357,"h":292,"ax":158.9},{"i":11,"clip":"dash","x":6,"y":733,"w":407,"h":254,"ax":240.0},{"i":12,"clip":"hit","x":1275,"y":396,"w":290,"h":308,"ax":138.0}]},"spearman":{"image":"assets/sprites/spearman_sheet.webp","imageW":1692,"imageH":1062,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":6,"y":6,"w":226,"h":384,"ax":113.2},{"i":1,"clip":"idle","x":238,"y":6,"w":228,"h":378,"ax":113.4},{"i":2,"clip":"run","x":472,"y":6,"w":355,"h":332,"ax":171.5},{"i":3,"clip":"run","x":1201,"y":396,"w":352,"h":323,"ax":167.3},{"i":4,"clip":"run","x":6,"y":396,"w":352,"h":331,"ax":166.2},{"i":5,"clip":"run","x":833,"y":6,"w":355,"h":332,"ax":172.9},{"i":6,"clip":"run","x":513,"y":733,"w":352,"h":316,"ax":167.4},{"i":7,"clip":"run","x":364,"y":396,"w":352,"h":330,"ax":166.2},{"i":8,"clip":"attack","x":722,"y":396,"w":473,"h":330,"ax":211.5},{"i":9,"clip":"attack","x":6,"y":733,"w":501,"h":323,"ax":214.5},{"i":10,"clip":"attack","x":1194,"y":6,"w":492,"h":332,"ax":177.1},{"i":11,"clip":"dash","x":1195,"y":733,"w":444,"h":254,"ax":207.7},{"i":12,"clip":"hit","x":871,"y":733,"w":318,"h":307,"ax":130.7}]},"mage":{"image":"assets/sprites/mage_sheet.webp","imageW":2006,"imageH":760,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":248,"y":6,"w":300,"h":384,"ax":130.4},{"i":1,"clip":"idle","x":554,"y":6,"w":299,"h":372,"ax":128.2},{"i":2,"clip":"run","x":1429,"y":6,"w":284,"h":330,"ax":120.6},{"i":3,"clip":"run","x":277,"y":424,"w":278,"h":327,"ax":116.6},{"i":4,"clip":"run","x":859,"y":6,"w":280,"h":343,"ax":118.0},{"i":5,"clip":"run","x":1719,"y":6,"w":281,"h":330,"ax":117.2},{"i":6,"clip":"run","x":561,"y":424,"w":277,"h":326,"ax":115.8},{"i":7,"clip":"run","x":1145,"y":6,"w":278,"h":342,"ax":117.6},{"i":8,"clip":"attack","x":6,"y":6,"w":236,"h":412,"ax":112.8},{"i":9,"clip":"attack","x":844,"y":424,"w":349,"h":312,"ax":147.9},{"i":10,"clip":"attack","x":6,"y":424,"w":265,"h":330,"ax":114.9},{"i":11,"clip":"dash","x":1482,"y":424,"w":338,"h":253,"ax":191.5},{"i":12,"clip":"hit","x":1199,"y":424,"w":277,"h":308,"ax":125.7}]},"healer":{"image":"assets/sprites/healer_sheet.webp","imageW":1920,"imageH":996,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":229,"y":6,"w":316,"h":383,"ax":143.6},{"i":1,"clip":"idle","x":551,"y":6,"w":328,"h":372,"ax":152.2},{"i":2,"clip":"run","x":1206,"y":6,"w":316,"h":331,"ax":151.6},{"i":3,"clip":"run","x":981,"y":400,"w":311,"h":325,"ax":144.7},{"i":4,"clip":"run","x":6,"y":400,"w":323,"h":330,"ax":151.3},{"i":5,"clip":"run","x":885,"y":6,"w":315,"h":335,"ax":150.5},{"i":6,"clip":"run","x":665,"y":400,"w":310,"h":326,"ax":143.5},{"i":7,"clip":"run","x":335,"y":400,"w":324,"h":330,"ax":155.1},{"i":8,"clip":"attack","x":6,"y":6,"w":217,"h":388,"ax":117.5},{"i":9,"clip":"attack","x":1528,"y":6,"w":315,"h":331,"ax":145.3},{"i":10,"clip":"attack","x":1648,"y":400,"w":266,"h":282,"ax":121.4},{"i":11,"clip":"dash","x":6,"y":736,"w":370,"h":254,"ax":219.5},{"i":12,"clip":"hit","x":1298,"y":400,"w":344,"h":307,"ax":178.0}]},"gunner":{"image":"assets/sprites/gunner_sheet.webp","imageW":1841,"imageH":732,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":6,"y":6,"w":284,"h":384,"ax":124.6},{"i":1,"clip":"idle","x":296,"y":6,"w":281,"h":374,"ax":127.1},{"i":2,"clip":"run","x":1068,"y":6,"w":249,"h":331,"ax":127.8},{"i":3,"clip":"run","x":847,"y":396,"w":245,"h":328,"ax":122.2},{"i":4,"clip":"run","x":583,"y":6,"w":252,"h":344,"ax":120.1},{"i":5,"clip":"run","x":1590,"y":6,"w":245,"h":330,"ax":124.3},{"i":6,"clip":"run","x":604,"y":396,"w":237,"h":329,"ax":121.2},{"i":7,"clip":"run","x":1323,"y":6,"w":261,"h":331,"ax":126.6},{"i":8,"clip":"attack","x":6,"y":396,"w":259,"h":330,"ax":107.2},{"i":9,"clip":"attack","x":271,"y":396,"w":327,"h":330,"ax":117.2},{"i":10,"clip":"attack","x":841,"y":6,"w":221,"h":337,"ax":97.1},{"i":11,"clip":"dash","x":1332,"y":396,"w":302,"h":254,"ax":166.2},{"i":12,"clip":"hit","x":1098,"y":396,"w":228,"h":308,"ax":101.8}]},"fighter":{"image":"assets/sprites/fighter_sheet.webp","imageW":1846,"imageH":733,"refH":384,"clips":{"idle":{"fps":2.2,"loop":true,"frames":[0,1]},"run":{"fps":14,"loop":true,"frames":[2,3,4,5,6,7]},"attack":{"fps":10,"loop":false,"frames":[8,9,10],"cuts":[0.28,0.62]},"dash":{"fps":8,"loop":false,"frames":[11]},"hit":{"fps":8,"loop":false,"frames":[12]}},"frames":[{"i":0,"clip":"idle","x":252,"y":6,"w":247,"h":384,"ax":119.6},{"i":1,"clip":"idle","x":6,"y":6,"w":240,"h":385,"ax":118.0},{"i":2,"clip":"run","x":526,"y":397,"w":224,"h":320,"ax":123.3},{"i":3,"clip":"run","x":505,"y":6,"w":198,"h":337,"ax":93.9},{"i":4,"clip":"run","x":1152,"y":6,"w":244,"h":331,"ax":136.1},{"i":5,"clip":"run","x":709,"y":6,"w":219,"h":335,"ax":115.0},{"i":6,"clip":"run","x":1402,"y":6,"w":204,"h":331,"ax":95.5},{"i":7,"clip":"run","x":263,"y":397,"w":257,"h":325,"ax":144.9},{"i":8,"clip":"attack","x":934,"y":6,"w":212,"h":333,"ax":102.9},{"i":9,"clip":"attack","x":1612,"y":6,"w":228,"h":331,"ax":107.7},{"i":10,"clip":"attack","x":6,"y":397,"w":251,"h":330,"ax":112.8},{"i":11,"clip":"dash","x":999,"y":397,"w":397,"h":254,"ax":254.7},{"i":12,"clip":"hit","x":756,"y":397,"w":237,"h":307,"ax":105.5}]}};
 const MF_IMG = {}, MF_STATE = {};
 /* 1.5단계: 스킬 전용 포즈 시트(직업당 5f: sk1 2f · sk2 1f · sk3 2f) — 매니페스트 내장. 이미지는 단독 실행본 __EW_MF_SKILL_EMBED 또는 assets/sprites/<job>_skills_sheet.webp */
@@ -4581,7 +4528,6 @@ Object.keys(MF_SHEETS).forEach(job => {
   im.src = (window.__EW_MF_EMBED && window.__EW_MF_EMBED[job]) || def.image;
   MF_IMG[job] = im;
 });
-window.__EW_MF = { state: MF_STATE, rec: MF_REC, defs: MF_SHEETS, skillState: MF_SKILL_STATE, skillDefs: MF_SKILL_DEFS };
 function mfImg(jobId) { const im = MF_IMG[jobId]; return (im && im.complete && im.naturalWidth > 0) ? im : null; }
 function mfReady(jobId) { return mfEnabled() && !!mfImg(jobId); }
 function mfClipFrame(def, clip, u) {          // u(0..1 진행률) → 매니페스트 프레임 인덱스 (cuts 있으면 컷 구간별, 없으면 균등 분할)
@@ -7464,7 +7410,9 @@ function equipSelected() {
 /* ================= 상점 / 뽑기 (과금 요소) =================
    UX 원칙: 가격·확률·잔액을 누르기 전에 그대로 보여주고(오해 방지),
    부족하면 왜 안 되는지 알려주며, 뽑은 장비는 그 자리에서 바로 장착해
-   스탯 변화를 숫자로 보여준다(과금 효과 체감). 실결제는 미연동(테스트 결제). */
+   스탯 변화를 숫자로 보여준다(과금 효과 체감).
+   P0 패치: 실제 결제·광고 SDK 미연동 — 보석 충전·초보자 패키지는 '출시 준비 중'으로 잠그고
+   눌러도 안내만 표시하며 재화·아이템을 지급하지 않는다(무결제 지급 로직 제거). */
 const GACHA_COST = { 1: 30, 10: 270 };
 const GACHA_WEIGHTS = [20, 35, 28, 13, 4];   // 일반/고급/희귀/영웅/전설 %
 const GEM_PACKS = [
@@ -7643,31 +7591,25 @@ function renderShop() {
   $('btn-gacha-1').disabled = gachaRevealing || save.gems < GACHA_COST[1];
   $('btn-gacha-10').disabled = gachaRevealing || save.gems < GACHA_COST[10];
   // 뽑기 결과는 팝업에서만 보여준다 — 상점 본문에는 남기지 않음
-  // 보석 충전 (테스트 결제)
+  // 보석 충전 — P0 패치: 실제 결제 미연동 → '출시 준비 중' 잠금 (눌러도 보석 지급 없음)
   const gp = $('gem-packs'); gp.innerHTML = '';
   GEM_PACKS.forEach(pack => {
-    const b = document.createElement('button'); b.className = 'shop-card';
+    const b = document.createElement('button'); b.className = 'shop-card locked'; b.dataset.locked = 'release-prep'; b.title = '출시 준비 중';
     b.innerHTML = `<span class="shop-ico">💎</span><b>보석 ${fmt(pack.gems)}개</b>` +
       (pack.tag ? `<small class="shop-tag">${pack.tag}</small>` : '<small>&nbsp;</small>') +
-      `<span class="shop-price">${pack.price}</span>`;
-    b.onclick = () => { save.gems += pack.gems; shopMsg = `💎 보석 ${fmt(pack.gems)}개 충전 완료 (테스트 결제 · 실결제 아님). 잔액 💎 ${fmt(save.gems)}`;
-      AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud(); };
+      `<span class="shop-price">${pack.price}</span><span class="shop-lock">출시 준비 중</span>`;
+    b.onclick = () => { AudioSys.sfx('click'); shopMsg = '💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'; renderShop(); };
     gp.appendChild(b);
   });
   // 패키지 · 편의
   const items = [
     { ico: '⚡', name: '스태미나 초기화',
-      desc: `현재 ⚡ ${staminaCur()}/${STAMINA_MAX} · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ ${STAMINA_COST} 소비 · ` +
-        (staminaAdAvailable() ? '오늘 광고 초기화 1회 남음 (먼저 사용)' : '오늘 광고 사용 완료 · 이후 💎 ' + STAMINA_REFILL_GEMS),
-      price: staminaAdAvailable() ? '📺 광고' : `💎 ${STAMINA_REFILL_GEMS}`,
+      desc: `현재 ⚡ ${staminaCur()}/${STAMINA_MAX} · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ ${STAMINA_COST} 소비`,
+      price: `💎 ${STAMINA_REFILL_GEMS}`,
       disabled: staminaCur() >= STAMINA_MAX,
       buy() { openStamina(0); return '⚡ 스태미나 초기화 팝업을 열었어요.'; } },
-    { ico: '🎁', name: '초보자 패키지', desc: '💎300 + 포션 5개 + 영웅 장비 1개', price: '₩3,300', once: save.starterPack,
-      buy() { save.starterPack = true; save.gems += 300;
-        for (let i = 0; i < 5; i++) addToInventory(makePotion(), ch);
-        const it = makeItem(gachaTier(), { rarity: 3 }); it.gacha = true;
-        if (!addToInventory(it, ch)) { save.gems += 30; return '가방이 가득 차 영웅 장비 대신 보석 30개로 바꿔 드렸어요.'; }
-        lastGacha = [it]; gachaPopupItems = [it]; return `초보자 패키지 지급 완료! 영웅 장비 [${it.name}]는 팝업에서 바로 장착하세요.`; } },
+    { ico: '🎁', name: '초보자 패키지', desc: '💎300 + 포션 5개 + 영웅 장비 1개', price: '₩3,300', locked: true,
+      buy() { return '🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'; } },
     { ico: '🎒', name: '가방 확장 +20칸', desc: `현재 ${invCap()}칸 → ${Math.min(100, invCap() + 20)}칸 (최대 100칸)`, price: '💎 100', disabled: invCap() >= 100 || save.gems < 100,
       buy() { save.gems -= 100; save.invCap = Math.min(100, invCap() + 20); return `🎒 가방이 ${invCap()}칸으로 확장됐어요!`; } },
     { ico: '🪙', name: '골드 주머니', desc: '골드 +5,000 (판매·강화 자금)', price: '💎 50', disabled: save.gems < 50,
@@ -7677,13 +7619,18 @@ function renderShop() {
   ];
   const si = $('shop-items'); si.innerHTML = '';
   items.forEach(it => {
-    const b = document.createElement('button'); b.className = 'shop-card wide';
-    b.disabled = !!it.disabled || !!it.once;
+    const b = document.createElement('button'); b.className = 'shop-card wide' + (it.locked ? ' locked' : '');
+    b.disabled = !it.locked && (!!it.disabled || !!it.once);
+    if (it.locked) { b.dataset.locked = 'release-prep'; b.title = '출시 준비 중'; }
     b.innerHTML = `<span class="shop-ico">${it.ico}</span><b>${it.name}</b><small>${it.desc}</small>` +
-      `<span class="shop-price">${it.once ? '구매 완료' : it.price}</span>`;
-    b.onclick = () => { shopMsg = it.buy(); AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud();
+      `<span class="shop-price">${it.once ? '구매 완료' : it.price}</span>` + (it.locked ? `<span class="shop-lock">출시 준비 중</span>` : '');
+    b.onclick = () => {
+      shopMsg = it.buy();
+      if (it.locked) { AudioSys.sfx('click'); renderShop(); return; }   // P0 패치: 잠긴 상품은 안내만 — 지급·저장 없음
+      AudioSys.sfx('pickup'); persist(); renderShop(); updateLobbyTop(); if (G.player) updateHud();
       if (gachaPopupItems) { const pop = gachaPopupItems; gachaPopupItems = null;
-        startGachaReveal(pop, Math.max(...pop.map(x => x.rarity))); } };
+        startGachaReveal(pop, Math.max(...pop.map(x => x.rarity))); }
+    };
     si.appendChild(b);
   });
 }
@@ -8342,7 +8289,7 @@ $('lobby-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); ope
 $('shop-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openStamina(0); };
 $('btn-stamina-close').onclick = () => { AudioSys.sfx('click'); closeStamina(); };
 $('btn-stamina-ok').onclick = () => { AudioSys.sfx('click'); closeStamina(); };
-$('btn-stamina-ad').onclick = () => startStaminaAd();
+$('btn-stamina-ad').onclick = () => lockedAdNotice();   // P0 패치: 광고 보상 출시 준비 중(지급 없음)
 $('btn-stamina-paid').onclick = () => paidStaminaRefill();
 $('btn-stamina-shop').onclick = () => {
   closeStamina(); closeSpecial(); closeForge();
@@ -8350,7 +8297,6 @@ $('btn-stamina-shop').onclick = () => {
   else if (!$('screen-dead').classList.contains('hidden')) { staminaShopReturn = 'screen-dead'; openShop('stamina'); }
   else openShop(G.screen === 'hub' ? 'hub' : 'lobby');
 };
-$('btn-ad-cancel').onclick = () => cancelStaminaAd();
 $('screen-stamina').addEventListener('pointerdown', e => { if (e.target.id === 'screen-stamina') closeStamina(); });
 $('btn-special-close').onclick = () => { AudioSys.sfx('click'); closeSpecial(); };
 $('btn-lobby-forge').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openForge(); };

@@ -281,12 +281,11 @@ const SPECIAL_REFILL_GEMS = 10;   // 횟수 소진 시 보석으로 +1회 충전
 
 /* ---------- 스태미나 ----------
    던전 입장(일반 스테이지·특수 던전 공통)마다 STAMINA_COST 소비.
-   초기화(가득 채우기)는 하루 첫 1회만 광고(테스트 광고 STAMINA_AD_SECONDS초),
-   그날 광고를 이미 썼으면 이후 초기화는 보석 STAMINA_REFILL_GEMS개.
+   초기화(가득 채우기)는 보석 STAMINA_REFILL_GEMS개로만 가능하다.
+   (P0 패치: 광고 보상 초기화는 출시 준비 중 — 무료 지급 상수·로직 제거)
    자연 회복: 1분마다 1씩, 게임에 접속하지 않아도 마지막 회복 시각 기준으로 누적된다. */
 const STAMINA_MAX = 100;
 const STAMINA_COST = 10;
-const STAMINA_AD_SECONDS = 5;      // 테스트 광고 길이 (실광고 SDK 미연동)
 const STAMINA_REFILL_GEMS = 30;
 const STAMINA_REGEN_MS = 60 * 1000;   // 1분마다 ⚡1 회복 (오프라인 포함)
 const MATERIALS = [

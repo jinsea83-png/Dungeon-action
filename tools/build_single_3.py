@@ -193,6 +193,12 @@ def main():
     assert len(sfx_manifest) == 12, f'SFX 슬롯 12종이어야 합니다(현재 {len(sfx_manifest)}종) — src/assets/audio/sfx/sfx_*.mp3 확인'
     assert "'sk-swordsman-1': 'data:" not in html, 'v3.0.5 HQ_EXTRA 중복 인라인 제거 실패'
 
+    # ---------- P0/P1 가드: 프로덕션 단독본에 테스트 지급·QA 훅이 남아 있지 않은지 빌드 시점에 검증 ----------
+    for bad in ['테스트 결제', '테스트 광고', '실광고 미연동', '전체 스테이지 해금', 'STAMINA_AD_SECONDS', 'screen-ad',
+                'btn-ad-cancel', 'window.__EW_VFX =', 'window.__EW_MF =', 'setMultiframeSprites', 'USE_MULTIFRAME_SPRITES',
+                'endward_mf', "q.get('mf')", 'save.gems += pack.gems', 'save.gems += 300']:
+        assert bad not in html, f'P0/P1 가드 위반 — 단독본에 금지 문자열이 남아 있습니다: {bad}'
+
     OUT.write_text(html, encoding='utf-8')
     sz = OUT.stat().st_size
     print(f'[ok] {OUT.name}: {sz:,} B ({sz / 1048576:.2f} MiB)  — 10 MiB 이하: {sz <= 10 * 1048576} · 10,000,000 이하: {sz <= 10_000_000}')

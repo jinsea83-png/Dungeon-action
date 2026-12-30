@@ -1,0 +1,632 @@
+{
+ "checks": {
+  "p0_static": {
+   "size": {
+    "index_bytes": 9881697,
+    "index_mib": 9.42,
+    "under_10m_decimal": true,
+    "under_10mib": true,
+    "headroom_bytes": 118303,
+    "index_sha256": "71810d4b687981bcd23adaed86c52da2494bde6332e97f48ba572fa8e3922c1c"
+   },
+   "forbidden_built": {
+    "테스트 결제": 0,
+    "테스트 광고": 0,
+    "실광고 미연동": 0,
+    "전체 스테이지 해금": 0,
+    "STAMINA_AD_SECONDS": 0,
+    "screen-ad": 0,
+    "btn-ad-cancel": 0,
+    "ad-fill": 0,
+    "ad-count": 0,
+    "ad-badge": 0,
+    "test-pay": 0,
+    "adTimer": 0,
+    "staminaAdAvailable": 0,
+    "startStaminaAd": 0,
+    "cancelStaminaAd": 0,
+    "window.__EW_VFX =": 0,
+    "window.__EW_MF =": 0,
+    "setMultiframeSprites": 0,
+    "USE_MULTIFRAME_SPRITES": 0,
+    "endward_mf": 0,
+    "q.get('mf')": 0,
+    "save.gems += pack.gems": 0,
+    "save.gems += 300": 0,
+    "save.starterPack = true": 0,
+    "starterPack: true": 0
+   },
+   "forbidden_src": {
+    "테스트 결제": 0,
+    "테스트 광고": 0,
+    "실광고 미연동": 0,
+    "전체 스테이지 해금": 0,
+    "STAMINA_AD_SECONDS": 0,
+    "screen-ad": 0,
+    "btn-ad-cancel": 0,
+    "ad-fill": 0,
+    "ad-count": 0,
+    "ad-badge": 0,
+    "test-pay": 0,
+    "adTimer": 0,
+    "staminaAdAvailable": 0,
+    "startStaminaAd": 0,
+    "cancelStaminaAd": 0,
+    "window.__EW_VFX =": 0,
+    "window.__EW_MF =": 0,
+    "setMultiframeSprites": 0,
+    "USE_MULTIFRAME_SPRITES": 0,
+    "endward_mf": 0,
+    "q.get('mf')": 0,
+    "save.gems += pack.gems": 0,
+    "save.gems += 300": 0,
+    "save.starterPack = true": 0,
+    "starterPack: true": 0
+   },
+   "forbidden_all_zero": true,
+   "bare_hook_window_globals": [],
+   "bare_hook_zero": true,
+   "removed_i18n": {
+    "'전체 스테이지 해금 (테스트용)'": 0,
+    "'테스트 결제 (실결제 미연동)'": 0,
+    "'테스트 광고'": 0,
+    "'실광고 미연동'": 0,
+    "'충전 완료 (테스트 결제": 0,
+    "'스태미나 전체 초기화'": 0,
+    "'광고 취소 (보상 없음)'": 0,
+    "'광고 보고 전체 초기화':": 0,
+    "'오늘 1회 남음'": 0,
+    "'오늘 광고 초기화 사용 완료'": 0,
+    "'광고가 끝나면 스태미나가 가득 찹니다.'": 0,
+    "'오늘은 광고 초기화를 먼저 사용하세요'": 0,
+    "'내일 자정에 광고 초기화 1회가 다시 열려요'": 0,
+    "'광고를 취소했어요. 오늘 광고 초기화 기회는 그대로예요.'": 0,
+    "'초보자 패키지 지급 완료! 영웅 장비'": 0,
+    "'가방이 가득 차 영웅 장비 대신 보석 30개로 바꿔 드렸어요.'": 0,
+    "'는 팝업에서 바로 장착하세요.'": 0
+   },
+   "removed_i18n_zero": true,
+   "new_i18n": {
+    "'출시 준비 중':['Coming soon'": 1,
+    "'💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'": 2,
+    "'🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'": 2,
+    "'📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.'": 2,
+    "'보석으로 스태미나를 가득 채울 수 있어요. ('": 1
+   },
+   "new_i18n_ok": true,
+   "save": {
+    "key_v1": true,
+    "fields": {
+     "chars: {}": true,
+     "unlocked: 0": true,
+     "cleared: {}": true,
+     "gems: 300": true,
+     "invCap: 40": true,
+     "gachaPity: 0": true,
+     "starterPack: false": true,
+     "materials: { ore: 0, crystal: 0, core: 0 }": true,
+     "special: { date: '', used: {} }": true,
+     "stamina: { cur: STAMINA_MAX, adDate: '', lastAt: Date.now() }": true,
+     "skillLv: {}": true,
+     "skillSlots: {}": true,
+     "attend: { lastDate: '', streak: 0 }": true,
+     "daily: null": true,
+     "mailClaimed: {}": true
+    },
+    "ok": true
+   },
+   "audio": {
+    "bgm_keys": [
+     "cave",
+     "deepsea",
+     "demon",
+     "desert",
+     "forest",
+     "hub",
+     "sky",
+     "snow",
+     "volcano"
+    ],
+    "bgm_ok": true,
+    "bgm_files_external": true,
+    "sfx_keys": [
+     "attack_swing",
+     "boss_roar",
+     "coin_drop",
+     "enemy_ko",
+     "hit_heavy",
+     "hit_light",
+     "jump_dodge",
+     "player_hurt",
+     "skill_cast",
+     "stage_clear",
+     "ui_click",
+     "ui_confirm"
+    ],
+    "sfx_ok": true,
+    "sfx_files_external": true,
+    "no_audio_inline": true,
+    "useSynthSfx_false": true,
+    "useSynthBgm_false": true,
+    "stop_hooks": {
+     "pagehide": true,
+     "pageshow": true,
+     "beforeunload": true,
+     "freeze": true,
+     "visibilitychange": true,
+     "appStateChange": true,
+     "backButton": true,
+     "stopAllAudio": true,
+     "stopAllSfx": true,
+     "suspendForBackground": true
+    },
+    "src_mp3": {
+     "hub": true,
+     "forest": true,
+     "cave": true,
+     "volcano": true,
+     "snow": true,
+     "desert": true,
+     "deepsea": true,
+     "sky": true,
+     "demon": true
+    },
+    "src_sfx_mp3": {
+     "ui_click": true,
+     "ui_confirm": true,
+     "attack_swing": true,
+     "hit_light": true,
+     "hit_heavy": true,
+     "skill_cast": true,
+     "jump_dodge": true,
+     "player_hurt": true,
+     "enemy_ko": true,
+     "coin_drop": true,
+     "boss_roar": true,
+     "stage_clear": true
+    },
+    "ok": true
+   },
+   "feel": {
+    "function hitstop(sec)": true,
+    "const HITSTOP_MAX = 0.11": true,
+    "function bossSlowmo(sec)": true,
+    "const SHAKE_CAP = 16;": true,
+    "screenShake: true": true,
+    "id=\"btn-shake-toggle\"": true,
+    "function showBossWarn(": true,
+    "id=\"boss-warn\"": true,
+    "id=\"boss-hp\"": true,
+    "function drawBossDanger()": true,
+    "bossSlowmo(0.45)": true
+   },
+   "feel_ok": true,
+   "embeds": {
+    "mf_jobs": [
+     "fighter",
+     "gunner",
+     "healer",
+     "mage",
+     "spearman",
+     "swordsman"
+    ],
+    "skill_jobs": [
+     "fighter",
+     "gunner",
+     "healer",
+     "mage",
+     "spearman",
+     "swordsman"
+    ],
+    "vfx_count": 26,
+    "mf_ok": true,
+    "vfx_ok": true
+   },
+   "mf_fixed_true": true,
+   "lock_code": {
+    "gem_pack_no_grant": true,
+    "gem_pack_notice": true,
+    "starter_pack_locked": true,
+    "locked_notice_only": true,
+    "ad_notice_only": true,
+    "paid_gem_refill_kept": true
+   },
+   "lock_code_ok": true,
+   "build_guard_ok": true,
+   "pass": true
+  },
+  "p0_hooks": {
+   "plain": {
+    "hooks": {
+     "vfx": "undefined",
+     "mf": "undefined",
+     "setMultiframeSprites": "undefined",
+     "USE_MULTIFRAME_SPRITES": "undefined",
+     "ownVfx": false,
+     "ownMf": false,
+     "ownSet": false
+    },
+    "adFns": {
+     "startStaminaAd": "undefined",
+     "cancelStaminaAd": "undefined",
+     "staminaAdAvailable": "undefined"
+    },
+    "dom": {
+     "screenAdNull": true,
+     "btnAdCancelNull": true,
+     "adFillNull": true
+    },
+    "mfEnabled": true,
+    "mfImgs": {
+     "swordsman": 1934,
+     "spearman": 1692,
+     "mage": 2006,
+     "healer": 1920,
+     "gunner": 1841,
+     "fighter": 1846
+    },
+    "skImgs": {
+     "swordsman": 1922,
+     "spearman": 1994,
+     "mage": 2026,
+     "healer": 2031,
+     "gunner": 1649,
+     "fighter": 1583
+    },
+    "vfxReady": 26,
+    "vfxTotal": 26,
+    "saveKey": "dungeon-action-save-v1"
+   },
+   "errors_plain": [],
+   "mf0_initial": {
+    "mfEnabled": true,
+    "mf": "undefined",
+    "setMultiframeSprites": "undefined",
+    "useFlagInjected": false,
+    "ls": "0",
+    "img": {
+     "swordsman": 1934,
+     "spearman": 1692,
+     "mage": 2006,
+     "healer": 1920,
+     "gunner": 1841,
+     "fighter": 1846
+    }
+   },
+   "mf0_game": {
+    "screen": "game",
+    "mfEnabled": true,
+    "recTotal": 7,
+    "clips": [
+     "hit",
+     "idle"
+    ],
+    "mfState": {
+     "swordsman": "ok",
+     "spearman": "ok",
+     "mage": "ok",
+     "healer": "ok",
+     "gunner": "ok",
+     "fighter": "ok"
+    },
+    "ls": "0",
+    "mf": "undefined"
+   },
+   "errors_mf0": [],
+   "pass": true
+  },
+  "p0_shop": {
+   "shop_open": {
+    "shopVisible": true,
+    "header": "💎 보석 충전 출시 준비 중",
+    "packs": [
+     {
+      "txt": "💎 | 보석 100개 | ₩1,100 | 출시 준비 중",
+      "locked": true,
+      "dataLocked": "release-prep",
+      "aria": null,
+      "disabled": false
+     },
+     {
+      "txt": "💎 | 보석 550개 | +10% 보너스 | ₩5,500 | 출시 준비 중",
+      "locked": true,
+      "dataLocked": "release-prep",
+      "aria": null,
+      "disabled": false
+     },
+     {
+      "txt": "💎 | 보석 1,200개 | 인기 | ₩11,000 | 출시 준비 중",
+      "locked": true,
+      "dataLocked": "release-prep",
+      "aria": null,
+      "disabled": false
+     },
+     {
+      "txt": "💎 | 보석 3,000개 | 최대 혜택 | ₩27,000 | 출시 준비 중",
+      "locked": true,
+      "dataLocked": "release-prep",
+      "aria": null,
+      "disabled": false
+     }
+    ],
+    "items": [
+     {
+      "txt": "⚡ | 스태미나 초기화 | 현재 ⚡ 100/100 · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ 10 소비 | 💎 30",
+      "locked": false,
+      "dataLocked": null,
+      "disabled": true,
+      "once": false
+     },
+     {
+      "txt": "🎁 | 초보자 패키지 | 💎300 + 포션 5개 + 영웅 장비 1개 | ₩3,300 | 출시 준비 중",
+      "locked": true,
+      "dataLocked": "release-prep",
+      "disabled": false,
+      "once": true
+     },
+     {
+      "txt": "🎒 | 가방 확장 +20칸 | 현재 40칸 → 60칸 (최대 100칸) | 💎 100",
+      "locked": false,
+      "dataLocked": null,
+      "disabled": false,
+      "once": false
+     },
+     {
+      "txt": "🪙 | 골드 주머니 | 골드 +5,000 (판매·강화 자금) | 💎 50",
+      "locked": false,
+      "dataLocked": null,
+      "disabled": false,
+      "once": false
+     },
+     {
+      "txt": "🧪 | 포션 5개 | 전투 중 HP 40% 회복 | 🪙 300",
+      "locked": false,
+      "dataLocked": null,
+      "disabled": true,
+      "once": false
+     }
+    ],
+    "allShopText": "🛒 상점\n⚡\n100/100\n💎 300\n🪙 100\n🎒 가방\n✕\n✨ 장비 뽑기\n\n착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.\n확률 일반 20% · 고급 35% · 희귀 28% · 영웅 13% · 전설 4% · 30회 천장 전설 보장 (현재 0/30) · 가방 0/40\n\n1회 뽑기\n💎 30\n10회 뽑기\n💎 270 · 영웅 이상 1개 보장\n💎 보석 충전 출시 준비 중\n💎\n보석 100개\n \n₩1,100\n출시 준비 중\n💎\n보석 550개\n+10% 보너스\n₩5,500\n출시 준비 중\n💎\n보석 1,200개\n인기\n₩11,000\n출시 준비 중\n💎\n보석 3,000개\n최대 혜택\n₩27,000\n출시 준비 중\n🎁 패키지 · 편의\n⚡\n스태미나 초기화\n현재 ⚡ 100/100 · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ 10 소비\n💎 30\n🎁\n초보자 패키지\n💎300 + 포션 5개 + 영웅 장비 1개\n₩3,300\n출시 준비 중\n🎒\n가방 확장 +20칸\n현재 40칸 → 60칸 (최대 100칸)\n💎 100\n🪙\n골드 주머니\n골드 +5,000 (판매·강화 자금)\n💎 50\n🧪\n포션 5개\n전투 중 HP 40% 회복\n🪙 300"
+   },
+   "grant_test": {
+    "before": {
+     "gems": 300,
+     "starterPack": false,
+     "inv": 0,
+     "gold": 100,
+     "cap": 40,
+     "ls": "{\"chars\":{},\"unlocked\":0,\"cleared\":{},\"diff\":0,\"name\":\"\",\"sound\":true,\"screenShake\":true,\"gems\":300,\"invCap\":40,\"gachaPity\":0,\"starterPack\":false,\"lang\":\"auto\",\"materials\":{\"ore\":0,\"crystal\":0,\"core\":0},\"special\":{\"date\":\"\",\"used\":{}},\"stamina\":{\"cur\":100,\"adDate\":\"\",\"lastAt\":1798657552513},\"skillLv\":{},\"skillSlots\":{},\"attend\":{\"lastDate\":\"\",\"streak\":0},\"daily\":null,\"mailClaimed\":{},\"progressReset20261228\":1,\"progressFixV2\":1}"
+    },
+    "pack_clicks": [
+     {
+      "gems": 300,
+      "lsGems": 300,
+      "msg": "💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.",
+      "revealHidden": true
+     },
+     {
+      "gems": 300,
+      "lsGems": 300,
+      "msg": "💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.",
+      "revealHidden": true
+     },
+     {
+      "gems": 300,
+      "lsGems": 300,
+      "msg": "💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.",
+      "revealHidden": true
+     },
+     {
+      "gems": 300,
+      "lsGems": 300,
+      "msg": "💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.",
+      "revealHidden": true
+     }
+    ],
+    "after_starter": {
+     "gems": 300,
+     "starterPack": false,
+     "inv": 0,
+     "gold": 100,
+     "cap": 40,
+     "lsGems": 300,
+     "lsStarter": false,
+     "msg": "🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.",
+     "revealHidden": true
+    }
+   },
+   "grant_blocked": true,
+   "legit_shop": {
+    "after_gold": {
+     "gems": 450,
+     "gold": 5100,
+     "msg": "🪙 골드 5,000개를 받았어요!"
+    },
+    "after_cap": {
+     "gems": 350,
+     "cap": 60,
+     "msg": "🎒 가방이 60칸으로 확장됐어요!"
+    },
+    "after_gacha": {
+     "gems": 320,
+     "inv": 1,
+     "revealVisible": true,
+     "lastGacha": 1
+    },
+    "inv_before_gacha": 0
+   },
+   "legit_ok": true,
+   "stamina_ui": {
+    "visible": true,
+    "cur": 20,
+    "adText": "📺 광고 보고 전체 초기화 · 출시 준비 중",
+    "adLocked": true,
+    "adDisabled": false,
+    "adNote": "광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.",
+    "paidText": "💎 30으로 전체 초기화",
+    "paidDisabled": false,
+    "paidNote": "보석으로 스태미나를 가득 채울 수 있어요. (보석 잔액 💎 300)",
+    "screenAdNull": true
+   },
+   "stamina_after_ad_click": {
+    "cur": 20,
+    "adDate": "",
+    "msg": "📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.",
+    "adTimerType": "undefined",
+    "visible": true,
+    "screenAdNull": true,
+    "gems": 300
+   },
+   "stamina_after_paid": {
+    "cur": 100,
+    "gems": 270,
+    "lsGems": 270,
+    "lsCur": 100
+   },
+   "ad_blocked": true,
+   "paid_refill_ok": true,
+   "settings": {
+    "visible": true,
+    "btnTexts": [
+     "✕",
+     "🌐\n자동 (단말기 언어)",
+     "🇰🇷\n한국어",
+     "🇺🇸\nEnglish",
+     "🇯🇵\n日本語",
+     "🇨🇳\n中文",
+     "📳\n화면 흔들림: 켜짐"
+    ],
+    "hasShake": true,
+    "hasLabel": true,
+    "hasUnlockTest": false,
+    "text": "⚙️ 설정\n✕\n언어\n\n기본값은 단말기 언어를 자동으로 따릅니다.\n\n🌐\n자동 (단말기 언어)\n🇰🇷\n한국어\n🇺🇸\nEnglish\n🇯🇵\n日本語\n🇨🇳\n中文\n화면 흔들림\n\n타격·보스 등장 시 카메라 흔들림 효과를 켜거나 끕니다.\n\n📳\n화면 흔들림: 켜짐"
+   },
+   "shop_ui_ok": true,
+   "settings_ok": true,
+   "errors": [],
+   "pass": true
+  },
+  "p0_combat": {
+   "enter_game": {
+    "screen": "game",
+    "stage": "어둠의 숲 1 — 입구",
+    "enemies": 3,
+    "mfEnabled": true,
+    "recTotal": 6,
+    "mf": "undefined",
+    "vfx": "undefined",
+    "trackKey": "forest",
+    "bgmPlaying": true,
+    "bgmSrc": "assets/audio/forest.mp3",
+    "sfxManifest": 12,
+    "bgmManifest": 9,
+    "useSynthSfx": false,
+    "useSynthBgm": false
+   },
+   "combat": {
+    "screen": "game",
+    "hurt": 3,
+    "kills": 1,
+    "combo": 4,
+    "hitstop": 0,
+    "shake": 6.14,
+    "animKind": "skill",
+    "animFx": "moonRift",
+    "clips": [
+     "attack",
+     "hit",
+     "idle",
+     "sk1"
+    ],
+    "recTotal": 13,
+    "effects": 4,
+    "projectiles": 0,
+    "texts": 11,
+    "mp": 104.32911999999999,
+    "cd": [
+     4.43,
+     0,
+     0
+    ]
+   },
+   "hooks": {
+    "sfx_active_before": 2,
+    "sfx_playing_before": true,
+    "bgm_playing_before": true,
+    "pagehide": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true,
+     "wasPlaying": true
+    },
+    "pageshow": {
+     "bgmResumed": true
+    },
+    "blur": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "focus": {
+     "bgmResumed": true
+    },
+    "visibility": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "visibility_resumed": {
+     "bgmResumed": true
+    },
+    "beforeunload": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "freeze": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true
+    },
+    "freeze_resumed": {
+     "bgmResumed": true
+    },
+    "stopAllAudio": {
+     "active": 0,
+     "sfxPlaying": false,
+     "bgmPaused": true,
+     "trackKey": null
+    }
+   },
+   "mp3_responses": {
+    "sfx_ui_confirm.mp3": 200,
+    "sfx_ui_click.mp3": 200,
+    "hub.mp3": 200,
+    "forest.mp3": 200,
+    "sfx_skill_cast.mp3": 200,
+    "sfx_player_hurt.mp3": 206,
+    "sfx_attack_swing.mp3": 206,
+    "sfx_hit_light.mp3": 206,
+    "sfx_enemy_ko.mp3": 206,
+    "sfx_coin_drop.mp3": 200,
+    "sfx_hit_heavy.mp3": 206,
+    "sfx_boss_roar.mp3": 200,
+    "sfx_stage_clear.mp3": 200
+   },
+   "errors": [],
+   "pass": true
+  }
+ },
+ "errors": [],
+ "summary_p0": {
+  "parts": {
+   "p0_static": true,
+   "p0_hooks": true,
+   "p0_shop": true,
+   "p0_combat": true
+  },
+  "passed": 4,
+  "total": 4,
+  "all_pass": true
+ }
+}

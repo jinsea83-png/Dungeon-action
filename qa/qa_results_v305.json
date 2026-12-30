@@ -2,10 +2,10 @@
  "checks": {
   "v305_static": {
    "size": {
-    "index_bytes": 9885550,
-    "index_mib": 9.43,
+    "index_bytes": 9881697,
+    "index_mib": 9.42,
     "under_10m_decimal": true,
-    "headroom_bytes": 114450
+    "headroom_bytes": 118303
    },
    "manifest_keys": [
     "attack_swing",
@@ -68,7 +68,7 @@
    "prepare_www": {
     "code": 0,
     "lines": [
-     "[ok] www/index.html — 9,885,550 B",
+     "[ok] www/index.html — 9,881,697 B",
      "[ok] www/assets/audio/ — MP3 9종 11,626,485 B: hub.mp3, forest.mp3, cave.mp3, volcano.mp3, snow.mp3, desert.mp3, deepsea.mp3, sky.mp3, demon.mp3",
      "[ok] www/assets/audio/sfx/ — SFX MP3 12종 158,892 B: sfx_attack_swing.mp3, sfx_boss_roar.mp3, sfx_coin_drop.mp3, sfx_enemy_ko.mp3, sfx_hit_heavy.mp3, sfx_hit_light.mp3, sfx_jump_dodge.mp3, sfx_player_hurt.mp3, sfx_skill_cast.mp3, sfx_stage_clear.mp3, sfx_ui_click.mp3, sfx_ui_confirm.mp3"
     ]
@@ -333,6 +333,7 @@
     "hit_light": {
      "alias": "hit",
      "playing": [
+      "sfx_ui_click.mp3",
       "sfx_ui_confirm.mp3",
       "sfx_attack_swing.mp3",
       "sfx_hit_light.mp3"
@@ -376,6 +377,7 @@
      "alias": "hurt",
      "playing": [
       "sfx_ui_confirm.mp3",
+      "sfx_attack_swing.mp3",
       "sfx_hit_light.mp3",
       "sfx_hit_heavy.mp3",
       "sfx_skill_cast.mp3",
@@ -391,7 +393,8 @@
       "sfx_skill_cast.mp3",
       "sfx_jump_dodge.mp3",
       "sfx_player_hurt.mp3",
-      "sfx_enemy_ko.mp3"
+      "sfx_enemy_ko.mp3",
+      "sfx_skill_cast.mp3"
      ],
      "hit": true
     },
@@ -403,6 +406,7 @@
       "sfx_jump_dodge.mp3",
       "sfx_player_hurt.mp3",
       "sfx_enemy_ko.mp3",
+      "sfx_skill_cast.mp3",
       "sfx_coin_drop.mp3"
      ],
      "hit": true
@@ -415,6 +419,7 @@
       "sfx_jump_dodge.mp3",
       "sfx_player_hurt.mp3",
       "sfx_enemy_ko.mp3",
+      "sfx_skill_cast.mp3",
       "sfx_coin_drop.mp3",
       "sfx_boss_roar.mp3"
      ],
@@ -427,6 +432,7 @@
       "sfx_jump_dodge.mp3",
       "sfx_player_hurt.mp3",
       "sfx_enemy_ko.mp3",
+      "sfx_skill_cast.mp3",
       "sfx_coin_drop.mp3",
       "sfx_boss_roar.mp3",
       "sfx_stage_clear.mp3"
@@ -495,7 +501,7 @@
     "stopAllAudio": {
      "before": {
       "bgm": true,
-      "active": 1,
+      "active": 2,
       "key": "forest"
      },
      "active": 0,
@@ -556,8 +562,8 @@
    },
    "shake_render": {
     "onFirst": [
-     3.09,
-     0.325
+     0.481,
+     1.338
     ],
     "onN": 38,
     "offFirst": [
@@ -585,10 +591,10 @@
    },
    "hitstop_realtime": {
     "hsAfter600": 0,
-    "timeAdvanced": 0.745
+    "timeAdvanced": 0.547
    },
    "hitstop_cap": {
-    "after40ms": 0.01
+    "after40ms": 0
    },
    "skill_cast": {
     "hitstop": 0.035,
@@ -613,12 +619,12 @@
     "bossName": "👹 고블린 대장 그루크",
     "hpText": "100%",
     "fillWidth": "100%",
-    "shake": 0.7,
+    "shake": 4.2,
     "activeSfx": [
      "sfx_boss_roar.mp3"
     ],
     "roarPlaying": true,
-    "warnOpacity": "0.921926"
+    "warnOpacity": "0.780591"
    },
    "warn_autohide": true,
    "telegraph_after_warn": {
@@ -698,12 +704,12 @@
        "gold": 24680,
        "inventory": [
         {
-         "uid": 57313,
+         "uid": 33170,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "귀걸이",
-         "name": "수정 수호자 귀걸이",
+         "kind": "목걸이",
+         "name": "수정 수호자 목걸이",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -712,12 +718,12 @@
          "setId": 1
         },
         {
-         "uid": 57314,
+         "uid": 33171,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "지팡이",
-         "name": "수정 수호자 지팡이",
+         "kind": "검",
+         "name": "수정 수호자 검",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -726,12 +732,12 @@
          "setId": 1
         },
         {
-         "uid": 57315,
+         "uid": 33172,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "갑옷",
-         "name": "수정 수호자 갑옷",
+         "kind": "망토",
+         "name": "수정 수호자 망토",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -740,12 +746,12 @@
          "setId": 1
         },
         {
-         "uid": 57316,
+         "uid": 33173,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "반지",
-         "name": "수정 수호자 반지",
+         "kind": "부적",
+         "name": "수정 수호자 부적",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -754,12 +760,12 @@
          "setId": 1
         },
         {
-         "uid": 57317,
+         "uid": 33174,
          "slot": "weapon",
          "rarity": 3,
          "tier": 5,
-         "kind": "건틀릿",
-         "name": "✧영웅의 숲의 파수꾼 건틀릿",
+         "kind": "단검",
+         "name": "✧영웅의 숲의 파수꾼 단검",
          "stats": {
           "atk": 64,
           "crit": 6,
@@ -769,7 +775,7 @@
          "setId": 0
         },
         {
-         "uid": 57318,
+         "uid": 33175,
          "slot": "armor",
          "rarity": 1,
          "tier": 4,
@@ -782,7 +788,7 @@
          "setId": 0
         },
         {
-         "uid": 57319,
+         "uid": 33176,
          "slot": "acc",
          "rarity": 2,
          "tier": 3,
@@ -796,7 +802,7 @@
          "setId": 1
         },
         {
-         "uid": 57320,
+         "uid": 33177,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -805,7 +811,7 @@
          "count": 1
         },
         {
-         "uid": 57321,
+         "uid": 33178,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -816,12 +822,12 @@
        ],
        "equip": {
         "weapon": {
-         "uid": 57311,
+         "uid": 33168,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "건틀릿",
-         "name": "수정 수호자 건틀릿",
+         "kind": "둔기",
+         "name": "수정 수호자 둔기",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -831,12 +837,12 @@
          "plus": 2
         },
         "armor": {
-         "uid": 57312,
+         "uid": 33169,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "갑옷",
-         "name": "수정 수호자 갑옷",
+         "kind": "투구",
+         "name": "수정 수호자 투구",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -884,7 +890,7 @@
      "stamina": {
       "cur": 17,
       "adDate": "2026-12-29",
-      "lastAt": 1798601961128
+      "lastAt": 1798657637411
      },
      "skillLv": {
       "swordsman": [
@@ -905,7 +911,7 @@
       "streak": 3
      },
      "daily": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "run": 2,
       "clear": 1,
       "enh": 0,
@@ -926,12 +932,12 @@
        "gold": 24680,
        "inventory": [
         {
-         "uid": 57313,
+         "uid": 33170,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "귀걸이",
-         "name": "수정 수호자 귀걸이",
+         "kind": "목걸이",
+         "name": "수정 수호자 목걸이",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -940,12 +946,12 @@
          "setId": 1
         },
         {
-         "uid": 57314,
+         "uid": 33171,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "지팡이",
-         "name": "수정 수호자 지팡이",
+         "kind": "검",
+         "name": "수정 수호자 검",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -954,12 +960,12 @@
          "setId": 1
         },
         {
-         "uid": 57315,
+         "uid": 33172,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "갑옷",
-         "name": "수정 수호자 갑옷",
+         "kind": "망토",
+         "name": "수정 수호자 망토",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -968,12 +974,12 @@
          "setId": 1
         },
         {
-         "uid": 57316,
+         "uid": 33173,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "반지",
-         "name": "수정 수호자 반지",
+         "kind": "부적",
+         "name": "수정 수호자 부적",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -982,12 +988,12 @@
          "setId": 1
         },
         {
-         "uid": 57317,
+         "uid": 33174,
          "slot": "weapon",
          "rarity": 3,
          "tier": 5,
-         "kind": "건틀릿",
-         "name": "✧영웅의 숲의 파수꾼 건틀릿",
+         "kind": "단검",
+         "name": "✧영웅의 숲의 파수꾼 단검",
          "stats": {
           "atk": 64,
           "crit": 6,
@@ -997,7 +1003,7 @@
          "setId": 0
         },
         {
-         "uid": 57318,
+         "uid": 33175,
          "slot": "armor",
          "rarity": 1,
          "tier": 4,
@@ -1010,7 +1016,7 @@
          "setId": 0
         },
         {
-         "uid": 57319,
+         "uid": 33176,
          "slot": "acc",
          "rarity": 2,
          "tier": 3,
@@ -1024,7 +1030,7 @@
          "setId": 1
         },
         {
-         "uid": 57320,
+         "uid": 33177,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1033,7 +1039,7 @@
          "count": 1
         },
         {
-         "uid": 57321,
+         "uid": 33178,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1044,12 +1050,12 @@
        ],
        "equip": {
         "weapon": {
-         "uid": 57311,
+         "uid": 33168,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "건틀릿",
-         "name": "수정 수호자 건틀릿",
+         "kind": "둔기",
+         "name": "수정 수호자 둔기",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -1059,12 +1065,12 @@
          "plus": 2
         },
         "armor": {
-         "uid": 57312,
+         "uid": 33169,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "갑옷",
-         "name": "수정 수호자 갑옷",
+         "kind": "투구",
+         "name": "수정 수호자 투구",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -1112,7 +1118,7 @@
      "stamina": {
       "cur": 17,
       "adDate": "2026-12-29",
-      "lastAt": 1798601961128
+      "lastAt": 1798657637411
      },
      "skillLv": {
       "swordsman": [
@@ -1133,7 +1139,7 @@
       "streak": 3
      },
      "daily": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "run": 2,
       "clear": 1,
       "enh": 0,
@@ -1168,12 +1174,12 @@
       "gold": 24680,
       "inventory": [
        {
-        "uid": 57313,
+        "uid": 33170,
         "slot": "acc",
         "rarity": 2,
         "tier": 6,
-        "kind": "귀걸이",
-        "name": "수정 수호자 귀걸이",
+        "kind": "목걸이",
+        "name": "수정 수호자 목걸이",
         "stats": {
          "atk": 18,
          "crit": 8,
@@ -1182,12 +1188,12 @@
         "setId": 1
        },
        {
-        "uid": 57314,
+        "uid": 33171,
         "slot": "weapon",
         "rarity": 2,
         "tier": 6,
-        "kind": "지팡이",
-        "name": "수정 수호자 지팡이",
+        "kind": "검",
+        "name": "수정 수호자 검",
         "stats": {
          "atk": 52,
          "crit": 4,
@@ -1196,12 +1202,12 @@
         "setId": 1
        },
        {
-        "uid": 57315,
+        "uid": 33172,
         "slot": "armor",
         "rarity": 2,
         "tier": 6,
-        "kind": "갑옷",
-        "name": "수정 수호자 갑옷",
+        "kind": "망토",
+        "name": "수정 수호자 망토",
         "stats": {
          "hp": 221,
          "def": 9,
@@ -1210,12 +1216,12 @@
         "setId": 1
        },
        {
-        "uid": 57316,
+        "uid": 33173,
         "slot": "acc",
         "rarity": 2,
         "tier": 6,
-        "kind": "반지",
-        "name": "수정 수호자 반지",
+        "kind": "부적",
+        "name": "수정 수호자 부적",
         "stats": {
          "atk": 18,
          "crit": 8,
@@ -1224,12 +1230,12 @@
         "setId": 1
        },
        {
-        "uid": 57317,
+        "uid": 33174,
         "slot": "weapon",
         "rarity": 3,
         "tier": 5,
-        "kind": "건틀릿",
-        "name": "✧영웅의 숲의 파수꾼 건틀릿",
+        "kind": "단검",
+        "name": "✧영웅의 숲의 파수꾼 단검",
         "stats": {
          "atk": 64,
          "crit": 6,
@@ -1239,7 +1245,7 @@
         "setId": 0
        },
        {
-        "uid": 57318,
+        "uid": 33175,
         "slot": "armor",
         "rarity": 1,
         "tier": 4,
@@ -1252,7 +1258,7 @@
         "setId": 0
        },
        {
-        "uid": 57319,
+        "uid": 33176,
         "slot": "acc",
         "rarity": 2,
         "tier": 3,
@@ -1266,7 +1272,7 @@
         "setId": 1
        },
        {
-        "uid": 57320,
+        "uid": 33177,
         "slot": "potion",
         "rarity": 0,
         "tier": 0,
@@ -1275,7 +1281,7 @@
         "count": 1
        },
        {
-        "uid": 57321,
+        "uid": 33178,
         "slot": "potion",
         "rarity": 0,
         "tier": 0,
@@ -1286,12 +1292,12 @@
       ],
       "equip": {
        "weapon": {
-        "uid": 57311,
+        "uid": 33168,
         "slot": "weapon",
         "rarity": 2,
         "tier": 6,
-        "kind": "건틀릿",
-        "name": "수정 수호자 건틀릿",
+        "kind": "둔기",
+        "name": "수정 수호자 둔기",
         "stats": {
          "atk": 52,
          "crit": 4,
@@ -1301,12 +1307,12 @@
         "plus": 2
        },
        "armor": {
-        "uid": 57312,
+        "uid": 33169,
         "slot": "armor",
         "rarity": 2,
         "tier": 6,
-        "kind": "갑옷",
-        "name": "수정 수호자 갑옷",
+        "kind": "투구",
+        "name": "수정 수호자 투구",
         "stats": {
          "hp": 221,
          "def": 9,
@@ -1354,7 +1360,7 @@
     "stamina": {
      "cur": 17,
      "adDate": "2026-12-29",
-     "lastAt": 1798601961128
+     "lastAt": 1798657637411
     },
     "skillLv": {
      "swordsman": [
@@ -1375,7 +1381,7 @@
      "streak": 3
     },
     "daily": {
-     "date": "2026-12-30",
+     "date": "2026-12-31",
      "run": 2,
      "clear": 1,
      "enh": 0,
