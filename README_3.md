@@ -7,7 +7,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | **단독 실행본** (9,993,735 B = 9.53 MiB, 모든 이미지·코드 인라인, 외부 파일 없음) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.2 반영) |
+| `index.html` | **단독 실행본** (9,998,340 B = 9.54 MiB, 모든 이미지·코드 인라인, 외부 파일 없음) — APK `www/index.html` 로 그대로 들어간다 (2026-12-30 v3.0.3 반영) |
 | `src/` | 소스 빌드 (`src/index.html` + `config.js`·`game.js`·`style.css`·`server.js` + `assets/`) |
 | `src/assets/hub/` | 허브 대형 타일 4종 `tile-{dungeon,gear,skill,shop}.webp` (444×456, 한글 4× 슈퍼샘플 베이크) |
 | `src/assets/audio/` | **BGM 실제 악기 MP3 슬롯** — `tracks.json`(슬롯 정의) · `tracks.js`(`__EW_BGM_MANIFEST`) · `README.md`(연결 방법) |
@@ -66,6 +66,13 @@
 - **`mob-bat`: `face: 1 → -1`** — 머리·송곳니가 3/4 왼쪽을 향하는 원본. 수정 전에는 오른쪽에서 다가올 때 플레이어 반대쪽을 보고 있었다.
 - 나머지 13종(`goblin`·`skeleton`·`brute`·`wolf`·`slime`·`treant`·`crystalgolem`·`magmaimp`·`yeti`·`mummy`·`octopus`·`harpy`·`demonimp`)은 원본 방향과 일치 → 유지(슬라임·문어는 정면 대칭형이라 좌우 의미 없음).
 - 단독 `index.html` **9,993,735 B (9.53 MiB, ≤ 10,000,000 B)** · QA 7/7 PASS · errors 0 · 캡처 `downloads/db-3-fixed-wraith-v302.png`.
+
+## v3.0.3 (versionCode 6) — 월드·스테이지 선택 UI/파티 로비 가독성 수정 (2026-12-30)
+
+- **① `← 로비`(`#btn-back-hub`) 버튼**: `src/style.css` 에 규칙이 아예 없어 브라우저 기본 회색 버튼으로 뜨던 문제. `#lobby-nav #btn-back-hub` 를 `#btn-lobby-back` 과 같은 금색 계열(2px #ffd76a 테두리 · 10px 라운드 · 15px/800 · 8px 16px 패딩 · hover)로 부여. 전수 점검에서 함께 발견한 **`⚙️ 설정`(`#btn-settings-lobby`, `.lobby-action` 기본형에 색·배경 누락)** 도 파랑 계열로 채움. `font:800 15px inherit` 처럼 무효인 `font` 단축 6곳을 개별 속성으로 교체(글자 크기가 13.3px Arial 로 떨어지던 문제).
+- **② 하단 파티·방 설정 텍스트 잘림**: `#lobby-bottom` 고정 높이 150px 안에 `#party-panel` 내용(스크롤 147px > 표시 128px)과 `#stage-detail`(228px > 128px)이 overflow:hidden 으로 잘리던 문제. 하단 바를 **184px** 로 넓히고(그만큼 난이도 버튼·스테이지 카드 압축) 패널 폭 182→226px, 입력·버튼 높이 28px 고정, **`::placeholder` 색 `#b9aee6` 명시**(입력 배경 `#0a0f28` 대비 9.4:1), 글자 11.5px·줄간격 1.42. 파티 로비 오버플로 0, `#stage-detail` 은 `overflow-y:auto` 로 스크롤 가능.
+- **③ 방 만들기 `undefined`**: Capacitor 앱은 `https://localhost` 로 서빙돼 `Net.available` 이 true 로 오판 → `WebViewLocalServer` 가 `index.html`(HTML 200)을 돌려주고 `res.json().catch(()=>({}))` 가 삼켜 `방 코드 undefined` 가 출력되던 문제. `Net` 에 Content-Type `application/json` 확인·파싱 실패 즉시 오프라인 오류 처리, `window.Capacitor.isNativePlatform()` 이면 파티 서버 없음으로 판단, `createRoom`/`joinRoom` 에서 `roomId`(영문·숫자 2~10자)·`playerId` 를 엄격 검증하고 실패 시 오프라인 안내 문구("현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.")만 표시. `joinRoomStream` 도 빈 값이면 SSE 를 열지 않음. 별도 서버는 `window.DB_PARTY_SERVER` 로 지정 가능.
+- 단독 `index.html` **9,998,340 B (9.54 MiB, ≤ 10,000,000 B)** · `qa_stage3_menu.py all` 7/7 PASS · 신규 `qa/_scripts/qa_v303_ui_party.py` 6/6 PASS (가상 뷰포트 960×412·412×915·884×1104, Capacitor/정적 http 모의, 전 메뉴 버튼 전수, 실제 `server.js` 방 생성·입장) · 캡처 `downloads/db-3-fixed-world-v303.png` · `db-3-fixed-stage-v303.png` · `db-3-fixed-room-v303.png`.
 
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 

@@ -7547,37 +7547,75 @@ function reviveWithGems() {
 }
 
 /* ================= 파티 네트워크 (SSE + POST) ================= */
+/* 별도 파티 서버 URL(window.DB_PARTY_SERVER)이 없으면 같은 출처 /api, Capacitor 앱에서는 오프라인 */
+const PARTY_SERVER_URL = (typeof window !== 'undefined' && typeof window.DB_PARTY_SERVER === 'string')
+  ? window.DB_PARTY_SERVER.trim().replace(/\/+$/, '') : '';
+const PARTY_OFFLINE_MSG = '현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.';
 const Net = {
-  available: location.protocol.startsWith('http'),
+  baseUrl: PARTY_SERVER_URL,
+  get isNativeApp() {
+    return !!(window.Capacitor && (typeof window.Capacitor.isNativePlatform === 'function' ? window.Capacitor.isNativePlatform() : true));
+  },
+  get available() {
+    if (this.baseUrl) return true;
+    if (!location.protocol.startsWith('http')) return false;
+    return !this.isNativeApp;
+  },
+  url(path) { return this.baseUrl ? this.baseUrl + path : path; },
+  offlineError() { const e = new Error(PARTY_OFFLINE_MSG); e.code = 'PARTY_OFFLINE'; return e; },
   async post(path, body) {
-    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || ('서버 오류 ' + res.status));
+    let res;
+    try {
+      res = await fetch(this.url(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    } catch (err) { throw this.offlineError(); }
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json')) throw this.offlineError();
+    let data;
+    try { data = await res.json(); } catch (err) { throw this.offlineError(); }
+    if (!data || typeof data !== 'object') throw this.offlineError();
+    if (!res.ok) {
+      const msg = (typeof data.error === 'string' && data.error.trim()) ? data.error.trim() : '';
+      throw new Error(msg || ('서버 오류 ' + res.status));
+    }
     return data;
   },
 };
 function myInfo() { return { name: displayName(), job: G.job.id, level: charSave(G.job.id).level, colors: charSave(G.job.id).colors }; }
+function showRoomInfo(msg) { $('room-info').textContent = msg; }
 async function createRoom() {
-  if (!Net.available) { $('room-info').innerHTML = '⚠ 정적 파일 모드에서는 파티를 쓸 수 없어요. <b>node server.js</b>로 실행하세요. 혼자 플레이는 가능합니다.'; return; }
+  if (!Net.available) { showRoomInfo(PARTY_OFFLINE_MSG); return; }
   try {
     syncNameFromInput();
     const r = await Net.post('/api/rooms', myInfo());
-    joinRoomStream(r.roomId, r.playerId, true);
-    $('room-info').innerHTML = `방 코드 <b>${r.roomId}</b> — 친구에게 알려주세요! (최대 4인)`;
-  } catch (e) { $('room-info').textContent = '⚠ ' + e.message; }
+    const roomId = (r && typeof r.roomId === 'string') ? r.roomId.trim().toUpperCase() : '';
+    const playerId = (r && typeof r.playerId === 'string') ? r.playerId.trim() : '';
+    if (!/^[A-Z0-9]{2,10}$/.test(roomId) || !playerId) throw Net.offlineError();
+    joinRoomStream(roomId, playerId, true);
+    $('room-info').innerHTML = `방 코드 <b>${roomId}</b> — 친구에게 알려주세요! (최대 4인)`;
+  } catch (e) {
+    if (e && e.code === 'PARTY_OFFLINE') showRoomInfo(PARTY_OFFLINE_MSG);
+    else showRoomInfo('⚠ ' + ((e && e.message) || '파티 방을 만들지 못했습니다.'));
+  }
 }
 async function joinRoom() {
-  if (!Net.available) { $('room-info').innerHTML = '⚠ 정적 파일 모드에서는 파티를 쓸 수 없어요. <b>node server.js</b>로 실행하세요.'; return; }
+  if (!Net.available) { showRoomInfo(PARTY_OFFLINE_MSG); return; }
   const code = $('input-room-code').value.trim().toUpperCase();
   if (!code) { toast('방 코드를 입력하세요'); return; }
+  if (!/^[A-Z0-9]{2,10}$/.test(code)) { showRoomInfo('방 코드는 영문·숫자 조합이에요. 친구에게 받은 코드를 다시 확인해 주세요.'); return; }
   try {
     syncNameFromInput();
     const r = await Net.post(`/api/rooms/${code}/join`, myInfo());
-    joinRoomStream(code, r.playerId, false);
+    const playerId = (r && typeof r.playerId === 'string') ? r.playerId.trim() : '';
+    if (!playerId) throw Net.offlineError();
+    joinRoomStream(code, playerId, false);
     $('room-info').innerHTML = `방 <b>${code}</b>에 입장했어요. 방장이 시작하면 함께 출발합니다!`;
-  } catch (e) { $('room-info').textContent = '⚠ ' + e.message; }
+  } catch (e) {
+    if (e && e.code === 'PARTY_OFFLINE') showRoomInfo(PARTY_OFFLINE_MSG);
+    else showRoomInfo('⚠ ' + ((e && e.message) || '파티 방에 입장하지 못했습니다.'));
+  }
 }
 function joinRoomStream(roomId, playerId, host) {
+  if (!roomId || !playerId) return;
   if (G.party.es) G.party.es.close();
   G.party = { roomId, playerId, host, members: [], es: null };
   $('btn-start-party').classList.toggle('hidden', !host);

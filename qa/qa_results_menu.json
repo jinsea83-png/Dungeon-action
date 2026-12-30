@@ -2,8 +2,8 @@
  "checks": {
   "static": {
    "size": {
-    "index_bytes": 9993735,
-    "index_mib": 9.53,
+    "index_bytes": 9998340,
+    "index_mib": 9.54,
     "under_10mb_mib": true,
     "under_10mb_decimal": true
    },
@@ -123,7 +123,7 @@
     "w": 880,
     "h": 760,
     "sampled": 18076,
-    "opaque": 5108,
+    "opaque": 4934,
     "rect": [
      35,
      208,
@@ -457,9 +457,9 @@
     "baseMult": 5.8
    },
    "during": {
-    "kills": 2,
+    "kills": 3,
     "enemies": 3,
-    "hp": 354,
+    "hp": 348,
     "mp": 120
    },
    "after_exit": "hub",

@@ -1,0 +1,712 @@
+{
+ "static": {
+  "index_bytes": 9998340,
+  "under_10mb_decimal": true,
+  "under_10mib": true,
+  "css_back_hub_rule": true,
+  "css_settings_lobby_rule": true,
+  "css_no_invalid_font_inherit": true,
+  "css_placeholder_color": true,
+  "js_offline_msg": true,
+  "js_no_swallowed_json": true,
+  "js_content_type_check": true,
+  "js_native_detect": true,
+  "js_room_id_validate": true,
+  "js_stream_guard": true,
+  "single_has_offline_msg": true,
+  "single_has_back_hub_css": true,
+  "pass": true
+ },
+ "main": {
+  "job_tohub": {
+   "fontSize": "13px",
+   "fontWeight": "800",
+   "radius": "9px",
+   "border": "2px rgb(143, 183, 255)",
+   "bg": "linear-gradient(rgb(22, 41, 79"
+  },
+  "world_view": "world",
+  "world_back_hub": {
+   "rect": [
+    303,
+    53,
+    82,
+    38
+   ],
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgi": "linear-gradient(rgb(58, 42, 8), rgb(36, ",
+   "border": "2px solid rgb(255, 215, 106)",
+   "radius": "10px",
+   "color": "rgb(255, 242, 184)",
+   "fontSize": "15px",
+   "fontWeight": "800",
+   "fontFamily": "\"Malgun Gothic\"",
+   "padding": "8px 16px",
+   "lineHeight": "18px",
+   "overflow": "visible"
+  },
+  "world_settings": {
+   "rect": [
+    162,
+    5,
+    85,
+    34
+   ],
+   "bg": "rgba(0, 0, 0, 0)",
+   "bgi": "linear-gradient(rgb(22, 41, 79), rgb(12,",
+   "border": "2px solid rgb(143, 183, 255)",
+   "radius": "10px",
+   "color": "rgb(219, 234, 255)",
+   "fontSize": "15px",
+   "fontWeight": "900",
+   "fontFamily": "Arial",
+   "padding": "6px 14px",
+   "lineHeight": "normal",
+   "overflow": "visible"
+  },
+  "stage": {
+   "view": "stage",
+   "screen": "lobby",
+   "bottom": [
+    0,
+    356,
+    960,
+    184
+   ],
+   "cards": [
+    [
+     14,
+     155,
+     172,
+     168
+    ],
+    [
+     204,
+     182,
+     172,
+     168
+    ],
+    [
+     394,
+     160,
+     172,
+     168
+    ],
+    [
+     584,
+     182,
+     172,
+     168
+    ],
+    [
+     774,
+     160,
+     172,
+     168
+    ]
+   ],
+   "flag": [
+    59,
+    132,
+    82,
+    17
+   ],
+   "diffSel": [
+    0,
+    92,
+    960,
+    39
+   ],
+   "nav": {
+    "backHub": {
+     "rect": [
+      429,
+      53,
+      82,
+      38
+     ],
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(rgb(58, 42, 8), rgb(36, ",
+     "border": "2px solid rgb(255, 215, 106)",
+     "radius": "10px",
+     "color": "rgb(255, 242, 184)",
+     "fontSize": "15px",
+     "fontWeight": "800",
+     "fontFamily": "\"Malgun Gothic\"",
+     "padding": "8px 16px",
+     "lineHeight": "18px",
+     "overflow": "visible"
+    },
+    "backWorld": {
+     "rect": [
+      10,
+      53,
+      116,
+      38
+     ],
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(rgb(58, 42, 8), rgb(36, ",
+     "border": "2px solid rgb(255, 215, 106)",
+     "radius": "10px",
+     "color": "rgb(255, 242, 184)",
+     "fontSize": "15px",
+     "fontWeight": "800",
+     "fontFamily": "\"Malgun Gothic\"",
+     "padding": "8px 16px",
+     "lineHeight": "18px",
+     "overflow": "visible"
+    },
+    "toHub": {
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(rgb(22, 41, 79), rgb(12,",
+     "border": "2px solid rgb(143, 183, 255)",
+     "radius": "9px",
+     "color": "rgb(219, 234, 255)",
+     "fontSize": "13px",
+     "fontWeight": "800",
+     "fontFamily": "\"Malgun Gothic\"",
+     "padding": "6px 12px",
+     "lineHeight": "15.6px",
+     "overflow": "visible"
+    },
+    "settings": {
+     "rect": [
+      162,
+      5,
+      85,
+      34
+     ],
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(rgb(22, 41, 79), rgb(12,",
+     "border": "2px solid rgb(143, 183, 255)",
+     "radius": "10px",
+     "color": "rgb(219, 234, 255)",
+     "fontSize": "15px",
+     "fontWeight": "900",
+     "fontFamily": "Arial",
+     "padding": "6px 14px",
+     "lineHeight": "normal",
+     "overflow": "visible"
+    },
+    "topbarSettings": {
+     "rect": [
+      162,
+      5,
+      85,
+      34
+     ],
+     "bg": "rgba(0, 0, 0, 0)",
+     "bgi": "linear-gradient(rgb(22, 41, 79), rgb(12,",
+     "border": "2px solid rgb(143, 183, 255)",
+     "radius": "10px",
+     "color": "rgb(219, 234, 255)",
+     "fontSize": "15px",
+     "fontWeight": "900",
+     "fontFamily": "Arial",
+     "padding": "6px 14px",
+     "lineHeight": "normal",
+     "overflow": "visible"
+    }
+   },
+   "party": {
+    "rect": [
+     345,
+     364,
+     226,
+     170
+    ],
+    "sh": 166,
+    "ch": 166,
+    "sw": 222,
+    "cw": 222
+   },
+   "roomInfo": {
+    "rect": [
+     357,
+     458,
+     202,
+     16
+    ],
+    "sh": 16,
+    "ch": 16,
+    "sw": 202,
+    "cw": 202
+   },
+   "memberList": {
+    "rect": [
+     357,
+     478,
+     202,
+     46
+    ],
+    "sh": 46,
+    "ch": 46,
+    "sw": 202,
+    "cw": 202
+   },
+   "roomInfoBox": {
+    "rect": [
+     357,
+     458,
+     202,
+     16
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "bgi": "none",
+    "border": "0px none rgb(226, 216, 255)",
+    "radius": "0px",
+    "color": "rgb(226, 216, 255)",
+    "fontSize": "11.5px",
+    "fontWeight": "400",
+    "fontFamily": "\"Malgun Gothic\"",
+    "padding": "0px",
+    "lineHeight": "16.33px",
+    "overflow": "visible"
+   },
+   "h3": [
+    357,
+    374,
+    202,
+    16
+   ],
+   "rows": [
+    [
+     357,
+     394,
+     202,
+     28
+    ],
+    [
+     357,
+     426,
+     202,
+     28
+    ]
+   ],
+   "inputs": [
+    {
+     "id": "input-name",
+     "box": {
+      "rect": [
+       357,
+       394,
+       124,
+       28
+      ],
+      "bg": "rgb(10, 15, 40)",
+      "bgi": "none",
+      "border": "1px solid rgb(107, 90, 154)",
+      "radius": "7px",
+      "color": "rgb(255, 255, 255)",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "fontFamily": "Arial",
+      "padding": "0px 8px",
+      "lineHeight": "normal",
+      "overflow": "clip"
+     },
+     "ov": {
+      "rect": [
+       357,
+       394,
+       124,
+       28
+      ],
+      "sh": 26,
+      "ch": 26,
+      "sw": 106,
+      "cw": 106
+     }
+    },
+    {
+     "id": "btn-create-room",
+     "box": {
+      "rect": [
+       486,
+       394,
+       73,
+       28
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgi": "linear-gradient(rgb(138, 90, 29), rgb(94",
+      "border": "2px solid rgb(255, 215, 106)",
+      "radius": "8px",
+      "color": "rgb(255, 238, 194)",
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "fontFamily": "Arial",
+      "padding": "0px 9px",
+      "lineHeight": "12px",
+      "overflow": "visible"
+     },
+     "ov": {
+      "rect": [
+       486,
+       394,
+       73,
+       28
+      ],
+      "sh": 24,
+      "ch": 24,
+      "sw": 69,
+      "cw": 69
+     }
+    },
+    {
+     "id": "input-room-code",
+     "box": {
+      "rect": [
+       357,
+       426,
+       151,
+       28
+      ],
+      "bg": "rgb(10, 15, 40)",
+      "bgi": "none",
+      "border": "1px solid rgb(107, 90, 154)",
+      "radius": "7px",
+      "color": "rgb(255, 255, 255)",
+      "fontSize": "12px",
+      "fontWeight": "400",
+      "fontFamily": "Arial",
+      "padding": "0px 8px",
+      "lineHeight": "normal",
+      "overflow": "clip"
+     },
+     "ov": {
+      "rect": [
+       357,
+       426,
+       151,
+       28
+      ],
+      "sh": 26,
+      "ch": 26,
+      "sw": 133,
+      "cw": 133
+     }
+    },
+    {
+     "id": "btn-join-room",
+     "box": {
+      "rect": [
+       513,
+       426,
+       46,
+       28
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgi": "linear-gradient(rgb(138, 90, 29), rgb(94",
+      "border": "2px solid rgb(255, 215, 106)",
+      "radius": "8px",
+      "color": "rgb(255, 238, 194)",
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "fontFamily": "Arial",
+      "padding": "0px 9px",
+      "lineHeight": "12px",
+      "overflow": "visible"
+     },
+     "ov": {
+      "rect": [
+       513,
+       426,
+       46,
+       28
+      ],
+      "sh": 24,
+      "ch": 24,
+      "sw": 42,
+      "cw": 42
+     }
+    }
+   ],
+   "placeholders": {
+    "name": {
+     "color": "rgb(185, 174, 230)",
+     "opacity": "1"
+    },
+    "code": {
+     "color": "rgb(185, 174, 230)",
+     "opacity": "1"
+    }
+   },
+   "detail": {
+    "rect": [
+     579,
+     364,
+     215,
+     170
+    ],
+    "sh": 166,
+    "ch": 166,
+    "sw": 211,
+    "cw": 211
+   },
+   "detailBox": {
+    "rect": [
+     579,
+     364,
+     215,
+     170
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "bgi": "linear-gradient(rgb(16, 28, 60), rgb(8, ",
+    "border": "2px solid rgb(138, 106, 46)",
+    "radius": "10px",
+    "color": "rgb(232, 221, 255)",
+    "fontSize": "11.5px",
+    "fontWeight": "400",
+    "fontFamily": "\"Malgun Gothic\"",
+    "padding": "8px 10px",
+    "lineHeight": "16.33px",
+    "overflow": "auto"
+   },
+   "slotsWrap": [
+    10,
+    364,
+    327,
+    170
+   ],
+   "actions": [
+    802,
+    364,
+    148,
+    170
+   ],
+   "solo": [
+    821,
+    364,
+    110,
+    56
+   ],
+   "forge": [
+    802,
+    426,
+    148,
+    33
+   ],
+   "panelBg": "linear-gradient(rgb(16, 28, 60), rgb(8, 14, 38))"
+  },
+  "checks": {
+   "back_hub_styled": true,
+   "back_hub_same_family_as_world_back": true,
+   "settings_lobby_styled": true,
+   "job_tohub_font_fixed": true,
+   "party_no_overflow": true,
+   "room_info_no_overflow": true,
+   "room_info_inside_panel": true,
+   "member_list_inside_panel": true,
+   "inputs_inside_panel": true,
+   "inputs_no_overflow": true,
+   "inputs_inside_rows": true,
+   "h3_inside_panel": true,
+   "placeholder_contrast": true,
+   "input_text_contrast": true,
+   "room_info_contrast": true,
+   "room_info_font_px": true,
+   "stage_detail_no_overflow": true,
+   "stage_detail_scrollable": true,
+   "cards_above_bottom_bar": true,
+   "flag_not_overlapping_diff": true,
+   "bottom_sections_inside_bar": true,
+   "solo_btn_visible": true,
+   "create_room_offline_msg": true,
+   "create_room_no_undefined": true,
+   "create_room_no_stream": true,
+   "create_room_msg_fits": true,
+   "join_click_safe": true,
+   "no_console_errors": true
+  },
+  "create_room": {
+   "text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "html": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "sh": 49,
+   "ch": 49,
+   "psh": 166,
+   "pch": 166,
+   "party": {
+    "roomId": null,
+    "playerId": null,
+    "host": false,
+    "members": [],
+    "es": null
+   },
+   "es": false
+  },
+  "join": {
+   "empty": {
+    "text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+    "toast": ""
+   },
+   "bogus": {
+    "text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다."
+   }
+  },
+  "errors": [],
+  "pass": true
+ },
+ "viewports": {
+  "960x412": {
+   "ok": true,
+   "party_sh_ch": [
+    166,
+    166
+   ],
+   "room_sh_ch": [
+    49,
+    49
+   ],
+   "room_text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "cards_bottom_max": 350,
+   "bottom_top": 356,
+   "back_hub_rect": [
+    429,
+    52,
+    82,
+    38
+   ],
+   "errors": []
+  },
+  "412x915": {
+   "ok": true,
+   "party_sh_ch": [
+    166,
+    166
+   ],
+   "room_sh_ch": [
+    49,
+    49
+   ],
+   "room_text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "cards_bottom_max": 351,
+   "bottom_top": 356,
+   "back_hub_rect": [
+    428,
+    53,
+    82,
+    38
+   ],
+   "errors": []
+  },
+  "884x1104": {
+   "ok": true,
+   "party_sh_ch": [
+    166,
+    166
+   ],
+   "room_sh_ch": [
+    49,
+    49
+   ],
+   "room_text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "cards_bottom_max": 350,
+   "bottom_top": 356,
+   "back_hub_rect": [
+    429,
+    52,
+    82,
+    38
+   ],
+   "errors": []
+  },
+  "pass": true
+ },
+ "native_sim": {
+  "static_http": {
+   "available": true,
+   "text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "html": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+   "party": {
+    "roomId": null,
+    "playerId": null,
+    "host": false,
+    "members": [],
+    "es": null
+   },
+   "ok": true,
+   "errors": []
+  },
+  "capacitor": {
+   "available": false,
+   "native": true,
+   "create": {
+    "text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+    "html": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다.",
+    "party": {
+     "roomId": null,
+     "playerId": null,
+     "host": false,
+     "members": [],
+     "es": null
+    }
+   },
+   "join": {
+    "text": "현재 앱(오프라인) 버전에서는 멀티 파티 서버가 연결되어 있지 않습니다. 혼자 플레이는 바로 가능합니다."
+   },
+   "api_requests": [],
+   "ok": true,
+   "errors": []
+  },
+  "pass": true
+ },
+ "buttons": {
+  "flagged": [],
+  "flagged_count": 0,
+  "errors": [],
+  "pass": true
+ },
+ "real_server": {
+  "server_up": true,
+  "available": true,
+  "host": {
+   "text": "방 코드 73E76 — 친구에게 알려주세요! (최대 4인)",
+   "html": "방 코드 <b>73E76</b> — 친구에게 알려주세요! (최대 4인)",
+   "party": {
+    "roomId": "73E76",
+    "playerId": "p1",
+    "host": true,
+    "es": true
+   },
+   "members": [
+    "검사 (검사 Lv.1) 👑 방장 (나)"
+   ]
+  },
+  "guest": {
+   "text": "방 73E76에 입장했어요. 방장이 시작하면 함께 출발합니다!",
+   "party": {
+    "roomId": "73E76",
+    "host": false,
+    "es": true
+   },
+   "members": [
+    "검사 (검사 Lv.1) 👑 방장",
+    "검사 (검사 Lv.1) (나)"
+   ]
+  },
+  "host_members_after_join": [
+   "검사 (검사 Lv.1) 👑 방장 (나)",
+   "검사 (검사 Lv.1)"
+  ],
+  "bogus_code_msg": "⚠ 방을 찾을 수 없습니다. 코드를 확인하세요.",
+  "errors": [],
+  "pass": true
+ },
+ "summary": {
+  "all_pass": true,
+  "checks": {
+   "static": true,
+   "main": true,
+   "viewports": true,
+   "native_sim": true,
+   "buttons": true,
+   "real_server": true
+  }
+ }
+}

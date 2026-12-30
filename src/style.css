@@ -681,7 +681,7 @@ input:focus{border-color:#ffd76a}
 #lang-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #lang-options .lang-btn:first-child{grid-column:1/-1}
 .lang-btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 10px;border-radius:12px;border:2px solid #554a7a;background:linear-gradient(180deg,#1c1844,#0d0a26);
- color:#f3e9d2;font:700 16px inherit;cursor:pointer}
+ color:#f3e9d2;font-family:inherit;font-size:16px;font-weight:700;line-height:1.25;cursor:pointer}
 .lang-btn:hover{border-color:#ffd76a;filter:brightness(1.15)}
 .lang-btn.sel{border-color:#ffd76a;background:linear-gradient(180deg,#6e4a12,#3a2a08);color:#fff2b8;box-shadow:0 0 14px rgba(255,215,106,.45)}
 .lang-flag{font-size:23px;line-height:1;flex:none}
@@ -726,7 +726,7 @@ input:focus{border-color:#ffd76a}
 .forge-sec h3 small{color:#b7a8e8;font-size:11.5px}
 #forge-mode{display:flex;gap:8px}
 .forge-mode-btn{flex:1;padding:9px;border-radius:10px;border:2px solid #554a7a;background:linear-gradient(180deg,#1c1844,#0d0a26);
-  color:#f3e9d2;font:800 15px inherit;cursor:pointer}
+  color:#f3e9d2;font-family:inherit;font-size:15px;font-weight:800;line-height:1.25;cursor:pointer}
 .forge-mode-btn.sel{border-color:#ffd76a;background:linear-gradient(180deg,#6e4a12,#3a2a08);color:#fff2b8;box-shadow:0 0 12px rgba(255,215,106,.45)}
 #forge-craft-cost{color:#e8ddff;font-size:13.5px;line-height:1.55;margin:9px 0}
 #forge-craft-cost small{color:#b7a8e8}
@@ -818,7 +818,7 @@ input:focus{border-color:#ffd76a}
 /* ===== 로비 2단계: ① 월드 선택만 한 화면 → ② 해당 월드 스테이지만 ===== */
 #lobby-nav{position:absolute;left:10px;right:10px;top:52px;z-index:7;display:flex;align-items:center;gap:10px}
 #btn-lobby-back{flex:none;padding:8px 16px;border-radius:10px;border:2px solid #ffd76a;cursor:pointer;
-  background:linear-gradient(180deg,#3a2a08,#241a04);color:#fff2b8;font:800 15px inherit;
+  background:linear-gradient(180deg,#3a2a08,#241a04);color:#fff2b8;font-family:inherit;font-size:15px;font-weight:800;line-height:1.2;
   box-shadow:0 4px 12px rgba(0,0,0,.55)}
 #btn-lobby-back:hover{filter:brightness(1.2)}
 #lobby-world{position:static;width:auto;padding:7px 18px;font-size:19px;border-radius:11px;
@@ -891,7 +891,7 @@ input:focus{border-color:#ffd76a}
   box-shadow:0 4px 14px rgba(0,0,0,.55)}
 /* 캐릭터(직업) 선택 복귀: 월드 화면에서도 보이게 내비게이션 바에 */
 #lobby-nav #btn-back-job{flex:none;padding:8px 16px;border-radius:11px;border:2px solid #8fb7ff;cursor:pointer;
-  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:700 15px inherit;
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;
   box-shadow:0 4px 14px rgba(0,0,0,.55);white-space:nowrap}
 #lobby-nav #btn-back-job:hover{filter:brightness(1.25)}
 #lobby-nav-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -982,7 +982,7 @@ input:focus{border-color:#ffd76a}
 /* 직업 선택 화면: 로비로 돌아가기 */
 #job-head{display:flex;align-items:center;gap:10px}
 #btn-job-tohub{padding:6px 12px;border-radius:9px;border:2px solid #8fb7ff;cursor:pointer;
-  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:800 13px inherit;white-space:nowrap}
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font-family:inherit;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap}
 #btn-job-tohub:hover{filter:brightness(1.25)}
 
 /* ---------- 메인 로비 허브 ---------- */
@@ -1030,7 +1030,7 @@ input:focus{border-color:#ffd76a}
 #hub-expfill{display:block;height:100%;background:linear-gradient(90deg,#3fd95e,#9ae6ff)}
 #hub-progress{margin-top:5px;font-size:12.5px;font-weight:800;color:#cbbcf2}
 #btn-hub-jobchange{position:absolute;left:14px;bottom:14px;z-index:4;padding:8px 14px;border-radius:10px;border:2px solid #8fb7ff;
-  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font:800 14px inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font-family:inherit;font-size:14px;font-weight:800;line-height:1.2;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 #btn-hub-jobchange:hover{filter:brightness(1.25)}
 
 /* 대형 메뉴 타일 2×2 — 한글은 타일 이미지에 4× 슈퍼샘플링으로 직접 베이크됨(텍스트 오버레이 없음) */
@@ -1119,3 +1119,33 @@ input:focus{border-color:#ffd76a}
 .mail-row .gold-btn:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
 .mail-row.claimed{opacity:.62}
 #btn-skill-up{font-size:16px;white-space:nowrap;letter-spacing:-.3px}
+
+/* v3.0.3: 월드·스테이지 선택 UI/파티 로비 가독성 — 누락 버튼 스타일 보강, 하단 바 150→184px */
+#lobby-nav #btn-back-hub{flex:none;padding:8px 16px;border-radius:10px;border:2px solid #ffd76a;cursor:pointer;
+  background:linear-gradient(180deg,#3a2a08,#241a04);color:#fff2b8;font-family:inherit;font-size:15px;font-weight:800;
+  line-height:1.2;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.55)}
+#lobby-nav #btn-back-hub:hover{filter:brightness(1.2)}
+#lobby-topbar #btn-settings-lobby{border:2px solid #8fb7ff;background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff}
+#lobby-topbar #btn-settings-lobby:hover{filter:brightness(1.2)}
+#screen-lobby.stage-view #diff-select{top:92px}
+#screen-lobby.stage-view .diff-btn{padding:3px 20px;font-size:15px;line-height:1.15}
+#screen-lobby.stage-view .diff-btn small{font-size:10px;margin-top:0}
+#screen-lobby.stage-view #stage-cards{top:156px;height:200px}
+#screen-lobby.stage-view .stage-card:nth-child(1),#screen-lobby.stage-view .stage-card:nth-child(3),#screen-lobby.stage-view .stage-card:nth-child(5){top:4px}
+#screen-lobby.stage-view .stage-card:nth-child(2),#screen-lobby.stage-view .stage-card:nth-child(4){top:26px}
+#screen-lobby.stage-view .card-head{padding:4px 2px}
+#screen-lobby.stage-view .card-thumb{height:70px}
+#screen-lobby.stage-view .card-foot{padding:3px 7px}
+#screen-lobby.stage-view .card-meta{padding:3px 2px;font-size:11px;line-height:1.35}
+#lobby-bottom{height:184px;padding:6px 10px;gap:8px}
+.party-slot{width:78px}
+#party-slots{gap:5px}
+#party-panel{width:226px;padding:8px 10px;gap:4px;overflow:hidden}
+#party-panel .row{height:28px}
+#party-panel input{width:auto;height:28px;padding:0 8px;font-size:12px;color:#fff;background:#0a0f28;border:1.5px solid #6b5a9a;border-radius:7px}
+#party-panel input::placeholder{color:#b9aee6;opacity:1}
+#party-panel .gold-btn{flex:none;height:28px;padding:0 9px;font-size:12px;line-height:1}
+#room-info{font-size:11.5px;line-height:1.42;color:#e2d8ff;word-break:keep-all;overflow-wrap:anywhere}
+#member-list{flex:1 1 auto;min-height:0;overflow-y:auto;font-size:11.5px;line-height:1.5;color:#e8ddff}
+#stage-detail{font-size:11.5px;line-height:1.42;padding:8px 10px;overflow-y:auto;overflow-x:hidden}
+#stage-detail .detail-banner{margin-bottom:4px;padding:3px 8px}

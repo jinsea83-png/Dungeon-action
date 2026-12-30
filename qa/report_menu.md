@@ -76,6 +76,22 @@
 - 단독 `index.html` 9,993,733 B → **9,993,735 B (9.53 MiB, ≤ 10,000,000 B)**.
 - **검증**: `qa_stage3_menu.py all` 7/7 PASS · 에러 0건 · 전투 중 마력 망령이 왼쪽의 플레이어를 향해 서 있는 장면 `downloads/db-3-fixed-wraith-v302.png` (e.face=-1, e.yaw=π 확인 · 플레이어를 망령 오른쪽으로 옮기면 yaw=0으로 돌아 우측을 향함).
 
+### 보정 ⑤ — 월드·스테이지 선택 UI/파티 로비 가독성 · v3.0.3 (versionCode 6)
+
+사용자 피드백 3건: "던블 월드 선택하는 화면에서 로비 버튼 뭐야? 버튼 형태도 안잡혀있고" / "월드 선택하고 스테이지 선택화면 하단의 파티설정이랑 방설정하는 곳 텍스트가 다 안보임" / "그리고 방만들기 하면 undefined뜸".
+
+1. **`#btn-back-hub` 스타일 누락** — 실측(수정 전): `rgb(239,239,239)` 배경 · `2px outset` · 57×27 · 13.33px Arial(회색 기본 버튼). `src/style.css` 에 `#lobby-nav #btn-back-hub{…}` 추가(2px solid #ffd76a · radius 10px · 15px/800 · padding 8px 16px · 82×38) → `#btn-lobby-back` 과 동일 계열. 전 버튼 전수 점검에서 `#btn-settings-lobby`(배경·테두리·글자색 없음)도 같은 현상 → 파랑 계열로 채움. `font:800 15px inherit` 형식의 무효 `font` 단축 6곳을 개별 속성으로 정정.
+2. **하단 파티 로비 텍스트 잘림** — 실측(수정 전 960×540): `#party-panel` scrollHeight 147 vs clientHeight 128, `#stage-detail` 228 vs 128 → `overflow:hidden` 으로 `#room-info` 둘째 줄·`#member-list`(높이 0)·스테이지 정보가 잘렸고 `::placeholder` 는 지정 색 없음. 하단 바 150→184px, 패널 182→226px, 입력/버튼 28px 고정, `#party-panel input::placeholder{color:#b9aee6}`(대비 9.4:1), 입력 글자 #fff(대비 17:1), `#room-info` 11.5px/#e2d8ff. 난이도 버튼·카드를 압축해(카드 높이 194→168, 하단 바 위 6px 여유, 선택 깃발과 난이도 버튼 겹침 0). 수정 후: 파티 패널 166=166, 오프라인 안내 3줄(49px)까지 166=166, `#stage-detail` 은 `overflow-y:auto`.
+3. **방 만들기 undefined** — `Net.available` 이 `location.protocol.startsWith('http')` 뿐이어서 Capacitor(`https://localhost`)에서 true → `POST /api/rooms` 가 HTML 200(`index.html`) → `res.json().catch(()=>({}))` → `r.roomId` undefined → `방 코드 undefined`. `Net.post` 가 Content-Type `application/json` 여부로 파티 서버 유무를 판단하고 실패 시 `PARTY_OFFLINE_MSG` 로 안내, `window.Capacitor.isNativePlatform()` 이면 요청 없이 오프라인 처리, `createRoom()`·`joinRoom()` 은 `roomId`(/^[A-Z0-9]{2,10}$/)·`playerId` 검증 실패 시 같은 안내만 표시. 실제 `server.js` 방 생성/2인 입장/없는 코드 오류(404 JSON)까지 통과.
+
+| 검증 | 결과 |
+|---|---|
+| `qa_stage3_menu.py all` | `static`·`title_loading`·`hub`·`combat`·`bgm`·`portrait`·`readability` **7/7 PASS** · 오류 0 |
+| `qa_v303_ui_party.py` (신규) | `static`·`main`·`viewports`·`native_sim`·`buttons`·`real_server` **6/6 PASS** |
+| 전 메뉴 버튼 점검 | UA 기본 회색 버튼 **0건** (타이틀·직업·허브·로비 월드/스테이지·스킬·가방·상점·특수던전·대장간·출석·미션·우편함·설정·스태미나) |
+| 단독 `index.html` | **9,998,340 B (9.54 MiB)** ≤ 10,000,000 B |
+| 캡처 | `downloads/db-3-fixed-world-v303.png` · `db-3-fixed-stage-v303.png` · `db-3-fixed-room-v303.png` |
+
 ### 보정 후 검증 요지
 
 | 항목 | 값 |
