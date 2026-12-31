@@ -149,7 +149,7 @@
 ### ② 확률형 아이템 확률 공개 (게임산업법 제33조 등)
 - 상점 **장비 뽑기**(`#gacha-rates` 옆)와 대장간 **장비 강화** 화면에 **`확률 보기 ↗`** 버튼(`#btn-rates-gacha`·`#btn-rates-forge`) → `openRates()`.
 - 링크: **`https://jinguni.com/rates/dungeon-blaze/`** (2026-12-31 HTTP 200 확인 · 게임별 전용 페이지). 허브 `jinguni.com/rates/#dungeonblaze` 도 호환.
-- **인앱 브라우저**: Android 는 `@capacitor/browser` 7.0.5 의 Chrome Custom Tab(`Browser.open`)으로 연다 → 상단 ✕ 로 닫으면 게임 액티비티가 그대로 복귀(WebView 재로딩·상태 유실 없음). 손에 없으면 웹 `window.open(_blank)` → 외부 URL 이동 순으로 폴백.
+- **인앱 브라우저**: Android 는 `@capacitor/browser` 7.0.5 의 Chrome Custom Tab(`Browser.open`)으로 연다 → 상단 ✕ 로 닫으면 브라우저 액티비티만 끝나고 게임 액티비티·WebView 상태가 그대로 복귀한다(재로딩·상태 유실 없음). 복귀 시 BGM 재개는 `appStateChange` 와 `browserFinished` 두 경로에서 보장한다. 플러그인이 없으면 웹 `window.open(_blank)` → 외부 URL 이동 순으로 폴백.
 - 뽑기 안내에 현재 수치를 그대로 노출: 일반 20% · 고급 35% · 희귀 28% · 영웅 13% · 전설 4% · 30회 천장 전설 보장(현재 n/30) + `10연차 영웅 이상 1개 보장 · 30회째 전설 확정`. 강화 화면은 단계별 성공률(100/100/100/90/80/70/60/50/40/30%)을 이미 표시.
 - 대만(번체) 고정 문구 `此為機會中獎商品，消費者購買或參與活動不代表即可獲得特定商品。` — 번체(`zh`/`zh-TW`) 언어에서 `#gacha-legal` 로 노출(다국어 확장 자리 유지).
 
@@ -164,8 +164,8 @@
 - **릴리스 서명**: `downloads/jinguni-release-upload.jks`(금고 named secret) · 인증서 SHA-256 `FA:92:6F:0B:23:EC:94:9C:DB:8C:56:1A:80:5F:65:0B:84:7E:C7:50:FE:89:58:B2:20:67:42:89:F6:9A:7F:5C` (v3.0.6 release 와 동일 → 덮어쓰기 업데이트 시 세이브 유지).
 - 빌드 환경 메모: 이 셸은 `RLIMIT_DATA` 2GB 라 Gradle 기본 힙(1536m)에서 D8 덱싱 중 JVM 이 죽었다 → `android/gradle.properties` 를 `-Xmx1152m -XX:MaxMetaspaceSize=384m -XX:+UseSerialGC` + `org.gradle.workers.max=1` 로 낮춰 해결(`work/db-3/gradle-build-v307-final.log`). `npx cap sync android` 는 로컬 shim(`os.userInfo` 패치)로 정상 동작.
 - QA: 신규 `qa/_scripts/qa_v307_admob.py` **5/5 PASS**(ad_static·ad_rewarded·ad_fullscreen·ad_no_plugin·ad_rates — 보상형 성공/로드실패/표시실패/중도닫기/중복보상, 전면·배너·BGM 정지·복귀, 확률 링크·번체 문구) + 신규 `qa_v307_tablet.py` PASS. 회귀: `qa_stage3_menu.py all` 8/8 · `qa_p0_patch.py all` 4/4(광고 잠금 → AdMob 기대값으로 갱신) · `qa_v305_sfx.py all` 4/4 · `qa_v305_ui_fix.py` PASS · `qa_v303_ui_party.py` 6/6, 콘솔/페이지 에러 0.
-- 단독 `index.html` **9,900,864 B (9.44 MiB, 10,000,000 이하 · 여유 99,136 B)** · APK 내 `assets/public/index.html` 바이트 동일 · MP3 21종 원본 유지 · MP3 base64 인라인 0.
-- APK: `downloads/dungeon-blaze-v307-admob-release.apk` **30,168,177 B (28.77 MiB)** · 엔트리 543 · `zipfile.testzip()==None` · `com.dungeonblaze.game` · `versionCode 10`/`versionName 3.0.7` · `allowBackup=false` · `debuggable` 없음 · AdMob `APPLICATION_ID` meta-data · `BrowserControllerActivity`+CustomTabsService query 포함 · Capacitor 플러그인 3종(admob·app·browser).
+- 단독 `index.html` **9,901,298 B (9.44 MiB, 10,000,000 이하 · 여유 98,702 B)** · APK 내 `assets/public/index.html` 바이트 동일 · MP3 21종 원본 유지 · MP3 base64 인라인 0.
+- APK: `downloads/dungeon-blaze-v307-admob-release.apk` **30,168,336 B (28.77 MiB)** · SHA-256 `69e1afa5613ad347147ee69adfb37a8c6c59cb442be41e7dd2cc2b8d9afece1f` · 엔트리 543 · `zipfile.testzip()==None` · `assets/public/index.html` 9,901,298 B(저장소 단독본과 바이트 동일) · MP3 21종 원본 유지 · `com.dungeonblaze.game` · `versionCode 10`/`versionName 3.0.7` · `allowBackup=false` · `debuggable` 없음 · AdMob `APPLICATION_ID` meta-data(`…~9941764037`) · `BrowserControllerActivity`+CustomTabsService query 포함 · 권한 INTERNET·ACCESS_NETWORK_STATE·AD_ID 등 · Capacitor 플러그인 3종(admob·app·browser).
 - **미검증 한계**: 실기기(폴드7) 설치·확인 불가(이 환경에 연결된 기기·에뮬레이터 없음) → Custom Tab ✕ 닫기 후 인게임 복귀는 ①플러그인 소스(Custom Tab 실행 액티비티 종료 → 게임 액티비티 onResume), ②APK 내 액티비티·query 등록, ③JS 모의 브리지 테스트(Browser.open 호출 후 게임 상태 유지 + 앱 비활성 시 BGM 정지·복귀 시 재개)로만 확인했다. AdMob 실제 광고 게재(계정 검토·결제 프로필·스토어 연결 전)와 실기기 광고 노출·BGM 정지 타이밍도 미검증.
 - 실패 시 안내 문구(우아한 실패): "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." — 스토어 미연결·결제 프로필 미입력으로 광고가 아직 안 뜨는 상태에서도 게임 진행을 막지 않는다.
 

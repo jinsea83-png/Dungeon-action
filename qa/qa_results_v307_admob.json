@@ -2,10 +2,10 @@
  "checks": {
   "ad_static": {
    "size": {
-    "index_bytes": 9900864,
+    "index_bytes": 9901298,
     "under_10m_decimal": true,
-    "headroom": 99136,
-    "sha256": "70cb5b615f4ba279dd95880a7d2a7a427d8794768c52a21a987b70ff230ea252"
+    "headroom": 98702,
+    "sha256": "9f4f72e3ac6b0dc905aba1a2b7a2e0d6e49a2ce747b99119110e37a1c95ba801"
    },
    "units": {
     "rewarded": true,
@@ -225,7 +225,7 @@
      }
     ],
     "windowOpens": [],
-    "url": "http://127.0.0.1:46079/index.html",
+    "url": "http://127.0.0.1:43527/index.html",
     "shopVisible": true,
     "screen": "hub"
    },
@@ -241,7 +241,7 @@
     "screen": "hub",
     "shopVisible": true,
     "gems": 300,
-    "url": "http://127.0.0.1:46079/index.html"
+    "url": "http://127.0.0.1:43527/index.html"
    },
    "errors2": [],
    "errors": [],

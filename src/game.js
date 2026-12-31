@@ -8664,6 +8664,11 @@ try {
     });
     _CapApp.addListener('backButton', () => { AudioSys.stopAllAudio(); });   // v3.0.5: 하드웨어 뒤로가기 → BGM+SFX 즉시 정지
   }
+  // v3.0.7: 확률 보기 Custom Tab 을 닫으면 앱이 포그라운드로 돌아온다 — appStateChange 순서와 무관하게 BGM 복귀를 한 번 더 보장.
+  const _CapBrowser = _Cap && _Cap.Plugins && _Cap.Plugins.Browser;
+  if (_CapBrowser && _CapBrowser.addListener) {
+    _CapBrowser.addListener('browserFinished', () => { if (!document.hidden && AdSys.isShowingAd() === false) AudioSys.resumeFromBackground(); });
+  }
 } catch (e) {}
 window.addEventListener('focus', () => AudioSys.resumeFromBackground());
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) AudioSys.resumeFromBackground(); });

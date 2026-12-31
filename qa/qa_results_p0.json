@@ -2,12 +2,12 @@
  "checks": {
   "p0_static": {
    "size": {
-    "index_bytes": 9900864,
+    "index_bytes": 9901298,
     "index_mib": 9.44,
     "under_10m_decimal": true,
     "under_10mib": true,
-    "headroom_bytes": 99136,
-    "index_sha256": "70cb5b615f4ba279dd95880a7d2a7a427d8794768c52a21a987b70ff230ea252"
+    "headroom_bytes": 98702,
+    "index_sha256": "9f4f72e3ac6b0dc905aba1a2b7a2e0d6e49a2ce747b99119110e37a1c95ba801"
    },
    "forbidden_built": {
     "테스트 결제": 0,
