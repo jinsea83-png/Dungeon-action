@@ -2,12 +2,12 @@
  "checks": {
   "p0_static": {
    "size": {
-    "index_bytes": 9881697,
-    "index_mib": 9.42,
+    "index_bytes": 9900864,
+    "index_mib": 9.44,
     "under_10m_decimal": true,
     "under_10mib": true,
-    "headroom_bytes": 118303,
-    "index_sha256": "71810d4b687981bcd23adaed86c52da2494bde6332e97f48ba572fa8e3922c1c"
+    "headroom_bytes": 99136,
+    "index_sha256": "70cb5b615f4ba279dd95880a7d2a7a427d8794768c52a21a987b70ff230ea252"
    },
    "forbidden_built": {
     "테스트 결제": 0,
@@ -90,7 +90,10 @@
     "'출시 준비 중':['Coming soon'": 1,
     "'💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'": 2,
     "'🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'": 2,
-    "'📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.'": 2,
+    "'📺 광고 보고 전체 초기화':['📺 Watch an ad to refill'": 1,
+    "'광고를 끝까지 시청하면 스태미나가 가득 찹니다.'": 2,
+    "'광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'": 2,
+    "'광고를 끝까지 시청해야 보상이 지급돼요.'": 2,
     "'보석으로 스태미나를 가득 채울 수 있어요. ('": 1
    },
    "new_i18n_ok": true,
@@ -228,7 +231,7 @@
     "gem_pack_notice": true,
     "starter_pack_locked": true,
     "locked_notice_only": true,
-    "ad_notice_only": true,
+    "ad_wired": true,
     "paid_gem_refill_kept": true
    },
    "lock_code_ok": true,
@@ -296,9 +299,8 @@
    "mf0_game": {
     "screen": "game",
     "mfEnabled": true,
-    "recTotal": 7,
+    "recTotal": 5,
     "clips": [
-     "hit",
      "idle"
     ],
     "mfState": {
@@ -386,7 +388,7 @@
       "once": false
      }
     ],
-    "allShopText": "🛒 상점\n⚡\n100/100\n💎 300\n🪙 100\n🎒 가방\n✕\n✨ 장비 뽑기\n\n착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.\n확률 일반 20% · 고급 35% · 희귀 28% · 영웅 13% · 전설 4% · 30회 천장 전설 보장 (현재 0/30) · 가방 0/40\n\n1회 뽑기\n💎 30\n10회 뽑기\n💎 270 · 영웅 이상 1개 보장\n💎 보석 충전 출시 준비 중\n💎\n보석 100개\n \n₩1,100\n출시 준비 중\n💎\n보석 550개\n+10% 보너스\n₩5,500\n출시 준비 중\n💎\n보석 1,200개\n인기\n₩11,000\n출시 준비 중\n💎\n보석 3,000개\n최대 혜택\n₩27,000\n출시 준비 중\n🎁 패키지 · 편의\n⚡\n스태미나 초기화\n현재 ⚡ 100/100 · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ 10 소비\n💎 30\n🎁\n초보자 패키지\n💎300 + 포션 5개 + 영웅 장비 1개\n₩3,300\n출시 준비 중\n🎒\n가방 확장 +20칸\n현재 40칸 → 60칸 (최대 100칸)\n💎 100\n🪙\n골드 주머니\n골드 +5,000 (판매·강화 자금)\n💎 50\n🧪\n포션 5개\n전투 중 HP 40% 회복\n🪙 300"
+    "allShopText": "🛒 상점\n⚡\n100/100\n💎 300\n🪙 100\n🎒 가방\n✕\n✨ 장비 뽑기\n\n착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.\n확률 일반 20% · 고급 35% · 희귀 28% · 영웅 13% · 전설 4% · 30회 천장 전설 보장 (현재 0/30) · 가방 0/40\n\n확률 보기 ↗\n10연차 영웅 이상 1개 보장 · 30회째 전설 확정\n\n\n\n1회 뽑기\n💎 30\n10회 뽑기\n💎 270 · 영웅 이상 1개 보장\n💎 보석 충전 출시 준비 중\n💎\n보석 100개\n \n₩1,100\n출시 준비 중\n💎\n보석 550개\n+10% 보너스\n₩5,500\n출시 준비 중\n💎\n보석 1,200개\n인기\n₩11,000\n출시 준비 중\n💎\n보석 3,000개\n최대 혜택\n₩27,000\n출시 준비 중\n🎁 패키지 · 편의\n⚡\n스태미나 초기화\n현재 ⚡ 100/100 · 1분마다 ⚡1 회복(접속 안 해도) · 던전 입장마다 ⚡ 10 소비\n💎 30\n🎁\n초보자 패키지\n💎300 + 포션 5개 + 영웅 장비 1개\n₩3,300\n출시 준비 중\n🎒\n가방 확장 +20칸\n현재 40칸 → 60칸 (최대 100칸)\n💎 100\n🪙\n골드 주머니\n골드 +5,000 (판매·강화 자금)\n💎 50\n🧪\n포션 5개\n전투 중 HP 40% 회복\n🪙 300"
    },
    "grant_test": {
     "before": {
@@ -395,7 +397,7 @@
      "inv": 0,
      "gold": 100,
      "cap": 40,
-     "ls": "{\"chars\":{},\"unlocked\":0,\"cleared\":{},\"diff\":0,\"name\":\"\",\"sound\":true,\"screenShake\":true,\"gems\":300,\"invCap\":40,\"gachaPity\":0,\"starterPack\":false,\"lang\":\"auto\",\"materials\":{\"ore\":0,\"crystal\":0,\"core\":0},\"special\":{\"date\":\"\",\"used\":{}},\"stamina\":{\"cur\":100,\"adDate\":\"\",\"lastAt\":1798657552513},\"skillLv\":{},\"skillSlots\":{},\"attend\":{\"lastDate\":\"\",\"streak\":0},\"daily\":null,\"mailClaimed\":{},\"progressReset20261228\":1,\"progressFixV2\":1}"
+     "ls": "{\"chars\":{},\"unlocked\":0,\"cleared\":{},\"diff\":0,\"name\":\"\",\"sound\":true,\"screenShake\":true,\"gems\":300,\"invCap\":40,\"gachaPity\":0,\"starterPack\":false,\"lang\":\"auto\",\"materials\":{\"ore\":0,\"crystal\":0,\"core\":0},\"special\":{\"date\":\"\",\"used\":{}},\"stamina\":{\"cur\":100,\"adDate\":\"\",\"lastAt\":1798693137086},\"skillLv\":{},\"skillSlots\":{},\"attend\":{\"lastDate\":\"\",\"streak\":0},\"daily\":null,\"mailClaimed\":{},\"progressReset20261228\":1,\"progressFixV2\":1}"
     },
     "pack_clicks": [
      {
@@ -459,10 +461,10 @@
    "stamina_ui": {
     "visible": true,
     "cur": 20,
-    "adText": "📺 광고 보고 전체 초기화 · 출시 준비 중",
-    "adLocked": true,
+    "adText": "📺 광고 보고 전체 초기화",
+    "adLocked": false,
     "adDisabled": false,
-    "adNote": "광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.",
+    "adNote": "광고를 끝까지 시청하면 스태미나가 가득 찹니다.",
     "paidText": "💎 30으로 전체 초기화",
     "paidDisabled": false,
     "paidNote": "보석으로 스태미나를 가득 채울 수 있어요. (보석 잔액 💎 300)",
@@ -471,7 +473,7 @@
    "stamina_after_ad_click": {
     "cur": 20,
     "adDate": "",
-    "msg": "📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.",
+    "msg": "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
     "adTimerType": "undefined",
     "visible": true,
     "screenAdNull": true,
@@ -512,7 +514,7 @@
     "stage": "어둠의 숲 1 — 입구",
     "enemies": 3,
     "mfEnabled": true,
-    "recTotal": 6,
+    "recTotal": 5,
     "mf": "undefined",
     "vfx": "undefined",
     "trackKey": "forest",
@@ -526,10 +528,10 @@
    "combat": {
     "screen": "game",
     "hurt": 3,
-    "kills": 1,
-    "combo": 4,
+    "kills": 2,
+    "combo": 5,
     "hitstop": 0,
-    "shake": 6.14,
+    "shake": 8.33,
     "animKind": "skill",
     "animFx": "moonRift",
     "clips": [
@@ -540,17 +542,17 @@
     ],
     "recTotal": 13,
     "effects": 4,
-    "projectiles": 0,
+    "projectiles": 1,
     "texts": 11,
-    "mp": 104.32911999999999,
+    "mp": 104.07742064,
     "cd": [
-     4.43,
+     4.48,
      0,
      0
     ]
    },
    "hooks": {
-    "sfx_active_before": 2,
+    "sfx_active_before": 3,
     "sfx_playing_before": true,
     "bgm_playing_before": true,
     "pagehide": {
@@ -608,7 +610,6 @@
     "sfx_attack_swing.mp3": 206,
     "sfx_hit_light.mp3": 206,
     "sfx_enemy_ko.mp3": 206,
-    "sfx_coin_drop.mp3": 200,
     "sfx_hit_heavy.mp3": 206,
     "sfx_boss_roar.mp3": 200,
     "sfx_stage_clear.mp3": 200

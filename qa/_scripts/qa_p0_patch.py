@@ -49,7 +49,11 @@ NEW_I18N = [
     "'출시 준비 중':['Coming soon'",
     "'💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'",
     "'🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.'",
-    "'📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.'",
+    # v3.0.7: 광고 보상은 AdMob 실제 광고로 전환 — 안내 문구도 바뀌었다
+    "'📺 광고 보고 전체 초기화':['📺 Watch an ad to refill'",
+    "'광고를 끝까지 시청하면 스태미나가 가득 찹니다.'",
+    "'광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'",
+    "'광고를 끝까지 시청해야 보상이 지급돼요.'",
     "'보석으로 스태미나를 가득 채울 수 있어요. ('",
 ]
 
@@ -190,7 +194,9 @@ def run_static():
         'gem_pack_notice': '출시 준비 중' in gp_block and 'release-prep' in gp_block,
         'starter_pack_locked': 'locked: true' in shop_fn and 'save.starterPack' not in shop_fn and 'makeItem(gachaTier(), { rarity: 3 })' not in shop_fn,
         'locked_notice_only': "if (it.locked) { AudioSys.sfx('click'); renderShop(); return; }" in shop_fn,
-        'ad_notice_only': 'function lockedAdNotice()' in single and 'startStaminaAd' not in single,
+        # v3.0.7: 광고 보상 버튼은 AdMob 보상형 광고로 연결 — 잠금 안내 함수·가짜 5초 타이머는 없다
+        'ad_wired': 'AdSys.rewardStamina' in single and 'function lockedAdNotice' not in single and 'startStaminaAd' not in single
+                    and 'onRewardedVideoAdReward' in single,
         'paid_gem_refill_kept': "function paidStaminaRefill() {\n  if (staminaCur() >= STAMINA_MAX) { renderStamina(); return; }\n  if (save.gems < STAMINA_REFILL_GEMS)" in single,
     }
     out['lock_code_ok'] = all(out['lock_code'].values())
@@ -359,7 +365,7 @@ def run_shop(p):
                  screenAdNull: document.getElementById('screen-ad') === null }; }""")
     page.screenshot(path=str(SHOTS / 'stamina_locked_1280x720.png'))
     page.locator('#btn-stamina-ad').click()
-    page.wait_for_timeout(6500)   # 기존 테스트 광고(5초)보다 길게 — 자동 지급이 일어나는지 확인
+    page.wait_for_timeout(6500)   # 광고가 없는 웹 미리보기: 지연 지급이 일어나는지 확인(지급 0 이어야 함)
     out['stamina_after_ad_click'] = page.evaluate(r"""() => ({ cur: save.stamina.cur, adDate: save.stamina.adDate,
         msg: document.getElementById('stamina-msg').textContent, adTimerType: typeof adTimer,
         visible: !document.getElementById('screen-stamina').classList.contains('hidden'),
@@ -369,11 +375,13 @@ def run_shop(p):
         lsGems: JSON.parse(localStorage.getItem(SAVE_KEY)).gems, lsCur: JSON.parse(localStorage.getItem(SAVE_KEY)).stamina.cur })""")
     page.locator('#btn-stamina-close').click(); page.wait_for_timeout(300)
 
+    # v3.0.7: 광고 플러그인이 없는 웹 미리보기 → 버튼은 활성, 눌러도 지급 없이 '불러오지 못했어요' 안내
     out['ad_blocked'] = bool(
-        out['stamina_ui']['adLocked'] and out['stamina_ui']['adDisabled'] is False and '출시 준비 중' in out['stamina_ui']['adText']
-        and '출시 준비 중' in out['stamina_ui']['adNote'] and out['stamina_ui']['paidDisabled'] is False
+        (not out['stamina_ui']['adLocked']) and out['stamina_ui']['adDisabled'] is False
+        and '광고 보고 전체 초기화' in out['stamina_ui']['adText']
+        and '끝까지 시청' in out['stamina_ui']['adNote'] and out['stamina_ui']['paidDisabled'] is False
         and out['stamina_after_ad_click']['cur'] == 20 and out['stamina_after_ad_click']['adDate'] == ''
-        and '출시 준비 중' in out['stamina_after_ad_click']['msg'] and out['stamina_after_ad_click']['adTimerType'] == 'undefined'
+        and '광고를 불러오지 못했어요' in out['stamina_after_ad_click']['msg'] and out['stamina_after_ad_click']['adTimerType'] == 'undefined'
         and out['stamina_after_ad_click']['visible'] and out['stamina_after_ad_click']['screenAdNull'] and out['stamina_after_ad_click']['gems'] == 300)
     out['paid_refill_ok'] = bool(out['stamina_after_paid']['cur'] == 100 and out['stamina_after_paid']['gems'] == 270
                                  and out['stamina_after_paid']['lsGems'] == 270 and out['stamina_after_paid']['lsCur'] == 100)

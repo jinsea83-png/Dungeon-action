@@ -354,8 +354,26 @@ const ENHANCE = {
   }),
 };
 
+/* ---------- AdMob 광고 단위 (v3.0.7) ----------
+   실제 단위 ID: AdMob 콘솔 《던전 블레이즈》(com.dungeonblaze.game · 게시자 pub-3736330351683946) 발급값.
+   테스트 빌드(빌드 환경변수 DB_ADMOB_TEST_UNITS=1 → window.__EW_AD_TEST_UNITS=true)만
+   Google 공식 Android 샘플 광고 단위 ID 를 쓴다. release 기본 빌드는 실제 단위 + isTesting:false (프로덕션).
+   App ID(ca-app-pub-3736330351683946~9941764037)는 AndroidManifest.xml 의
+   com.google.android.gms.ads.APPLICATION_ID meta-data 로 들어간다. */
+const AD_UNITS = {
+  rewarded:     'ca-app-pub-3736330351683946/5619375646',   // db_rewarded_stamina — 스태미나 전체 초기화(보상형)
+  interstitial: 'ca-app-pub-3736330351683946/6618285058',   // db_interstitial_stage — 스테이지 클리어 전환(전면)
+  banner:       'ca-app-pub-3736330351683946/9175477274',   // db_banner_home — 메인 로비 하단(배너)
+};
+const AD_SAMPLE_UNITS = {   // Google 공식 Android 샘플 광고 단위 — 테스트 빌드 전용
+  rewarded:     'ca-app-pub-3940256099942544/5224354917',
+  interstitial: 'ca-app-pub-3940256099942544/1033173712',
+  banner:       'ca-app-pub-3940256099942544/6300978111',
+};
+const AD_USE_SAMPLE_UNITS = (typeof window !== 'undefined' && window.__EW_AD_TEST_UNITS === true);
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { BALANCE, JOBS, ENEMY_TYPES, DUNGEONS, SUB_NAMES, STAGES, DIFFS, RARITIES, ITEM_SETS, ITEM_SLOTS,
     SPECIAL_DUNGEONS, SPECIAL_DAILY_LIMIT, SPECIAL_REFILL_GEMS, STAMINA_MAX, STAMINA_COST, STAMINA_REGEN_MS,
-    MATERIALS, CRAFT, specialRewards, ENHANCE };
+    MATERIALS, CRAFT, specialRewards, ENHANCE, AD_UNITS, AD_SAMPLE_UNITS };
 }

@@ -12,6 +12,7 @@ src/ 를 단일 소스로 삼아 모든 이미지·코드를 data URL 로 인라
 """
 import base64
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -165,6 +166,14 @@ def main():
     audio_script += ('/* 던전 블레이즈 v3.0.5 — 실악기 MP3 SFX 슬롯 12종(외부 파일 참조). 합성 SFX 는 useSynthSfx=false 로 꺼져 있다. */\n'
                      'window.__EW_SFX_MANIFEST = ' + json.dumps(sfx_manifest, ensure_ascii=False) + ';\n')
 
+    # ---------- 4-3) AdMob 광고 단위 모드 (v3.0.7) ----------
+    # 기본(release) 빌드: 실제 광고 단위 ID + isTesting:false (프로덕션).
+    # 테스트 빌드는 DB_ADMOB_TEST_UNITS=1 일 때만: Google 공식 샘플 광고 단위 ID 사용(광고 클릭 정책 보호).
+    # App ID(ca-app-pub-3736330351683946~9941764037)는 AndroidManifest.xml 의 APPLICATION_ID meta-data 로 들어간다.
+    ad_test_env = os.environ.get('DB_ADMOB_TEST_UNITS', '').strip() == '1'
+    ad_script = ('/* 던전 블레이즈 v3.0.7 — AdMob 광고 단위 모드. false = 실제 단위 ID(프로덕션) · true = Google 샘플 단위(테스트 빌드) */\n'
+                 'window.__EW_AD_TEST_UNITS = ' + ('true' if ad_test_env else 'false') + ';\n')
+
     # ---------- 5) HTML 조립 ----------
     script0 = ("function cssVarImg(n){var v=getComputedStyle(document.documentElement).getPropertyValue('--img'+n).trim();return v.slice(5,-2);}\n"
                "document.getElementById('title-bg').src=cssVarImg(0);")
@@ -183,7 +192,7 @@ def main():
          f'<img id="title-logo-img" src="{data_url(SRC / "assets" / "logo_16b.webp")}" alt="DUNGEON BLAZE">')
     sub1('<script src="assets/audio/tracks.js"></script>\n<script src="config.js"></script>\n<script src="game.js"></script>',
          '<script>\n' + script0 + '\n</script>\n' +
-         '<script>\n' + cfg + '\n</script>\n' +
+         '<script>\n' + ad_script + cfg + '\n</script>\n' +
          '<script>\n' + embed_script + '\n</script>\n' +
          '<script>\n' + audio_script + '</script>\n' +
          '<script>\n' + game_standalone + '\n</script>')
@@ -193,11 +202,19 @@ def main():
     assert len(sfx_manifest) == 12, f'SFX 슬롯 12종이어야 합니다(현재 {len(sfx_manifest)}종) — src/assets/audio/sfx/sfx_*.mp3 확인'
     assert "'sk-swordsman-1': 'data:" not in html, 'v3.0.5 HQ_EXTRA 중복 인라인 제거 실패'
 
-    # ---------- P0/P1 가드: 프로덕션 단독본에 테스트 지급·QA 훅이 남아 있지 않은지 빌드 시점에 검증 ----------
     for bad in ['테스트 결제', '테스트 광고', '실광고 미연동', '전체 스테이지 해금', 'STAMINA_AD_SECONDS', 'screen-ad',
                 'btn-ad-cancel', 'window.__EW_VFX =', 'window.__EW_MF =', 'setMultiframeSprites', 'USE_MULTIFRAME_SPRITES',
                 'endward_mf', "q.get('mf')", 'save.gems += pack.gems', 'save.gems += 300']:
         assert bad not in html, f'P0/P1 가드 위반 — 단독본에 금지 문자열이 남아 있습니다: {bad}'
+
+    # ---------- v3.0.7 AdMob 가드 ----------
+    # 실제 단위 ID 3종은 항상 단독본에 있어야 하고(프로덕션 기본값), 테스트 플래그는 기본 false 다.
+    assert ('window.__EW_AD_TEST_UNITS = ' + ('true' if ad_test_env else 'false') + ';') in html, 'AdMob 단위 모드 플래그 주입 실패'
+    for unit in ['ca-app-pub-3736330351683946/5619375646', 'ca-app-pub-3736330351683946/6618285058', 'ca-app-pub-3736330351683946/9175477274']:
+        assert unit in html, f'실제 AdMob 광고 단위 ID 누락: {unit}'
+    assert 'initializeForTesting' not in html and 'testingDevices' not in html, 'AdMob 기기 테스트 등록 옵션이 단독본에 들어가면 안 됩니다'
+    assert "'onRewardedVideoAdReward'" in html, '보상형 Rewarded 콜백 경로 누락'
+    assert 'function lockedAdNotice' not in html, 'v3.0.7: 광고 잠금 안내 함수가 남아 있습니다'
 
     OUT.write_text(html, encoding='utf-8')
     sz = OUT.stat().st_size

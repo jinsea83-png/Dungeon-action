@@ -118,7 +118,7 @@
 
 ## v3.0.6 (versionCode 9) — P0·P1 보안/QA 훅 정리 패치 (2026-12-30~31)
 
-- **입력**: 문보라 님(@moonbola8) 피클 ③ 패치 패키지 — `1-dungeon-blaze-p0.patch`(86,928 B, SHA-256 `464ea4b8…`, `690fba4` 기준 6파일 `index.html·src/config.js·src/game.js·src/index.html·src/style.css·tools/build_single_3.py`) + `0-dungeon-blaze-p0-patch.zip`(단독 `index.html` 9,881,697 B, SHA-256 `71810d4b687981bcd23adaed86c52da2494bde6332e97f48ba572fa8e3922c1c`) + `2-CHANGELOG_p0-2.md` + `3-SHA256SUMS-3.txt` + 캡처 3장(수신 폴더 `memory/clones/08fffe0c-moonbola8/pickle/2026-12-30-1532/received/`).
+- **입력**: 외부 제작 파트너 피클이 전달한 ③ 패치 패키지 — `1-dungeon-blaze-p0.patch`(86,928 B, SHA-256 `464ea4b8…`, `690fba4` 기준 6파일 `index.html·src/config.js·src/game.js·src/index.html·src/style.css·tools/build_single_3.py`) + `0-dungeon-blaze-p0-patch.zip`(단독 `index.html` 9,881,697 B, SHA-256 `71810d4b687981bcd23adaed86c52da2494bde6332e97f48ba572fa8e3922c1c`) + `2-CHANGELOG_p0-2.md` + `3-SHA256SUMS-3.txt` + 캡처 3장(수신 폴더 `received/`).
 - **적용**: `690fba4` 클린 체크아웃에 `git apply --check` 통과 → 적용 → `python3 tools/build_single_3.py` 재빌드 결과가 패키지 `index.html` 과 **바이트 동일**(9,881,697 B · `71810d4b…`), 소스 5파일도 zip 스냅샷과 바이트 동일.
 - **패치 내용(9항목)**: ① 상점 보석 충전 4종 무결제 지급(`save.gems += pack.gems`) 삭제 → 잠금 카드(`출시 준비 중`, 지급 0·저장 0) ② 초보자 패키지 ₩3,300 무결제 지급 삭제 → `locked: true` 잠금 카드 ③ `📺 테스트 광고 (실광고 미연동)` 5초 카운트다운·`#screen-ad`·`adTimer`·`startStaminaAd`/`cancelStaminaAd`·`STAMINA_AD_SECONDS` 전량 삭제 → 잠금 버튼+안내만 ④ 잔존 i18n 키 `'🔓 전체 스테이지 해금 (테스트용)'` 삭제 ⑤ `window.__EW_VFX` 전역 노출 삭제 ⑥ `window.__EW_MF`·`setMultiframeSprites`·`USE_MULTIFRAME_SPRITES`·`?mf=0`·`localStorage 'endward_mf'` 삭제 → `mfEnabled()` 상수 `true` ⑦ `paidStaminaRefill()` 광고 우선 조건 제거(보석 30 차감만) ⑧ `src/style.css` `test-pay`·광고 화면 CSS 삭제, 잠금 카드·버튼 스타일 추가 ⑨ `tools/build_single_3.py` 빌드 가드(테스트 결제·테스트 광고·전체 스테이지 해금·`STAMINA_AD_SECONDS`·`screen-ad`·`btn-ad-cancel`·`window.__EW_VFX =`·`window.__EW_MF =`·`setMultiframeSprites`·`USE_MULTIFRAME_SPRITES`·`endward_mf`·`q.get('mf')`·무결제 지급식 잔존 시 빌드 실패). i18n 삭제 17키·추가 5키(한/영/일/중 4개 언어).
 - **보존**: 세이브 필드 14종(`stamina.adDate`·`starterPack` 구세이브 호환 유지), BGM 9·SFX 12 외부 mp3(원본 바이트 무변경, base64 인라인 0), 정지 훅 11종·히트스톱·슬로우모션·화면 흔들림·보스 연출 코드 그대로.
@@ -129,9 +129,45 @@
   - `aapt dump badging`: `com.dungeonblaze.game` · versionCode 9 · versionName 3.0.6 · label `던전 블레이즈`.
   - `apksigner verify --print-certs`: 서명 인증서 SHA-256 `f53cf2a1b2cd227c4c9acde7f6a4d92726edf761db06cedf76d4c2bffaa2ef46`(CN=Android Debug) — v3.0.4·v3.0.5 와 동일 → 덮어쓰기 업데이트 시 세이브 유지.
   - APK 내부: `assets/public/index.html` 9,881,697 B(패치 단독본과 바이트 동일 · `data:audio/` 0) + `assets/public/assets/audio/*.mp3` 9종 + `…/audio/sfx/*.mp3` 12종(원본과 바이트 동일 21/21).
-  - 빌드 방법: 이 저장소에는 `.github/workflows` 가 없다(`gh api …/actions/workflows` → `total_count: 0`, runs 0). v3.0.4·v3.0.5 와 같이 `work/db-3/apk-repo/android` 에서 로컬 Gradle `assembleDebug`(JDK 21 `/workspace/work/npb-apk/tools/jdk`, SDK `/workspace/work/npb-apk/tools/sdk`, `--offline`)로 빌드했고 `www/` → `android/app/src/main/assets/public/` 는 수동 반영(cap sync 는 이 환경 Node `os.userInfo` 문제로 미사용). 로그 `work/db-3/gradle-build-v306.log`.
+  - 빌드 방법: 이 저장소에는 `.github/workflows` 가 없다(`gh api …/actions/workflows` → `total_count: 0`, runs 0). v3.0.4·v3.0.5 와 같이 `work/db-3/apk-repo/android` 에서 로컬 Gradle `assembleDebug`(JDK 21 · Android SDK 로컬 경로, `--offline`)로 빌드했고 `www/` → `android/app/src/main/assets/public/` 는 수동 반영(cap sync 는 이 환경 Node `os.userInfo` 문제로 미사용). 로그 `work/db-3/gradle-build-v306.log`.
   - **메모(이번 작업에서 건드리지 않음)**: `application-debuggable`(manifest `android:debuggable=true`, 디버그 빌드 기본) 유지 — ① release 전환 작업에서 다룰 항목.
   - 미검증 한계: 폴드7 실기기 설치·실행 미수행, 실결제·실광고 SDK 미연동(잠금 상태만 검증), 구세이브(광고로 스태미나를 채우던 세이브) 실기기 마이그레이션 미확인(웹 로컬스토리지 주입으로만 확인).
+
+## v3.0.7 (versionCode 10) — AdMob SDK 연동(보상형·전면·배너) · 확률 공개 링크 · 태블릿 비율 검수 (2026-12-31)
+
+### ① AdMob 연동 (`@capacitor-community/admob` 7.2.0 · Capacitor 7)
+- **App ID**: `ca-app-pub-3736330351683946~9941764037` — `AndroidManifest.xml` 의 `com.google.android.gms.ads.APPLICATION_ID` meta-data (release 기본 = 실제 App ID, `DB_ADMOB_TEST_UNITS=1` 테스트 빌드만 Google 샘플 App ID).
+- **광고 단위**(`src/config.js` `AD_UNITS`): 보상형 `…/5619375646`(스태미나 전체 초기화) · 전면 `…/6618285058`(스테이지 전환) · 배너 `…/9175477274`(메인 로비 하단).
+- **프로덕션 기본값**: `initialize({})` + 각 요청 `isTesting:false`. 기기 테스트 등록 옵션(`initializeForTesting`·`testingDevices`·`setTestDeviceIds`)은 쓰지 않는다(빌드 가드가 단독본에 들어오면 실패). 테스트 빌드만 Google 공식 샘플 단위를 쓰도록 빌드 플래그(`window.__EW_AD_TEST_UNITS`, `tools/build_single_3.py` 의 `DB_ADMOB_TEST_UNITS=1`)로 분리.
+- **보상형(핵심 안전 규칙)**: `Rewarded` 콜백(`onRewardedVideoAdReward`)이 온 순간에만 `afterStaminaRefill()` 로 스태미나를 가득 채운다. 로드 실패·표시 실패·중도 닫기(`Dismissed`)에는 **지급 0** + 안내("광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." / "광고를 끝까지 시청해야 보상이 지급돼요."). 중복 Reward 이벤트도 1회만 지급. 보상형 진행 중에는 버튼이 '광고 불러오는 중…'으로 잠긴다.
+- **전면**: 스테이지 클리어 2회마다 1회 준비(`onStageCleared`) → 결과 화면의 `로비로`·`다음 스테이지` 를 누를 때 표시하고, 닫힌 뒤 원래 이동(`gotoHub`/`startGame`)을 이어서 실행. 광고가 없거나 실패하면 즉시 이동(게임 흐름을 막지 않음).
+- **배너**: 메인 로비(허브)에서만 표시. `bannerAdSizeChanged` 의 높이를 스테이지 좌표로 환산해(`--ad-banner-h`) 허브 하단 UI 가 가리지 않게 자리를 비운다. 허브를 떠나면 `hideBanner`.
+- **BGM/SFX 정지 연동**: 보상형·전면이 화면에 뜨기 직전 `suspendForBackground()` 로 즉시 정지하고, 닫히면 **앱이 포그라운드일 때만** 복귀(`AudioSys._adBlockResume`). 백그라운드로 나간 채 닫히면 복귀하지 않는다(기존 규칙 유지).
+- 광고가 없는 환경(웹 미리보기)에서는 버튼이 활성 상태로 남고 눌러도 지급 없이 안내만 한다.
+- 보석 충전·초보자 패키지는 Google Play Billing 전이므로 **'출시 준비 중' 잠금 유지**(변경 0).
+
+### ② 확률형 아이템 확률 공개 (게임산업법 제33조 등)
+- 상점 **장비 뽑기**(`#gacha-rates` 옆)와 대장간 **장비 강화** 화면에 **`확률 보기 ↗`** 버튼(`#btn-rates-gacha`·`#btn-rates-forge`) → `openRates()`.
+- 링크: **`https://jinguni.com/rates/dungeon-blaze/`** (2026-12-31 HTTP 200 확인 · 게임별 전용 페이지). 허브 `jinguni.com/rates/#dungeonblaze` 도 호환.
+- **인앱 브라우저**: Android 는 `@capacitor/browser` 7.0.5 의 Chrome Custom Tab(`Browser.open`)으로 연다 → 상단 ✕ 로 닫으면 게임 액티비티가 그대로 복귀(WebView 재로딩·상태 유실 없음). 손에 없으면 웹 `window.open(_blank)` → 외부 URL 이동 순으로 폴백.
+- 뽑기 안내에 현재 수치를 그대로 노출: 일반 20% · 고급 35% · 희귀 28% · 영웅 13% · 전설 4% · 30회 천장 전설 보장(현재 n/30) + `10연차 영웅 이상 1개 보장 · 30회째 전설 확정`. 강화 화면은 단계별 성공률(100/100/100/90/80/70/60/50/40/30%)을 이미 표시.
+- 대만(번체) 고정 문구 `此為機會中獎商品，消費者購買或參與活動不代表即可獲得特定商品。` — 번체(`zh`/`zh-TW`) 언어에서 `#gacha-legal` 로 노출(다국어 확장 자리 유지).
+
+### ③ 태블릿·폴더블 비율 검수 (`qa/_scripts/qa_v307_tablet.py`)
+- 뷰포트 5종(840×960 · 884×1104 · 768×1024 · 1024×768 · 1280×800)에서 타이틀·허브·상점/뽑기·대장간·전투 캡처: `qa/screenshots/v307_tablet_<w>x<h>_<screen>.png`.
+- 결과 **TABLET PASS** — 가로 넘침(`scrollWidth > innerWidth`) 0 · 패널 화면 밖 0 · nowrap 텍스트 잘림 0 · 확률 문구/확률 보기 버튼 겹침 0 · 콘솔 에러 0.
+- 세로(840×960·884×1104·768×1024)는 기존 설계대로 90° 회전한 가로 화면으로 표시된다(휴대폰과 동일 규칙, 방향 안내 오버레이 없음). 1024×768·1280×800 가로는 레터박스만 생기고 UI 비율 정상.
+- 이번 검수에서 `#gacha-rates`·`.rates-note` 에 `word-break:keep-all` 을 넣어 '가 방 0/40' 처럼 한글 단어 중간에서 줄바꿈되던 것을 고쳤다.
+
+### ④ 빌드·검증
+- 버전: `package.json` `3.0.7`/`androidVersionCode 10` · `android/app/build.gradle` `versionName "3.0.7"`/`versionCode 10`.
+- **릴리스 서명**: `downloads/jinguni-release-upload.jks`(금고 named secret) · 인증서 SHA-256 `FA:92:6F:0B:23:EC:94:9C:DB:8C:56:1A:80:5F:65:0B:84:7E:C7:50:FE:89:58:B2:20:67:42:89:F6:9A:7F:5C` (v3.0.6 release 와 동일 → 덮어쓰기 업데이트 시 세이브 유지).
+- 빌드 환경 메모: 이 셸은 `RLIMIT_DATA` 2GB 라 Gradle 기본 힙(1536m)에서 D8 덱싱 중 JVM 이 죽었다 → `android/gradle.properties` 를 `-Xmx1152m -XX:MaxMetaspaceSize=384m -XX:+UseSerialGC` + `org.gradle.workers.max=1` 로 낮춰 해결(`work/db-3/gradle-build-v307-final.log`). `npx cap sync android` 는 로컬 shim(`os.userInfo` 패치)로 정상 동작.
+- QA: 신규 `qa/_scripts/qa_v307_admob.py` **5/5 PASS**(ad_static·ad_rewarded·ad_fullscreen·ad_no_plugin·ad_rates — 보상형 성공/로드실패/표시실패/중도닫기/중복보상, 전면·배너·BGM 정지·복귀, 확률 링크·번체 문구) + 신규 `qa_v307_tablet.py` PASS. 회귀: `qa_stage3_menu.py all` 8/8 · `qa_p0_patch.py all` 4/4(광고 잠금 → AdMob 기대값으로 갱신) · `qa_v305_sfx.py all` 4/4 · `qa_v305_ui_fix.py` PASS · `qa_v303_ui_party.py` 6/6, 콘솔/페이지 에러 0.
+- 단독 `index.html` **9,900,864 B (9.44 MiB, 10,000,000 이하 · 여유 99,136 B)** · APK 내 `assets/public/index.html` 바이트 동일 · MP3 21종 원본 유지 · MP3 base64 인라인 0.
+- APK: `downloads/dungeon-blaze-v307-admob-release.apk` **30,168,177 B (28.77 MiB)** · 엔트리 543 · `zipfile.testzip()==None` · `com.dungeonblaze.game` · `versionCode 10`/`versionName 3.0.7` · `allowBackup=false` · `debuggable` 없음 · AdMob `APPLICATION_ID` meta-data · `BrowserControllerActivity`+CustomTabsService query 포함 · Capacitor 플러그인 3종(admob·app·browser).
+- **미검증 한계**: 실기기(폴드7) 설치·확인 불가(이 환경에 연결된 기기·에뮬레이터 없음) → Custom Tab ✕ 닫기 후 인게임 복귀는 ①플러그인 소스(Custom Tab 실행 액티비티 종료 → 게임 액티비티 onResume), ②APK 내 액티비티·query 등록, ③JS 모의 브리지 테스트(Browser.open 호출 후 게임 상태 유지 + 앱 비활성 시 BGM 정지·복귀 시 재개)로만 확인했다. AdMob 실제 광고 게재(계정 검토·결제 프로필·스토어 연결 전)와 실기기 광고 노출·BGM 정지 타이밍도 미검증.
+- 실패 시 안내 문구(우아한 실패): "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." — 스토어 미연결·결제 프로필 미입력으로 광고가 아직 안 뜨는 상태에서도 게임 진행을 막지 않는다.
 
 ## 검증 요약 (상세: `qa/report_menu.md`, 데이터: `qa/qa_results_menu.json`)
 

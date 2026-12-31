@@ -901,12 +901,14 @@ const AudioSys = {
   },
   /* 앱을 뒤로 보내거나 화면을 끄면 소리 전체를 멈추고, 돌아오면 이어서 재생 */
   _bgSuspended: false,
+  _adBlockResume: false,   // v3.0.7: 보상형·전면 광고가 화면에 떠 있는 동안에는 복귀 이벤트가 와도 BGM 을 다시 켜지 않는다
   suspendForBackground() {
     if (this.trackAudio && !this.trackAudio.paused) { this._bgTrackWasPlaying = true; try { this.trackAudio.pause(); } catch (e) {} }
     this.stopAllSfx();   // v3.0.5: 재생 중인 SFX 도 즉시 정지(복귀 시 재개 없음)
     if (this.ctx && this.ctx.state === 'running') { this._bgSuspended = true; this.ctx.suspend(); }
   },
   resumeFromBackground() {
+    if (this._adBlockResume) return;   // 광고 표시 중에는 재개하지 않는다(광고가 닫힌 뒤 AdSys 가 직접 복귀)
     if (this._bgTrackWasPlaying && this.trackAudio && !this.muted) {
       this._bgTrackWasPlaying = false;
       const pr = this.trackAudio.play(); if (pr && pr.catch) pr.catch(() => {});
@@ -916,6 +918,245 @@ const AudioSys = {
       this.nextTime = this.ctx.currentTime + 0.06;
       this.ctx.resume();
     }
+  },
+};
+
+/* ================= AdMob 광고 (v3.0.7) =================
+   @capacitor-community/admob(7.2.0) 네이티브 플러그인을 Capacitor 브리지(window.Capacitor.Plugins.AdMob)로 직접 호출한다.
+   · 보상형(db_rewarded_stamina): 스태미나 전체 초기화 — Rewarded 콜백이 왔을 때만 지급(실패·중도 닫기에는 절대 지급 없음)
+   · 전면(db_interstitial_stage): 스테이지 클리어 결과에서 로비/다음 스테이지로 넘어갈 때(2클리어마다 1회)
+   · 배너(db_banner_home): 메인 로비 하단 — 표시되는 동안에는 허브 하단 UI 가 가리지 않게 공간을 비워 둔다
+   실제 단위 ID + isTesting:false 가 release 기본값이고, 테스트 빌드(DB_ADMOB_TEST_UNITS=1)만
+   Google 공식 샘플 광고 단위를 쓴다. 기기를 테스트 기기로 등록하는 초기화 옵션은 쓰지 않는다.
+   보상형·전면 광고가 화면에 떠 있는 동안에는 BGM/SFX 를 정지하고, 닫히면 앱이 포그라운드일 때만 되돌린다. */
+const AdSys = {
+  _initPromise: null, _bound: false,
+  _appActive: true,            // Capacitor App appStateChange 로 갱신(앱 포그라운드 여부)
+  _showing: 0,                 // 전체 화면 광고(보상형·전면) 표시 중 개수
+  _reward: null,               // 진행 중인 보상형 광고 상태 { granted, shown }
+  _interstitial: null,         // 표시 중인 전면 광고 상태 { next, done, shown }
+  _interstitialReady: false, _interstitialLoading: false, _interstitialCooldown: 0,
+  _clearCount: 0,              // 전면 광고 빈도(클리어 횟수) 계산용
+  _banner: { wanted: false, exists: false, visible: false, nextTry: 0 },
+
+  plugin() {
+    try {
+      const cap = window.Capacitor;
+      if (!cap || !cap.Plugins) return null;
+      const P = cap.Plugins.AdMob;
+      if (!P || typeof P.initialize !== 'function' || typeof P.prepareRewardVideoAd !== 'function') return null;
+      if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return null;
+      return P;
+    } catch (e) { return null; }
+  },
+  unit(kind) {
+    const U = AD_USE_SAMPLE_UNITS ? AD_SAMPLE_UNITS : AD_UNITS;
+    const F = AD_USE_SAMPLE_UNITS ? AD_UNITS : AD_SAMPLE_UNITS;
+    return (U && U[kind]) || (F && F[kind]) || '';
+  },
+  isTesting() { return !!AD_USE_SAMPLE_UNITS; },
+  isForeground() { return !document.hidden && this._appActive; },
+  isShowingAd() { return this._showing > 0; },
+  rewardBusy() { return !!this._reward; },
+
+  _ensureInit() {
+    if (this._initPromise) return this._initPromise;
+    const P = this.plugin();
+    if (!P) {
+      this._initPromise = Promise.reject(new Error('admob-unavailable'));
+      this._initPromise.catch(() => {});
+      return this._initPromise;
+    }
+    this._bindEvents(P);
+    // 프로덕션 초기화: 기기 테스트 등록 옵션을 넘기지 않는다.
+    this._initPromise = Promise.resolve().then(() => P.initialize({})).catch(e => { this._initPromise = null; throw e; });
+    return this._initPromise;
+  },
+  _on(P, event, fn) {
+    try { return P.addListener(event, fn); } catch (e) { return null; }
+  },
+  _bindEvents(P) {
+    if (this._bound) return; this._bound = true;
+    // ---- 보상형 ----
+    this._on(P, 'onRewardedVideoAdReward', () => this._onRewarded());
+    this._on(P, 'onRewardedVideoAdDismissed', () => this._finishReward('dismissed'));
+    this._on(P, 'onRewardedVideoAdFailedToLoad', () => this._finishReward('load_failed'));
+    this._on(P, 'onRewardedVideoAdFailedToShow', () => this._finishReward('show_failed'));
+    // ---- 전면 ----
+    this._on(P, 'interstitialAdDismissed', () => this._finishInterstitial());
+    this._on(P, 'interstitialAdFailedToShow', () => this._finishInterstitial());
+    this._on(P, 'interstitialAdFailedToLoad', () => {
+      this._interstitialLoading = false; this._interstitialReady = false; this._interstitialCooldown = Date.now() + 30000;
+    });
+    // ---- 배너 ----
+    this._on(P, 'bannerAdSizeChanged', info => this._onBannerSize(info));
+    this._on(P, 'bannerAdLoaded', () => { this._banner.exists = true; });
+    this._on(P, 'bannerAdFailedToLoad', () => {
+      const b = this._banner; b.exists = false; b.visible = false; b.wanted = false; b.nextTry = Date.now() + 60000;
+      this._reserveBanner(0);
+    });
+  },
+
+  /* ---------- 오디오: 광고 표시 동안 정지 / 닫히면 포그라운드일 때만 복귀 ---------- */
+  _pauseAudioForAd() {
+    AudioSys._adBlockResume = true;
+    AudioSys.suspendForBackground();
+  },
+  _resumeAudioAfterAd() {
+    AudioSys._adBlockResume = false;
+    if (this._showing > 0) return;
+    if (this.isForeground()) AudioSys.resumeFromBackground();
+  },
+
+  /* ---------- 보상형: 스태미나 전체 초기화 ---------- */
+  rewardStamina() {
+    if (this._reward) return;                                  // 이미 진행 중
+    if (staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
+    AudioSys.init();
+    const P = this.plugin();
+    if (!P) { this._staminaAdFail('load_failed'); return; }     // 웹 미리보기·미지원 환경: 지급 없음, 안내만
+    this._reward = { granted: false, shown: false };
+    renderStamina();                                            // 버튼: '광고 불러오는 중…' + 비활성
+    this._ensureInit()
+      .then(() => P.prepareRewardVideoAd({ adId: this.unit('rewarded'), isTesting: this.isTesting(), immersiveMode: true }))
+      .then(() => {
+        if (!this._reward) return;
+        this._reward.shown = true;
+        this._showing++; this._pauseAudioForAd();               // 광고 화면을 띄우기 전에 BGM/SFX 정지
+        let p;
+        try { p = P.showRewardVideoAd(); } catch (e) { this._finishReward('show_failed'); return; }
+        if (p && p.catch) p.catch(() => this._finishReward('show_failed'));
+      })
+      .catch(() => this._finishReward('load_failed'));
+  },
+  _onRewarded() {
+    const r = this._reward; if (!r || r.granted) return;
+    r.granted = true;
+    // Rewarded 콜백이 온 순간에만 스태미나를 가득 채운다. (실패·중도 닫기에는 지급하지 않는다)
+    staminaHint = '';
+    afterStaminaRefill('📺 광고 시청 완료! ⚡ 스태미나 초기화 완료! 다시 입장해 주세요.');
+  },
+  _finishReward(reason) {
+    const r = this._reward; if (!r) return;
+    this._reward = null;
+    if (r.shown) {
+      this._showing = Math.max(0, this._showing - 1);
+      this._resumeAudioAfterAd();
+    } else if (this._showing === 0) {
+      AudioSys._adBlockResume = false;
+    }
+    if (r.granted) { renderStamina(); return; }                 // 지급 완료 — afterStaminaRefill 이 이미 안내·갱신
+    this._staminaAdFail(reason === 'dismissed' ? 'dismissed' : 'load_failed');
+  },
+  _staminaAdFail(reason) {
+    const msg = reason === 'dismissed'
+      ? '광고를 끝까지 시청해야 보상이 지급돼요.'
+      : '광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    staminaHint = msg;
+    renderStamina();
+    toast(msg, 3200);
+  },
+
+  /* ---------- 전면: 스테이지 클리어 결과 → 로비/다음 스테이지 전환 ---------- */
+  onStageCleared() {
+    this._clearCount++;
+    if (this._clearCount % 2 !== 0) return;                     // 2클리어마다 1회 시도(과다 노출 방지)
+    this.prepareInterstitial();
+  },
+  prepareInterstitial() {
+    if (this._interstitialReady || this._interstitialLoading || this._showing > 0) return;
+    if (Date.now() < this._interstitialCooldown) return;
+    const P = this.plugin(); if (!P) return;
+    this._interstitialLoading = true;
+    this._ensureInit()
+      .then(() => P.prepareInterstitial({ adId: this.unit('interstitial'), isTesting: this.isTesting(), immersiveMode: true }))
+      .then(() => { this._interstitialReady = true; this._interstitialLoading = false; })
+      .catch(() => { this._interstitialReady = false; this._interstitialLoading = false; this._interstitialCooldown = Date.now() + 30000; });
+  },
+  /* 다음 화면으로 넘어가기 직전 호출. 광고가 준비돼 있으면 표시하고 닫힌 뒤에 next(), 없으면 즉시 next(). */
+  interstitialThen(next) {
+    const go = () => { try { if (typeof next === 'function') next(); } catch (e) {} };
+    const P = this.plugin();
+    if (!P || !this._interstitialReady || this._showing > 0) { go(); return; }
+    this._interstitialReady = false;
+    this._interstitial = { next: go, done: false, shown: true };
+    this._showing++; this._pauseAudioForAd();
+    let p;
+    try { p = P.showInterstitial(); } catch (e) { this._finishInterstitial(); return; }
+    if (p && p.catch) p.catch(() => this._finishInterstitial());
+  },
+  _finishInterstitial() {
+    const it = this._interstitial; if (!it || it.done) return;
+    it.done = true; this._interstitial = null;
+    if (it.shown) this._showing = Math.max(0, this._showing - 1);
+    this._resumeAudioAfterAd();
+    it.next();
+  },
+
+  /* ---------- 배너: 메인 로비 하단(허브 화면에서만) ---------- */
+  showBanner() {
+    const b = this._banner;
+    b.wanted = true;
+    const P = this.plugin(); if (!P) return;
+    if (b.exists) {
+      if (!b.visible) {
+        b.visible = true;
+        try { const r = P.resumeBanner(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+      }
+      return;
+    }
+    if (Date.now() < b.nextTry || this._showing > 0) return;
+    this._ensureInit()
+      .then(() => P.showBanner({ adId: this.unit('banner'), isTesting: this.isTesting(),
+        adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 }))
+      .then(() => { if (b.wanted) b.exists = true; else { b.exists = true; try { P.hideBanner(); } catch (e) {} } })
+      .catch(() => { b.exists = false; b.visible = false; b.wanted = false; b.nextTry = Date.now() + 60000; this._reserveBanner(0); });
+  },
+  hideBanner() {
+    const b = this._banner;
+    b.wanted = false;
+    if (!b.exists || !b.visible) return;
+    b.visible = false;
+    const P = this.plugin(); if (!P) return;
+    try { const r = P.hideBanner(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    this._reserveBanner(0);
+  },
+  _onBannerSize(info) {
+    const b = this._banner;
+    const h = info && typeof info.height === 'number' ? info.height : 0;
+    if (h <= 0) { this._reserveBanner(0); return; }
+    b.exists = true;
+    if (!b.wanted) {                                            // 허브를 떠난 뒤에 로드된 배너는 즉시 숨긴다
+      const P = this.plugin();
+      if (P) { try { const r = P.hideBanner(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+      this._reserveBanner(0); return;
+    }
+    b.visible = true;
+    this._reserveBanner(h);
+  },
+  _reserveBanner(hCss) {
+    const hub = $('screen-hub'); if (!hub) return;
+    if (!(hCss > 0)) {
+      hub.classList.remove('ad-banner-on');
+      document.documentElement.style.removeProperty('--ad-banner-h');
+      return;
+    }
+    // 배너는 웹뷰 창의 하단(창 CSS px)에 뜬다. 스테이지가 창 하단보다 위에 있으면 겹치는 만큼만 스테이지 좌표로 환산해 비워 둔다.
+    let overlap = hCss;
+    try {
+      const stage = $('stage16x9'), rect = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
+      if (rect && typeof innerHeight === 'number') overlap = Math.max(0, rect.bottom - (innerHeight - hCss));
+      const sc = (typeof STAGE_SCALE === 'number' && STAGE_SCALE > 0) ? STAGE_SCALE : 1;
+      overlap = overlap / sc;
+    } catch (e) {}
+    if (overlap > 1) {
+      document.documentElement.style.setProperty('--ad-banner-h', overlap.toFixed(1) + 'px');
+      hub.classList.add('ad-banner-on');
+    } else hub.classList.remove('ad-banner-on');
+  },
+  /* 화면 전환 훅: 허브(메인 로비)에서만 배너를 보여 준다 */
+  onScreen(id) {
+    if (id === 'screen-hub') this.showBanner(); else this.hideBanner();
   },
 };
 
@@ -1083,7 +1324,9 @@ const I18N_DICT = {
 '회 뽑기 완료! 최고 등급':['pull complete! Best rarity','回ガチャ完了！最高等級','抽完成！最高品级'],
 '가방 공간이 부족해요':['Not enough bag space','バッグの空き不足','背包空间不足'],
 '비우거나 아래에서 가방을 확장하세요.':['Clear space or expand below.','空けるか下で拡張してください。','请清理或在下方扩容。'],
-'확률':['Rates','確率','概率'],'30회 천장 전설 보장 (현재':['Legendary pity at 30 (now ','30回天井で伝説保証（現在','30抽保底传说（当前'],
+'확률':['Rates','確率','概率'],'확률 보기':['View odds','確率を見る','查看概率'],
+'10연차 영웅 이상 1개 보장 · 30회째 전설 확정':['10 pulls: 1 Hero+ guaranteed · Legendary at pull 30','10連で英雄以上1個保証 · 30回目で伝説確定','十连保底1个英雄以上 · 第30抽传说必得'],
+'10회 뽑기 영웅 이상 1개 보장':['10 pulls guarantee 1 Hero+','10連は英雄以上1個保証','十连保底1个英雄以上'],'30회 천장 전설 보장 (현재':['Legendary pity at 30 (now ','30回天井で伝説保証（現在','30抽保底传说（当前'],
 '추천 레벨':['Rec. Level','推奨レベル','推荐等级'],'몬스터':['Monsters','モンスター','怪物'],'마리':['','体','只'],
 '클리어 보상':['Clear Rewards','クリア報酬','通关奖励'],'등장:':['Enemies:','登場:','登场：'],'다음:':['Next:','次:','下一关：'],
 '처치':['Defeated','撃破','击杀'],'보스':['Boss','ボス','Boss'],'중간보스':['Mid-boss','中ボス','中Boss'],
@@ -1135,7 +1378,12 @@ const I18N_DICT = {
 '🪙 골드 5,000개를 받았어요!':['🪙 Received 5,000 gold!','🪙 ゴールド5,000獲得！','🪙 获得5,000金币！'],
 '💎 보석 충전은 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.':['💎 Gem top-up is coming soon. It will open once real payments are connected.','💎 ジェム購入は準備中です。決済連携後に開きます。','💎 宝石充值为即将上线。接入真实支付后开放。'],
 '🎁 패키지 구매는 출시 준비 중이에요. 실제 결제가 연결되면 열립니다.':['🎁 Package purchases are coming soon. They will open once real payments are connected.','🎁 パック購入は準備中です。決済連携後に開きます。','🎁 礼包购买为即将上线。接入真实支付后开放。'],
-'📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.':['📺 Ad rewards are coming soon. They will open once real ads are connected.','📺 広告視聴報酬は準備中です。広告連携後に開きます。','📺 广告观看奖励为即将上线。接入真实广告后开放。'],
+'📺 광고 보고 전체 초기화':['📺 Watch an ad to refill','📺 広告を見て全回復','📺 看广告全部恢复'],
+'광고를 끝까지 시청하면 스태미나가 가득 찹니다.':['Watch the ad to the end to fill your stamina.','広告を最後まで視聴するとスタミナが満タンになります。','观看到最后即可将体力补满。'],
+'광고 불러오는 중…':['Loading ad…','広告を読み込み中…','广告加载中…'],
+'광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.':['Could not load the ad. Please try again in a moment.','広告を読み込めませんでした。しばらくしてからもう一度お試しください。','无法加载广告。请稍后再试。'],
+'광고를 끝까지 시청해야 보상이 지급돼요.':['Watch the ad to the end to get the reward.','報酬を受け取るには広告を最後まで視聴してください。','需要完整观看广告才能获得奖励。'],
+'📺 광고 시청 완료! ⚡ 스태미나 초기화 완료! 다시 입장해 주세요.':['📺 Ad complete! ⚡ Stamina refilled! You can enter again.','📺 広告視聴完了！⚡ スタミナ全回復！もう一度入場できます。','📺 广告观看完成！⚡ 体力已回满！可以再次入场了。'],
 '아래에서 충전하거나 스테이지 첫 클리어·보스 처치로 모을 수 있어요.':['Charge below or earn from first clears/boss kills.','下で購入するか初クリア・ボス撃破で集めよう。','可在下方充值，或通过首通/Boss击杀获得。'],
 '으로 확장됐어요!':[' slots!','枠に拡張！','格！'],'🎒 가방이':['🎒 Bag expanded to ','🎒 バッグが','🎒 背包扩容至'],
 '정말 판매?':['Really sell?','本当に売却？','确定出售？'],'개를 팔까요? 한 번 더 누르면 판매돼요.':[' items? Tap again to sell.','個を売る？もう一度タップで売却。','件？再点一次出售。'],
@@ -1423,12 +1671,12 @@ function renderStamina() {
     `초기화하면 <b>⚡ ${STAMINA_MAX}</b>까지 가득 차요.`;
   $('stamina-msg').textContent = staminaHint || (full ? '이미 가득 찼어요'
     : staminaNeed > cur ? `입장에 ⚡ ${staminaNeed} 필요해요. 현재 ⚡ ${cur}라 ⚡ ${staminaNeed - cur} 부족해요.` : '');
-  // 광고 초기화 — P0 패치: 출시 준비 중(눌러도 안내만 표시, 스태미나 지급 없음)
-  const adBtn = $('btn-stamina-ad');
-  adBtn.textContent = '📺 광고 보고 전체 초기화 · 출시 준비 중';
-  adBtn.classList.add('locked');
-  adBtn.disabled = full;
-  $('stamina-ad-note').textContent = '광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.';
+  // 광고 초기화 (v3.0.7): AdMob 보상형 광고 — Rewarded 콜백이 왔을 때만 스태미나를 지급한다.
+  const adBtn = $('btn-stamina-ad'), adBusy = AdSys.rewardBusy();
+  adBtn.textContent = adBusy ? '광고 불러오는 중…' : '📺 광고 보고 전체 초기화';
+  adBtn.classList.remove('locked');
+  adBtn.disabled = full || adBusy;
+  $('stamina-ad-note').textContent = '광고를 끝까지 시청하면 스태미나가 가득 찹니다.';
   const paidBtn = $('btn-stamina-paid');
   paidBtn.textContent = `💎 ${STAMINA_REFILL_GEMS}으로 전체 초기화`;
   paidBtn.disabled = full || save.gems < STAMINA_REFILL_GEMS;
@@ -1453,13 +1701,41 @@ function afterStaminaRefill(msg) {
   if (G.screen === 'lobby') buildStageCards();
   toast(msg, 3000);
 }
-/* P0 패치: 광고 시청 보상은 출시 준비 중 — 버튼을 눌러도 안내만 하고 스태미나를 지급하지 않는다. */
-function lockedAdNotice() {
-  AudioSys.sfx('click');
-  staminaHint = '📺 광고 시청 보상은 출시 준비 중이에요. 실제 광고가 연결되면 열립니다.';
-  renderStamina();
-  toast(staminaHint, 3200);
+/* v3.0.7: 확률형 아이템(장비 뽑기·장비 강화) 확률 공개 — 공식 확률표 페이지를 인앱 브라우저로 열고 닫으면 게임으로 복귀
+   · 우선순위 1(Android APK): @capacitor/browser — Android Chrome Custom Tab(별도 액티비티).
+     상단 ✕ 를 누르면 액티비티가 끝나고 게임 WebView 는 그대로 살아 있어 즉시 인게임으로 돌아온다.
+     Custom Tab 이 동안 앱은 백그라운드 상태가 되므로 기존 appStateChange/onPause 훅이 BGM·SFX 를 즉시 정지하고, 복귀 시 재개한다.
+   · 웹 미리보기: window.open(_blank) 새 탭. 그 외 실패 시 외부 URL 로 이동(브라우저/시스템 링크 폴백). */
+const RATES_URL = 'https://jinguni.com/rates/dungeon-blaze/';
+/* 대만(번체) 고정 문구 — 기회형 상품 고지. 번체 로케일을 따로 열 때도 이 문구를 그대로 유지한다. */
+const RATES_TW_NOTICE = '此為機會中獎商品，消費者購買或參與活動不代表即可獲得特定商品。';
+function browserPlugin() {
+  try {
+    const cap = window.Capacitor;
+    if (!cap || !cap.Plugins) return null;
+    if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return null;
+    const B = cap.Plugins.Browser;
+    return (B && typeof B.open === 'function') ? B : null;
+  } catch (e) { return null; }
 }
+function openRates() {
+  AudioSys.sfx('click');
+  const B = browserPlugin();
+  if (B) {
+    try {
+      const p = B.open({ url: RATES_URL, presentationStyle: 'fullscreen', toolbarColor: '#0d0a1e' });
+      if (p && p.catch) p.catch(() => { try { window.location.href = RATES_URL; } catch (e) {} });
+      return;   // Custom Tab → ✕ 닫기 시 액티비티 종료, 게임 상태 그대로 복귀
+    } catch (e) {}
+  }
+  try {
+    const w = window.open(RATES_URL, '_blank', 'noopener');
+    if (w) return;
+  } catch (e) {}
+  try { window.location.href = RATES_URL; } catch (e) {}
+}
+
+/* v3.0.7: 광고 시청 보상은 AdSys.rewardStamina() 가 처리한다 — 광고를 끝까지 시청해 Rewarded 콜백이 왔을 때만 지급. */
 function paidStaminaRefill() {
   if (staminaCur() >= STAMINA_MAX) { renderStamina(); return; }
   if (save.gems < STAMINA_REFILL_GEMS) { renderStamina(); return; }
@@ -1697,6 +1973,7 @@ function show(id) {
   ['screen-title', 'screen-job', 'screen-hub', 'screen-lobby', 'screen-inv', 'screen-shop', 'screen-result', 'screen-dead']
     .forEach(s => $(s).classList.toggle('hidden', s !== id));
   $('hud').classList.toggle('hidden', !(G.screen === 'game'));
+  AdSys.onScreen(id);   // v3.0.7: 허브(메인 로비)에서만 배너 광고 표시
 }
 let STAGE_ROT=0, STAGE_SCALE=1, RENDER_SCALE=1.5;   // 캔버스 백킹 배율(기기 픽셀에 맞춰 fitStage에서 조정)
 function fitStage() {
@@ -2820,7 +3097,7 @@ function stageClear() {
     const nd = diffUnlocked(st.index + 1, G.diff) ? G.diff : maxUnlockedDiff(st.index + 1);
     $('btn-result-next').textContent = `다음: ${STAGES[st.index + 1].shortName} ${STAGES[st.index + 1].name.split('—')[0]} (${DIFFS[nd].name}) · ⚡ ${STAMINA_COST} ▶`;
   }
-  setTimeout(() => { G.screen = 'result'; show('screen-result'); }, 700);
+  setTimeout(() => { G.screen = 'result'; show('screen-result'); AdSys.onStageCleared(); }, 700);
 }
 function addToInventory(item, ch) {
   const owner = ch || G.player.ch;
@@ -7588,6 +7865,13 @@ function renderShop() {
   $('shop-msg').textContent = shopMsg;
   $('gacha-rates').textContent =
     `확률 ${RARITIES.map((r, i) => `${r} ${GACHA_WEIGHTS[i]}%`).join(' · ')} · 30회 천장 전설 보장 (현재 ${save.gachaPity}/30) · 가방 ${ch.inventory.length}/${invCap()}`;
+  $('gacha-rates-note').textContent = '10연차 영웅 이상 1개 보장 · 30회째 전설 확정';
+  const legal = $('gacha-legal');
+  if (legal) {
+    const tw = curLang() === 'zh';
+    legal.classList.toggle('hidden', !tw);
+    legal.textContent = tw ? RATES_TW_NOTICE : '';
+  }
   $('btn-gacha-1').disabled = gachaRevealing || save.gems < GACHA_COST[1];
   $('btn-gacha-10').disabled = gachaRevealing || save.gems < GACHA_COST[10];
   // 뽑기 결과는 팝업에서만 보여준다 — 상점 본문에는 남기지 않음
@@ -8289,7 +8573,7 @@ $('lobby-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); ope
 $('shop-stamina').onclick = () => { AudioSys.init(); AudioSys.sfx('click'); openStamina(0); };
 $('btn-stamina-close').onclick = () => { AudioSys.sfx('click'); closeStamina(); };
 $('btn-stamina-ok').onclick = () => { AudioSys.sfx('click'); closeStamina(); };
-$('btn-stamina-ad').onclick = () => lockedAdNotice();   // P0 패치: 광고 보상 출시 준비 중(지급 없음)
+$('btn-stamina-ad').onclick = () => AdSys.rewardStamina();   // v3.0.7: AdMob 보상형 광고
 $('btn-stamina-paid').onclick = () => paidStaminaRefill();
 $('btn-stamina-shop').onclick = () => {
   closeStamina(); closeSpecial(); closeForge();
@@ -8307,6 +8591,9 @@ document.querySelectorAll('#forge-mode .forge-mode-btn').forEach(b =>
 document.querySelectorAll('#forge-craft-btns button').forEach(b =>
   b.onclick = () => { AudioSys.init(); craftItem(b.dataset.slot); });
 $('btn-enhance').onclick = () => { AudioSys.init(); enhanceSelected(); };
+/* v3.0.7: 확률형 아이템 확률 공개 링크(뽑기·강화) */
+$('btn-rates-gacha').onclick = () => openRates();
+$('btn-rates-forge').onclick = () => openRates();
 $('btn-inv-shop').onclick = () => openShop('inv');
 $('btn-shop-inv').onclick = () => openInventory(shopFrom === 'inv' ? invFrom : shopFrom);
 $('btn-shop-close').onclick = closeShop;
@@ -8328,15 +8615,15 @@ $('btn-full').onclick = () => {
   }).catch(() => {});
 };
 $('btn-exit').onclick = () => { AudioSys.stopBgm(); AudioSys.stopAllSfx(); gotoHub(); };
-$('btn-result-lobby').onclick = gotoHub;
-$('btn-result-next').onclick = () => {
+$('btn-result-lobby').onclick = () => AdSys.interstitialThen(gotoHub);
+$('btn-result-next').onclick = () => AdSys.interstitialThen(() => {
   if (G.stage && G.stage.special) {
     if (specialLeft(G.stage.special) > 0) startSpecial(G.stage.special);
     else { gotoHub(); openSpecial(); }
     return;
   }
   const n = Math.min(39, G.stageIdx + 1); startGame(n, diffUnlocked(n, G.diff) ? G.diff : maxUnlockedDiff(n));
-};
+});
 $('btn-dead-lobby').onclick = gotoHub;
 $('btn-dead-retry').onclick = () => {
   if (G.stage && G.stage.special) {
@@ -8371,6 +8658,7 @@ try {
   const _CapApp = _Cap && ((_Cap.Plugins && _Cap.Plugins.App) || (_Cap.registerPlugin && _Cap.registerPlugin('App')));
   if (_CapApp && _CapApp.addListener) {
     _CapApp.addListener('appStateChange', st => {
+      AdSys._appActive = !(st && st.isActive === false);
       if (st && st.isActive === false) { AudioSys.suspendForBackground(); persist(); }
       else { AudioSys.resumeFromBackground(); }
     });

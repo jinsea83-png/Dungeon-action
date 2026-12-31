@@ -818,6 +818,19 @@ input:focus{border-color:#ffd76a}
 .stamina-panel .gold-btn{width:100%}
 .stamina-ad-btn{background:linear-gradient(180deg,#7ae08f,#2ea84d);border-color:#d8ffd8;color:#06280f;font-size:18px}
 .stamina-ad-btn.locked{background:linear-gradient(180deg,#8a83a8,#4a4566);border-color:#cfc8ea;color:#f1ecff;font-size:16px;opacity:.88}
+.stamina-ad-btn:disabled{opacity:.5}
+/* v3.0.7: 확률형 아이템 확률 공개(게임산업법 제33조 등) — 공식 확률표 링크 */
+.rates-row{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.rates-link{padding:5px 11px;border-radius:8px;border:1.5px solid #8fb7ff;cursor:pointer;
+  background:linear-gradient(180deg,#16294f,#0c1836);color:#dbeaff;font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap}
+.rates-link:hover{filter:brightness(1.25)}
+.rates-note{font-size:11.5px;color:#b7a8e8}
+#gacha-rates,.rates-note{word-break:keep-all;overflow-wrap:break-word}   /* 한글 단어 중간(예: '가 방') 줄바꿈 방지 */
+.rates-legal{display:block;margin-top:3px;font-size:11px;line-height:1.42;color:#a99fd0}
+/* v3.0.7: AdMob 배너(하단 중앙)가 표시되는 동안 허브 하단 UI 가 가리지 않게 공간을 비워 둔다 */
+#screen-hub.ad-banner-on #hub-menu{bottom:calc(14px + var(--ad-banner-h,0px))}
+#screen-hub.ad-banner-on #hub-hero{bottom:var(--ad-banner-h,0px)}
+#screen-hub.ad-banner-on #btn-hub-jobchange{bottom:calc(14px + var(--ad-banner-h,0px))}
 .stamina-paid-btn{background:linear-gradient(180deg,#7ae0ff,#1f6fd9);border-color:#d9f4ff;color:#06283d;font-size:18px}
 .stamina-panel .gold-btn:disabled{opacity:.42;cursor:default;filter:grayscale(.65)}
 .stamina-note{color:#b7a8e8;font-size:12px;line-height:1.45;margin-top:-4px}

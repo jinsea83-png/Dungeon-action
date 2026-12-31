@@ -1,6 +1,6 @@
 {
  "static": {
-  "index_bytes": 9881697,
+  "index_bytes": 9900864,
   "under_10mb_decimal": true,
   "under_10mib": true,
   "css_back_hub_rule": true,
@@ -666,10 +666,10 @@
   "server_up": true,
   "available": true,
   "host": {
-   "text": "방 코드 K32BZ — 친구에게 알려주세요! (최대 4인)",
-   "html": "방 코드 <b>K32BZ</b> — 친구에게 알려주세요! (최대 4인)",
+   "text": "방 코드 JEHFG — 친구에게 알려주세요! (최대 4인)",
+   "html": "방 코드 <b>JEHFG</b> — 친구에게 알려주세요! (최대 4인)",
    "party": {
-    "roomId": "K32BZ",
+    "roomId": "JEHFG",
     "playerId": "p1",
     "host": true,
     "es": true
@@ -679,9 +679,9 @@
    ]
   },
   "guest": {
-   "text": "방 K32BZ에 입장했어요. 방장이 시작하면 함께 출발합니다!",
+   "text": "방 JEHFG에 입장했어요. 방장이 시작하면 함께 출발합니다!",
    "party": {
-    "roomId": "K32BZ",
+    "roomId": "JEHFG",
     "host": false,
     "es": true
    },

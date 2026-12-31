@@ -6,6 +6,8 @@
  2) values/styles.xml    : 몰입형 전체화면(상태바/내비바 투명, 노치 shortEdges, windowBackground #15233F)
  3) values/strings.xml   : 앱 이름 '벨라노어 연대기' / 패키지 com.vellanor.chronicle
  4) 앱 아이콘            : resources/icon.png → mipmap-* (ic_launcher / round / foreground + adaptive-icon)
+ 4-1) AdMob(v3.0.7)      : AndroidManifest.xml <application> 에 com.google.android.gms.ads.APPLICATION_ID meta-data
+                           (release 기본 = 실제 App ID · DB_ADMOB_TEST_UNITS=1 테스트 빌드 = Google 샘플 App ID)
  5) 스플래시(v2.7)       : resources/splash.png(2560×1440 16:9 풀블리드 마스터) → drawable-land-*/splash.png(16:9 전체 아트)
                            + drawable/splash.png(정사각 폴백) + drawable-port-*/splash.png(9:16 폴백)
                            resources/splash_icon.png(완전 투명) → drawable-*/splash_icon.png — Android 12+ 시스템 스플래시는
@@ -24,6 +26,10 @@ APP_NAME = '던전 블레이즈'
 PKG = 'com.dungeonblaze.game'
 BG = '#0d0a1e'
 BG_DARK = '#0a0818'
+# v3.0.7: AdMob App ID — release 기본은 AdMob 콘솔 발급 실제 App ID, DB_ADMOB_TEST_UNITS=1 테스트 빌드만 Google 샘플 App ID
+ADMOB_APP_ID = 'ca-app-pub-3736330351683946~9941764037'
+ADMOB_SAMPLE_APP_ID = 'ca-app-pub-3940256099942544~3347511713'
+ADMOB_META_NAME = 'com.google.android.gms.ads.APPLICATION_ID'
 
 def resolve_root(argv):
     for a in argv:
@@ -35,6 +41,7 @@ ROOT = resolve_root(sys.argv[1:])
 ANDROID = ROOT / 'android'
 RES = ANDROID / 'app' / 'src' / 'main' / 'res'
 MANIFEST = ANDROID / 'app' / 'src' / 'main' / 'AndroidManifest.xml'
+GRADLE = ANDROID / 'app' / 'build.gradle'   # v3.0.7: 릴리스 서명·debuggable 설정 대상 (이전에 정의 누락으로 NameError)
 ICON = ROOT / 'resources' / 'icon.png'
 SPLASH = ROOT / 'resources' / 'splash.png'            # v2.6: 2732×2732 정사각 스플래시 마스터
 SPLASH_ICON = ROOT / 'resources' / 'splash_icon.png'  # v2.6: Android 12+ windowSplashScreenAnimatedIcon (1024, 투명 여백 크레스트)
@@ -73,8 +80,10 @@ def patch_manifest():
         s = re.sub(r'<application\b', '<application\n        android:hardwareAccelerated="true"', s, count=1)
     # 보안: allowBackup=false · debuggable 제거
     s = patch_release_manifest(s)
+    # v3.0.7: AdMob App ID meta-data
+    s = patch_admob_manifest(s)
     MANIFEST.write_text(s, encoding='utf-8')
-    print('[ok] AndroidManifest.xml — sensorLandscape / configChanges / keepScreenOn')
+    print('[ok] AndroidManifest.xml — sensorLandscape / configChanges / keepScreenOn / AdMob APPLICATION_ID')
 
 def patch_styles():
     styles = RES / 'values' / 'styles.xml'
@@ -319,6 +328,20 @@ def patch_release_manifest(s):
     s = re.sub(r'\s*android:debuggable="[^"]*"', '', s)
     return s
 
+def admob_app_id():
+    """release 기본: 실제 AdMob App ID. 테스트 빌드(DB_ADMOB_TEST_UNITS=1): Google 샘플 App ID."""
+    return ADMOB_SAMPLE_APP_ID if os.environ.get('DB_ADMOB_TEST_UNITS', '').strip() == '1' else ADMOB_APP_ID
+
+def patch_admob_manifest(s):
+    """v3.0.7: <application> 안에 AdMob App ID meta-data 를 정확히 1개만 유지한다."""
+    tag = f'<meta-data android:name="{ADMOB_META_NAME}" android:value="{admob_app_id()}" />'
+    pat = re.compile(r'[ \t]*<meta-data\s+android:name="' + re.escape(ADMOB_META_NAME) + r'"[^>]*?/?>(?:</meta-data>)?\n?')
+    s = pat.sub('', s)
+    m = re.search(r'<application\b[^>]*>', s)
+    if m:
+        s = s[:m.end()] + '\n        ' + tag + s[m.end():]
+    return s
+
 def patch_release_gradle():
     """build.gradle: release 서명(환경변수) · debuggable false · minify/shrink false."""
     if not GRADLE.exists():
@@ -379,13 +402,14 @@ MOCK_STRINGS = '''<?xml version="1.0" encoding="utf-8"?>
 '''
 
 def mock_test():
-    global ROOT, ANDROID, RES, MANIFEST, ICON, SPLASH, SPLASH_ICON
+    global ROOT, ANDROID, RES, MANIFEST, GRADLE, ICON, SPLASH, SPLASH_ICON
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='dungeon-blaze-android-mock-'))
     try:
         ROOT = tmp
         ANDROID = tmp / 'android'
         RES = ANDROID / 'app' / 'src' / 'main' / 'res'
         MANIFEST = ANDROID / 'app' / 'src' / 'main' / 'AndroidManifest.xml'
+        GRADLE = ANDROID / 'app' / 'build.gradle'
         ICON = tmp / 'resources' / 'icon.png'
         SPLASH = tmp / 'resources' / 'splash.png'
         SPLASH_ICON = tmp / 'resources' / 'splash_icon.png'
@@ -426,6 +450,8 @@ def mock_test():
         assert 'android:keepScreenOn="true"' in m, 'keepScreenOn 누락'
         assert 'android:hardwareAccelerated="true"' in m, 'hardwareAccelerated 누락'
         assert 'orientation|keyboardHidden' in m and 'density|fontScale' in m, 'configChanges 누락'
+        assert f'android:name="{ADMOB_META_NAME}"' in m and f'android:value="{admob_app_id()}"' in m, 'AdMob APPLICATION_ID meta-data 누락'
+        assert m.count(f'android:name="{ADMOB_META_NAME}"') == 1, 'AdMob APPLICATION_ID meta-data 중복'
         st = (RES / 'values' / 'styles.xml').read_text(encoding='utf-8')
         assert 'windowFullscreen' in st and BG in st and 'shortEdges' in st, 'styles 누락'
         sr = (RES / 'values' / 'strings.xml').read_text(encoding='utf-8')
@@ -448,6 +474,7 @@ def mock_test():
         assert 'android:background' in st and '@drawable/splash' in st, '레거시 스플래시 background 누락'
         # idempotency — 두 번째 실행에서도 항목이 중복 삽입되지 않는다
         patch_manifest(); patch_styles(); patch_strings(); make_icons(); make_splashes(); make_splash_icons(); install_mainactivity()
+        assert MANIFEST.read_text(encoding='utf-8').count(f'android:name="{ADMOB_META_NAME}"') == 1, 'AdMob APPLICATION_ID meta-data 중복 삽입'
         st2 = (RES / 'values' / 'styles.xml').read_text(encoding='utf-8')
         ET.parse(RES / 'values' / 'styles.xml')
         for k in SPLASH_STYLE_ITEMS:

@@ -2,8 +2,8 @@
  "checks": {
   "static": {
    "size": {
-    "index_bytes": 9881697,
-    "index_mib": 9.42,
+    "index_bytes": 9900864,
+    "index_mib": 9.44,
     "under_10mb_mib": true,
     "under_10mb_decimal": true
    },
@@ -129,7 +129,7 @@
     "w": 880,
     "h": 760,
     "sampled": 18076,
-    "opaque": 5116,
+    "opaque": 5112,
     "rect": [
      35,
      208,
@@ -463,9 +463,9 @@
     "baseMult": 5.8
    },
    "during": {
-    "kills": 1,
+    "kills": 2,
     "enemies": 3,
-    "hp": 360,
+    "hp": 354,
     "mp": 120
    },
    "after_exit": "hub",
@@ -603,7 +603,7 @@
     "screen": "hub",
     "trackKey": "hub",
     "src": "assets/audio/hub.mp3",
-    "curSrc": "http://127.0.0.1:36111/assets/audio/hub.mp3",
+    "curSrc": "http://127.0.0.1:44059/assets/audio/hub.mp3",
     "paused": false,
     "readyState": 4,
     "duration": 81,
@@ -641,13 +641,13 @@
     "dungeon": "forest",
     "trackKey": "forest",
     "src": "assets/audio/forest.mp3",
-    "curSrc": "http://127.0.0.1:36111/assets/audio/forest.mp3",
+    "curSrc": "http://127.0.0.1:44059/assets/audio/forest.mp3",
     "paused": false,
     "readyState": 4,
     "duration": 77.5,
     "loop": true,
     "volume": 0.55,
-    "currentTime": 4.17,
+    "currentTime": 4,
     "musicTimer": false
    },
    "back_hub": {
@@ -1118,12 +1118,12 @@
       "gold": 24680,
       "inventory": [
        {
-        "uid": 11694,
+        "uid": 66998,
         "slot": "acc",
         "rarity": 2,
         "tier": 6,
-        "kind": "목걸이",
-        "name": "수정 수호자 목걸이",
+        "kind": "반지",
+        "name": "수정 수호자 반지",
         "stats": {
          "atk": 18,
          "crit": 8,
@@ -1132,7 +1132,7 @@
         "setId": 1
        },
        {
-        "uid": 11695,
+        "uid": 66999,
         "slot": "weapon",
         "rarity": 2,
         "tier": 6,
@@ -1146,12 +1146,12 @@
         "setId": 1
        },
        {
-        "uid": 11696,
+        "uid": 67000,
         "slot": "armor",
         "rarity": 2,
         "tier": 6,
-        "kind": "투구",
-        "name": "수정 수호자 투구",
+        "kind": "판금갑옷",
+        "name": "수정 수호자 판금갑옷",
         "stats": {
          "hp": 221,
          "def": 9,
@@ -1160,12 +1160,12 @@
         "setId": 1
        },
        {
-        "uid": 11697,
+        "uid": 67001,
         "slot": "acc",
         "rarity": 2,
         "tier": 6,
-        "kind": "팔찌",
-        "name": "수정 수호자 팔찌",
+        "kind": "반지",
+        "name": "수정 수호자 반지",
         "stats": {
          "atk": 18,
          "crit": 8,
@@ -1174,12 +1174,12 @@
         "setId": 1
        },
        {
-        "uid": 11698,
+        "uid": 67002,
         "slot": "weapon",
         "rarity": 3,
         "tier": 5,
-        "kind": "창",
-        "name": "✧영웅의 숲의 파수꾼 창",
+        "kind": "둔기",
+        "name": "✧영웅의 숲의 파수꾼 둔기",
         "stats": {
          "atk": 64,
          "crit": 6,
@@ -1189,12 +1189,12 @@
         "setId": 0
        },
        {
-        "uid": 11699,
+        "uid": 67003,
         "slot": "armor",
         "rarity": 1,
         "tier": 4,
-        "kind": "가죽옷",
-        "name": "숲의 파수꾼 가죽옷",
+        "kind": "투구",
+        "name": "숲의 파수꾼 투구",
         "stats": {
          "hp": 119,
          "def": 5
@@ -1202,12 +1202,12 @@
         "setId": 0
        },
        {
-        "uid": 11700,
+        "uid": 67004,
         "slot": "acc",
         "rarity": 2,
         "tier": 3,
-        "kind": "부적",
-        "name": "수정 수호자 부적",
+        "kind": "팔찌",
+        "name": "수정 수호자 팔찌",
         "stats": {
          "atk": 11,
          "crit": 8,
@@ -1216,7 +1216,7 @@
         "setId": 1
        },
        {
-        "uid": 11701,
+        "uid": 67005,
         "slot": "potion",
         "rarity": 0,
         "tier": 0,
@@ -1225,7 +1225,7 @@
         "count": 1
        },
        {
-        "uid": 11702,
+        "uid": 67006,
         "slot": "potion",
         "rarity": 0,
         "tier": 0,
@@ -1236,12 +1236,12 @@
       ],
       "equip": {
        "weapon": {
-        "uid": 11692,
+        "uid": 66996,
         "slot": "weapon",
         "rarity": 2,
         "tier": 6,
-        "kind": "창",
-        "name": "수정 수호자 창",
+        "kind": "지팡이",
+        "name": "수정 수호자 지팡이",
         "stats": {
          "atk": 52,
          "crit": 4,
@@ -1251,12 +1251,12 @@
         "plus": 2
        },
        "armor": {
-        "uid": 11693,
+        "uid": 66997,
         "slot": "armor",
         "rarity": 2,
         "tier": 6,
-        "kind": "망토",
-        "name": "수정 수호자 망토",
+        "kind": "로브",
+        "name": "수정 수호자 로브",
         "stats": {
          "hp": 221,
          "def": 9,
@@ -1303,7 +1303,7 @@
     "stamina": {
      "cur": 17,
      "adDate": "2026-12-29",
-     "lastAt": 1798657715907
+     "lastAt": 1798693071505
     },
     "skillLv": {
      "swordsman": [
@@ -1347,12 +1347,12 @@
        "gold": 24680,
        "inventory": [
         {
-         "uid": 11694,
+         "uid": 66998,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "목걸이",
-         "name": "수정 수호자 목걸이",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -1361,7 +1361,7 @@
          "setId": 1
         },
         {
-         "uid": 11695,
+         "uid": 66999,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
@@ -1375,12 +1375,12 @@
          "setId": 1
         },
         {
-         "uid": 11696,
+         "uid": 67000,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "투구",
-         "name": "수정 수호자 투구",
+         "kind": "판금갑옷",
+         "name": "수정 수호자 판금갑옷",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -1389,12 +1389,12 @@
          "setId": 1
         },
         {
-         "uid": 11697,
+         "uid": 67001,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "팔찌",
-         "name": "수정 수호자 팔찌",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -1403,12 +1403,12 @@
          "setId": 1
         },
         {
-         "uid": 11698,
+         "uid": 67002,
          "slot": "weapon",
          "rarity": 3,
          "tier": 5,
-         "kind": "창",
-         "name": "✧영웅의 숲의 파수꾼 창",
+         "kind": "둔기",
+         "name": "✧영웅의 숲의 파수꾼 둔기",
          "stats": {
           "atk": 64,
           "crit": 6,
@@ -1418,12 +1418,12 @@
          "setId": 0
         },
         {
-         "uid": 11699,
+         "uid": 67003,
          "slot": "armor",
          "rarity": 1,
          "tier": 4,
-         "kind": "가죽옷",
-         "name": "숲의 파수꾼 가죽옷",
+         "kind": "투구",
+         "name": "숲의 파수꾼 투구",
          "stats": {
           "hp": 119,
           "def": 5
@@ -1431,12 +1431,12 @@
          "setId": 0
         },
         {
-         "uid": 11700,
+         "uid": 67004,
          "slot": "acc",
          "rarity": 2,
          "tier": 3,
-         "kind": "부적",
-         "name": "수정 수호자 부적",
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
          "stats": {
           "atk": 11,
           "crit": 8,
@@ -1445,7 +1445,7 @@
          "setId": 1
         },
         {
-         "uid": 11701,
+         "uid": 67005,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1454,7 +1454,7 @@
          "count": 1
         },
         {
-         "uid": 11702,
+         "uid": 67006,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1465,12 +1465,12 @@
        ],
        "equip": {
         "weapon": {
-         "uid": 11692,
+         "uid": 66996,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "창",
-         "name": "수정 수호자 창",
+         "kind": "지팡이",
+         "name": "수정 수호자 지팡이",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -1480,12 +1480,12 @@
          "plus": 2
         },
         "armor": {
-         "uid": 11693,
+         "uid": 66997,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "망토",
-         "name": "수정 수호자 망토",
+         "kind": "로브",
+         "name": "수정 수호자 로브",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -1533,7 +1533,7 @@
      "stamina": {
       "cur": 17,
       "adDate": "2026-12-29",
-      "lastAt": 1798657715907
+      "lastAt": 1798693071505
      },
      "skillLv": {
       "swordsman": [
@@ -1575,12 +1575,12 @@
        "gold": 24680,
        "inventory": [
         {
-         "uid": 11694,
+         "uid": 66998,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "목걸이",
-         "name": "수정 수호자 목걸이",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -1589,7 +1589,7 @@
          "setId": 1
         },
         {
-         "uid": 11695,
+         "uid": 66999,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
@@ -1603,12 +1603,12 @@
          "setId": 1
         },
         {
-         "uid": 11696,
+         "uid": 67000,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "투구",
-         "name": "수정 수호자 투구",
+         "kind": "판금갑옷",
+         "name": "수정 수호자 판금갑옷",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -1617,12 +1617,12 @@
          "setId": 1
         },
         {
-         "uid": 11697,
+         "uid": 67001,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "팔찌",
-         "name": "수정 수호자 팔찌",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -1631,12 +1631,12 @@
          "setId": 1
         },
         {
-         "uid": 11698,
+         "uid": 67002,
          "slot": "weapon",
          "rarity": 3,
          "tier": 5,
-         "kind": "창",
-         "name": "✧영웅의 숲의 파수꾼 창",
+         "kind": "둔기",
+         "name": "✧영웅의 숲의 파수꾼 둔기",
          "stats": {
           "atk": 64,
           "crit": 6,
@@ -1646,12 +1646,12 @@
          "setId": 0
         },
         {
-         "uid": 11699,
+         "uid": 67003,
          "slot": "armor",
          "rarity": 1,
          "tier": 4,
-         "kind": "가죽옷",
-         "name": "숲의 파수꾼 가죽옷",
+         "kind": "투구",
+         "name": "숲의 파수꾼 투구",
          "stats": {
           "hp": 119,
           "def": 5
@@ -1659,12 +1659,12 @@
          "setId": 0
         },
         {
-         "uid": 11700,
+         "uid": 67004,
          "slot": "acc",
          "rarity": 2,
          "tier": 3,
-         "kind": "부적",
-         "name": "수정 수호자 부적",
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
          "stats": {
           "atk": 11,
           "crit": 8,
@@ -1673,7 +1673,7 @@
          "setId": 1
         },
         {
-         "uid": 11701,
+         "uid": 67005,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1682,7 +1682,7 @@
          "count": 1
         },
         {
-         "uid": 11702,
+         "uid": 67006,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1693,12 +1693,12 @@
        ],
        "equip": {
         "weapon": {
-         "uid": 11692,
+         "uid": 66996,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "창",
-         "name": "수정 수호자 창",
+         "kind": "지팡이",
+         "name": "수정 수호자 지팡이",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -1708,12 +1708,12 @@
          "plus": 2
         },
         "armor": {
-         "uid": 11693,
+         "uid": 66997,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "망토",
-         "name": "수정 수호자 망토",
+         "kind": "로브",
+         "name": "수정 수호자 로브",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -1761,7 +1761,7 @@
      "stamina": {
       "cur": 17,
       "adDate": "2026-12-29",
-      "lastAt": 1798657715907
+      "lastAt": 1798693071505
      },
      "skillLv": {
       "swordsman": [
@@ -1809,12 +1809,12 @@
     "expectProgress": "⭐ 8/40 · 🏆 13/120",
     "equip": {
      "weapon": {
-      "uid": 11692,
+      "uid": 66996,
       "slot": "weapon",
       "rarity": 2,
       "tier": 6,
-      "kind": "창",
-      "name": "수정 수호자 창",
+      "kind": "지팡이",
+      "name": "수정 수호자 지팡이",
       "stats": {
        "atk": 52,
        "crit": 4,
@@ -1824,12 +1824,12 @@
       "plus": 2
      },
      "armor": {
-      "uid": 11693,
+      "uid": 66997,
       "slot": "armor",
       "rarity": 2,
       "tier": 6,
-      "kind": "망토",
-      "name": "수정 수호자 망토",
+      "kind": "로브",
+      "name": "수정 수호자 로브",
       "stats": {
        "hp": 221,
        "def": 9,
@@ -1851,12 +1851,12 @@
        "gold": 24680,
        "inventory": [
         {
-         "uid": 11694,
+         "uid": 66998,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "목걸이",
-         "name": "수정 수호자 목걸이",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -1865,7 +1865,7 @@
          "setId": 1
         },
         {
-         "uid": 11695,
+         "uid": 66999,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
@@ -1879,12 +1879,12 @@
          "setId": 1
         },
         {
-         "uid": 11696,
+         "uid": 67000,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "투구",
-         "name": "수정 수호자 투구",
+         "kind": "판금갑옷",
+         "name": "수정 수호자 판금갑옷",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -1893,12 +1893,12 @@
          "setId": 1
         },
         {
-         "uid": 11697,
+         "uid": 67001,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "팔찌",
-         "name": "수정 수호자 팔찌",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -1907,12 +1907,12 @@
          "setId": 1
         },
         {
-         "uid": 11698,
+         "uid": 67002,
          "slot": "weapon",
          "rarity": 3,
          "tier": 5,
-         "kind": "창",
-         "name": "✧영웅의 숲의 파수꾼 창",
+         "kind": "둔기",
+         "name": "✧영웅의 숲의 파수꾼 둔기",
          "stats": {
           "atk": 64,
           "crit": 6,
@@ -1922,12 +1922,12 @@
          "setId": 0
         },
         {
-         "uid": 11699,
+         "uid": 67003,
          "slot": "armor",
          "rarity": 1,
          "tier": 4,
-         "kind": "가죽옷",
-         "name": "숲의 파수꾼 가죽옷",
+         "kind": "투구",
+         "name": "숲의 파수꾼 투구",
          "stats": {
           "hp": 119,
           "def": 5
@@ -1935,12 +1935,12 @@
          "setId": 0
         },
         {
-         "uid": 11700,
+         "uid": 67004,
          "slot": "acc",
          "rarity": 2,
          "tier": 3,
-         "kind": "부적",
-         "name": "수정 수호자 부적",
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
          "stats": {
           "atk": 11,
           "crit": 8,
@@ -1949,7 +1949,7 @@
          "setId": 1
         },
         {
-         "uid": 11701,
+         "uid": 67005,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1958,7 +1958,7 @@
          "count": 1
         },
         {
-         "uid": 11702,
+         "uid": 67006,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -1969,12 +1969,12 @@
        ],
        "equip": {
         "weapon": {
-         "uid": 11692,
+         "uid": 66996,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "창",
-         "name": "수정 수호자 창",
+         "kind": "지팡이",
+         "name": "수정 수호자 지팡이",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -1984,12 +1984,12 @@
          "plus": 2
         },
         "armor": {
-         "uid": 11693,
+         "uid": 66997,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "망토",
-         "name": "수정 수호자 망토",
+         "kind": "로브",
+         "name": "수정 수호자 로브",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -2037,7 +2037,7 @@
      "stamina": {
       "cur": 17,
       "adDate": "2026-12-29",
-      "lastAt": 1798657715907
+      "lastAt": 1798693071505
      },
      "skillLv": {
       "swordsman": [
@@ -2079,12 +2079,12 @@
        "gold": 24680,
        "inventory": [
         {
-         "uid": 11694,
+         "uid": 66998,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "목걸이",
-         "name": "수정 수호자 목걸이",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -2093,7 +2093,7 @@
          "setId": 1
         },
         {
-         "uid": 11695,
+         "uid": 66999,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
@@ -2107,12 +2107,12 @@
          "setId": 1
         },
         {
-         "uid": 11696,
+         "uid": 67000,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "투구",
-         "name": "수정 수호자 투구",
+         "kind": "판금갑옷",
+         "name": "수정 수호자 판금갑옷",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -2121,12 +2121,12 @@
          "setId": 1
         },
         {
-         "uid": 11697,
+         "uid": 67001,
          "slot": "acc",
          "rarity": 2,
          "tier": 6,
-         "kind": "팔찌",
-         "name": "수정 수호자 팔찌",
+         "kind": "반지",
+         "name": "수정 수호자 반지",
          "stats": {
           "atk": 18,
           "crit": 8,
@@ -2135,12 +2135,12 @@
          "setId": 1
         },
         {
-         "uid": 11698,
+         "uid": 67002,
          "slot": "weapon",
          "rarity": 3,
          "tier": 5,
-         "kind": "창",
-         "name": "✧영웅의 숲의 파수꾼 창",
+         "kind": "둔기",
+         "name": "✧영웅의 숲의 파수꾼 둔기",
          "stats": {
           "atk": 64,
           "crit": 6,
@@ -2150,12 +2150,12 @@
          "setId": 0
         },
         {
-         "uid": 11699,
+         "uid": 67003,
          "slot": "armor",
          "rarity": 1,
          "tier": 4,
-         "kind": "가죽옷",
-         "name": "숲의 파수꾼 가죽옷",
+         "kind": "투구",
+         "name": "숲의 파수꾼 투구",
          "stats": {
           "hp": 119,
           "def": 5
@@ -2163,12 +2163,12 @@
          "setId": 0
         },
         {
-         "uid": 11700,
+         "uid": 67004,
          "slot": "acc",
          "rarity": 2,
          "tier": 3,
-         "kind": "부적",
-         "name": "수정 수호자 부적",
+         "kind": "팔찌",
+         "name": "수정 수호자 팔찌",
          "stats": {
           "atk": 11,
           "crit": 8,
@@ -2177,7 +2177,7 @@
          "setId": 1
         },
         {
-         "uid": 11701,
+         "uid": 67005,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -2186,7 +2186,7 @@
          "count": 1
         },
         {
-         "uid": 11702,
+         "uid": 67006,
          "slot": "potion",
          "rarity": 0,
          "tier": 0,
@@ -2197,12 +2197,12 @@
        ],
        "equip": {
         "weapon": {
-         "uid": 11692,
+         "uid": 66996,
          "slot": "weapon",
          "rarity": 2,
          "tier": 6,
-         "kind": "창",
-         "name": "수정 수호자 창",
+         "kind": "지팡이",
+         "name": "수정 수호자 지팡이",
          "stats": {
           "atk": 52,
           "crit": 4,
@@ -2212,12 +2212,12 @@
          "plus": 2
         },
         "armor": {
-         "uid": 11693,
+         "uid": 66997,
          "slot": "armor",
          "rarity": 2,
          "tier": 6,
-         "kind": "망토",
-         "name": "수정 수호자 망토",
+         "kind": "로브",
+         "name": "수정 수호자 로브",
          "stats": {
           "hp": 221,
           "def": 9,
@@ -2265,7 +2265,7 @@
      "stamina": {
       "cur": 17,
       "adDate": "2026-12-29",
-      "lastAt": 1798657715907
+      "lastAt": 1798693071505
      },
      "skillLv": {
       "swordsman": [

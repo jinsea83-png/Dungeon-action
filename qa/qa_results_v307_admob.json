@@ -1,0 +1,264 @@
+{
+ "checks": {
+  "ad_static": {
+   "size": {
+    "index_bytes": 9900864,
+    "under_10m_decimal": true,
+    "headroom": 99136,
+    "sha256": "70cb5b615f4ba279dd95880a7d2a7a427d8794768c52a21a987b70ff230ea252"
+   },
+   "units": {
+    "rewarded": true,
+    "interstitial": true,
+    "banner": true,
+    "sample_rewarded": true,
+    "sample_interstitial": true,
+    "sample_banner": true,
+    "app_id_configure": true,
+    "sample_app_id_configure": true,
+    "label_apply": true
+   },
+   "prod_default": true,
+   "no_device_testing": true,
+   "reward_only_on_callback": true,
+   "no_free_grant_paths": true,
+   "wiring": {
+    "button": true,
+    "screen_hook": true,
+    "clear_hook": true,
+    "interstitial_then": true
+   },
+   "audio_block": true,
+   "banner_reserve": true,
+   "ad_i18n": true,
+   "build_guard": true,
+   "pass": true
+  },
+  "ad_rewarded": {
+   "banner_on_hub": {
+    "calls": 1,
+    "arg": {
+     "adId": "ca-app-pub-3736330351683946/9175477274",
+     "isTesting": false,
+     "adSize": "ADAPTIVE_BANNER",
+     "position": "BOTTOM_CENTER",
+     "margin": 0
+    },
+    "adBannerOn": true,
+    "varH": "37.5px"
+   },
+   "ui_before": {
+    "text": "📺 광고 보고 전체 초기화",
+    "disabled": false,
+    "locked": false,
+    "note": "광고를 끝까지 시청하면 스태미나가 가득 찹니다.",
+    "cur": 20
+   },
+   "during_ad": {
+    "calls": [
+     "prepareRewardVideoAd",
+     "showRewardVideoAd"
+    ],
+    "shown": 1,
+    "prepareArg": {
+     "adId": "ca-app-pub-3736330351683946/5619375646",
+     "isTesting": false,
+     "immersiveMode": true
+    },
+    "showing": true,
+    "bgmPaused": true,
+    "blockResume": true,
+    "cur": 20,
+    "busy": true
+   },
+   "after_reward": {
+    "cur": 100,
+    "lsCur": 100,
+    "gems": 300,
+    "msg": "이미 가득 찼어요",
+    "toast": 0
+   },
+   "after_dismiss": {
+    "showing": false,
+    "blockResume": false,
+    "bgmPaused": false,
+    "grantedFlag": true,
+    "cur": 100,
+    "adDisabled": true
+   },
+   "load_fail": {
+    "cur": 30,
+    "msg": "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "prepare": 1,
+    "shown": 0,
+    "busy": false,
+    "disabled": false,
+    "showing": false
+   },
+   "show_fail": {
+    "cur": 40,
+    "msg": "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "shown": 1,
+    "showing": false,
+    "blockResume": false,
+    "bgmPaused": false
+   },
+   "early_close": {
+    "cur": 50,
+    "msg": "광고를 끝까지 시청해야 보상이 지급돼요.",
+    "showing": false,
+    "blockResume": false,
+    "bgmPaused": false
+   },
+   "double_reward": {
+    "cur": 100,
+    "gems": 300,
+    "lsRaw": 100
+   },
+   "errors": [],
+   "pass": true
+  },
+  "ad_fullscreen": {
+   "banner_hidden": {
+    "hide": 1,
+    "adBannerOn": false,
+    "varH": ""
+   },
+   "first_clear": {
+    "prepare": 0,
+    "ready": false
+   },
+   "second_clear": {
+    "prepare": 1,
+    "ready": true,
+    "arg": {
+     "adId": "ca-app-pub-3736330351683946/6618285058",
+     "isTesting": false,
+     "immersiveMode": true
+    }
+   },
+   "bgm_before_interstitial": {
+    "paused": false,
+    "key": "hub"
+   },
+   "interstitial_showing": {
+    "show": 1,
+    "showing": true,
+    "bgmPaused": true,
+    "blockResume": true,
+    "screen": "result"
+   },
+   "interstitial_done": {
+    "screen": "hub",
+    "hubVisible": true,
+    "showing": false,
+    "blockResume": false,
+    "bgmPaused": false,
+    "banner": 1
+   },
+   "errors": [],
+   "pass": true
+  },
+  "ad_no_plugin": {
+   "hub": {
+    "plugin": false,
+    "adBannerOn": false
+   },
+   "click": {
+    "cur": 20,
+    "msg": "광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "busy": false,
+    "showing": false,
+    "disabled": false
+   },
+   "errors": [],
+   "pass": true
+  },
+  "ad_rates": {
+   "static": {
+    "url": true,
+    "gacha_button": true,
+    "forge_button": true,
+    "tw_notice": true,
+    "fallback": true,
+    "browser_plugin": true,
+    "rates_in_notice": true
+   },
+   "shop": {
+    "rates": "확률 일반 20% · 고급 35% · 희귀 28% · 영웅 13% · 전설 4% · 30회 천장 전설 보장 (현재 0/30) · 가방 0/40",
+    "note": "10연차 영웅 이상 1개 보장 · 30회째 전설 확정",
+    "linkVisible": true
+   },
+   "gacha_click": [
+    [
+     "https://jinguni.com/rates/dungeon-blaze/",
+     "_blank",
+     "noopener"
+    ]
+   ],
+   "zh": {
+    "visible": true,
+    "text": "此為機會中獎商品，消費者購買或參與活動不代表即可獲得特定商品。",
+    "lang": "zh-CN"
+   },
+   "ko_legal": {
+    "hidden": true
+   },
+   "forge": {
+    "visible": true,
+    "forgeVisible": true,
+    "detail": ""
+   },
+   "forge_click": [
+    [
+     "https://jinguni.com/rates/dungeon-blaze/",
+     "_blank",
+     "noopener"
+    ]
+   ],
+   "native_browser": {
+    "pluginCalls": [
+     {
+      "url": "https://jinguni.com/rates/dungeon-blaze/",
+      "presentationStyle": "fullscreen",
+      "toolbarColor": "#0d0a1e"
+     }
+    ],
+    "windowOpens": [],
+    "url": "http://127.0.0.1:46079/index.html",
+    "shopVisible": true,
+    "screen": "hub"
+   },
+   "tab_bgm": {
+    "playing": true,
+    "key": "hub"
+   },
+   "tab_paused": {
+    "paused": true
+   },
+   "tab_resumed": {
+    "paused": false,
+    "screen": "hub",
+    "shopVisible": true,
+    "gems": 300,
+    "url": "http://127.0.0.1:46079/index.html"
+   },
+   "errors2": [],
+   "errors": [],
+   "pass": true
+  }
+ },
+ "errors": [],
+ "summary_v307_admob": {
+  "parts": {
+   "ad_static": true,
+   "ad_rewarded": true,
+   "ad_fullscreen": true,
+   "ad_no_plugin": true,
+   "ad_rates": true
+  },
+  "passed": 5,
+  "total": 5,
+  "all_pass": true
+ }
+}

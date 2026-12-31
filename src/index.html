@@ -195,7 +195,9 @@
           <section class="shop-sec gacha-sec">
             <div class="gacha-banner"><div><h3>✨ 장비 뽑기</h3>
               <p>착용 가능한 무기·방어구·장신구가 인벤토리로 바로 들어갑니다.<br>
-              <small id="gacha-rates"></small></p></div>
+              <small id="gacha-rates"></small><br>
+              <span class="rates-row"><button class="rates-link" id="btn-rates-gacha" type="button">확률 보기 ↗</button><small class="rates-note" id="gacha-rates-note"></small></span><br>
+              <small class="rates-legal hidden" id="gacha-legal"></small></p></div>
               <div class="gacha-btns">
                 <button class="gold-btn big" id="btn-gacha-1">1회 뽑기<br><small>💎 30</small></button>
                 <button class="gold-btn big gacha10" id="btn-gacha-10">10회 뽑기<br><small>💎 270 · 영웅 이상 1개 보장</small></button>
@@ -250,7 +252,7 @@
             <div id="forge-result"></div>
           </section>
           <section class="forge-sec">
-            <h3>🔨 장비 강화 <small>+10까지 · 단계마다 스탯 +8% · 실패해도 단계 유지</small></h3>
+            <h3>🔨 장비 강화 <small>+10까지 · 단계마다 스탯 +8% · 실패해도 단계 유지</small> <button class="rates-link" id="btn-rates-forge" type="button">확률 보기 ↗</button></h3>
             <div id="forge-list"></div>
             <p id="forge-enhance-detail"></p>
             <button class="gold-btn big" id="btn-enhance">⚒ 강화하기</button>
@@ -324,15 +326,15 @@
       </div>
     </div>
 
-    <!-- ===== Stamina refill popup (보석 초기화 · 광고 보상은 출시 준비 중) ===== -->
+    <!-- ===== Stamina refill popup (보석 초기화 · AdMob 보상형 광고 초기화) ===== -->
     <div id="screen-stamina" class="screen overlay hidden">
       <div class="panel narrow stamina-panel">
         <div class="panel-head"><h2>⚡ 스태미나</h2><button class="icon-btn" id="btn-stamina-close">✕</button></div>
         <div id="stamina-bar"><i id="stamina-fill"></i><span id="stamina-num">100/100</span></div>
         <p id="stamina-desc"></p>
         <p id="stamina-msg"></p>
-        <button class="gold-btn big stamina-ad-btn locked" id="btn-stamina-ad">📺 광고 보고 전체 초기화 · 출시 준비 중</button>
-        <small class="stamina-note" id="stamina-ad-note"></small>
+        <button class="gold-btn big stamina-ad-btn" id="btn-stamina-ad">📺 광고 보고 전체 초기화</button>
+        <small class="stamina-note" id="stamina-ad-note">광고를 끝까지 시청하면 스태미나가 가득 찹니다.</small>
         <button class="gold-btn big stamina-paid-btn" id="btn-stamina-paid">💎 30으로 전체 초기화</button>
         <small class="stamina-note" id="stamina-paid-note"></small>
         <button class="gold-btn ghost hidden" id="btn-stamina-shop">🛒 보석 충전하러 가기</button>

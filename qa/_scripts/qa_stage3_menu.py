@@ -135,7 +135,9 @@ def run_static():
         'job_ok_to_hub': 'gotoHub()' in src_game and "G.jobFromHub = false; gotoHub();" in src_game,
         'back_hub_button': 'id="btn-back-hub"' in src_idx and '$(\'btn-back-hub\').onclick' in src_game,
         'no_old_back_job_el': 'btn-back-job' not in src_idx,
-        'result_to_hub': "$('btn-result-lobby').onclick = gotoHub;" in src_game and "$('btn-dead-lobby').onclick = gotoHub;" in src_game,
+        # v3.0.7: 결과 화면 '로비로' 는 전면 광고(AdSys.interstitialThen)를 거쳐 허브로 돌아간다
+        'result_to_hub': ("$('btn-result-lobby').onclick = gotoHub;" in src_game or "$('btn-result-lobby').onclick = () => AdSys.interstitialThen(gotoHub);" in src_game)
+                         and "$('btn-dead-lobby').onclick = gotoHub;" in src_game,
     }
     st['hub'] = {
         'tiles': all(x in src_idx for x in ['id="tile-dungeon"', 'id="tile-gear"', 'id="tile-skill"', 'id="tile-shop"']),

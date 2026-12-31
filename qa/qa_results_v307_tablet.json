@@ -1,0 +1,1107 @@
+{
+ "viewports": {
+  "840x960": {
+   "title": {
+    "shot": "qa/screenshots/v307_tablet_840x960_title.png",
+    "m": {
+     "vw": 840,
+     "vh": 960,
+     "docW": 840,
+     "docH": 960,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      150,
+      0,
+      540,
+      960
+     ],
+     "cover": {
+      "w": 540,
+      "h": 960,
+      "vw": 840,
+      "vh": 960,
+      "fillX": 0.643,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "texts": {
+     "start": "block",
+     "logoW": 134
+    }
+   },
+   "hub": {
+    "shot": "qa/screenshots/v307_tablet_840x960_hub.png",
+    "m": {
+     "vw": 840,
+     "vh": 960,
+     "docW": 840,
+     "docH": 960,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      150,
+      0,
+      540,
+      960
+     ],
+     "cover": {
+      "w": 540,
+      "h": 960,
+      "vw": 840,
+      "vh": 960,
+      "fillX": 0.643,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    }
+   },
+   "shop": {
+    "shot": "qa/screenshots/v307_tablet_840x960_shop_gacha.png",
+    "m": {
+     "vw": 840,
+     "vh": 960,
+     "docW": 840,
+     "docH": 960,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      150,
+      0,
+      540,
+      960
+     ],
+     "cover": {
+      "w": 540,
+      "h": 960,
+      "vw": 840,
+      "vh": 960,
+      "fillX": 0.643,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "rates": {
+     "ratesRect": [
+      467,
+      85,
+      499,
+      540
+     ],
+     "btnRect": [
+      431,
+      85,
+      458,
+      177
+     ],
+     "panel": [
+      184,
+      47,
+      656,
+      913
+     ],
+     "overlapRatesBtn": false
+    }
+   },
+   "forge": {
+    "shot": "qa/screenshots/v307_tablet_840x960_forge.png",
+    "m": {
+     "vw": 840,
+     "vh": 960,
+     "docW": 840,
+     "docH": 960,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      150,
+      0,
+      540,
+      960
+     ],
+     "cover": {
+      "w": 540,
+      "h": 960,
+      "vw": 840,
+      "vh": 960,
+      "fillX": 0.643,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "btn": {
+     "rect": [
+      514,
+      442,
+      541,
+      534
+     ],
+     "panel": [
+      184,
+      47,
+      656,
+      913
+     ],
+     "inside": true
+    }
+   },
+   "combat": {
+    "shot": "qa/screenshots/v307_tablet_840x960_combat.png",
+    "m": {
+     "vw": 840,
+     "vh": 960,
+     "docW": 840,
+     "docH": 960,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      150,
+      0,
+      540,
+      960
+     ],
+     "cover": {
+      "w": 540,
+      "h": 960,
+      "vw": 840,
+      "vh": 960,
+      "fillX": 0.643,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "hud": {
+     "stage-title": [
+      655,
+      310,
+      682,
+      650
+     ],
+     "objective": [
+      640,
+      310,
+      655,
+      650
+     ],
+     "party-frames": [
+      622,
+      10,
+      680,
+      217
+     ],
+     "top-right": [
+      636,
+      683,
+      680,
+      950
+     ],
+     "exp-bar": [
+      157,
+      214,
+      173,
+      746
+     ]
+    }
+   },
+   "errors": []
+  },
+  "884x1104": {
+   "title": {
+    "shot": "qa/screenshots/v307_tablet_884x1104_title.png",
+    "m": {
+     "vw": 884,
+     "vh": 1104,
+     "docW": 884,
+     "docH": 1104,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      132,
+      0,
+      621,
+      1104
+     ],
+     "cover": {
+      "w": 621,
+      "h": 1104,
+      "vw": 884,
+      "vh": 1104,
+      "fillX": 0.702,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "texts": {
+     "start": "block",
+     "logoW": 155
+    }
+   },
+   "hub": {
+    "shot": "qa/screenshots/v307_tablet_884x1104_hub.png",
+    "m": {
+     "vw": 884,
+     "vh": 1104,
+     "docW": 884,
+     "docH": 1104,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      132,
+      0,
+      621,
+      1104
+     ],
+     "cover": {
+      "w": 621,
+      "h": 1104,
+      "vw": 884,
+      "vh": 1104,
+      "fillX": 0.702,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    }
+   },
+   "shop": {
+    "shot": "qa/screenshots/v307_tablet_884x1104_shop_gacha.png",
+    "m": {
+     "vw": 884,
+     "vh": 1104,
+     "docW": 884,
+     "docH": 1104,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      132,
+      0,
+      621,
+      1104
+     ],
+     "cover": {
+      "w": 621,
+      "h": 1104,
+      "vw": 884,
+      "vh": 1104,
+      "fillX": 0.702,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "rates": {
+     "ratesRect": [
+      497,
+      98,
+      532,
+      621
+     ],
+     "btnRect": [
+      455,
+      98,
+      486,
+      203
+     ],
+     "panel": [
+      171,
+      54,
+      713,
+      1050
+     ],
+     "overlapRatesBtn": false
+    }
+   },
+   "forge": {
+    "shot": "qa/screenshots/v307_tablet_884x1104_forge.png",
+    "m": {
+     "vw": 884,
+     "vh": 1104,
+     "docW": 884,
+     "docH": 1104,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      132,
+      0,
+      621,
+      1104
+     ],
+     "cover": {
+      "w": 621,
+      "h": 1104,
+      "vw": 884,
+      "vh": 1104,
+      "fillX": 0.702,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "btn": {
+     "rect": [
+      550,
+      508,
+      581,
+      614
+     ],
+     "panel": [
+      171,
+      54,
+      713,
+      1050
+     ],
+     "inside": true
+    }
+   },
+   "combat": {
+    "shot": "qa/screenshots/v307_tablet_884x1104_combat.png",
+    "m": {
+     "vw": 884,
+     "vh": 1104,
+     "docW": 884,
+     "docH": 1104,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      132,
+      0,
+      621,
+      1104
+     ],
+     "cover": {
+      "w": 621,
+      "h": 1104,
+      "vw": 884,
+      "vh": 1104,
+      "fillX": 0.702,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "hud": {
+     "stage-title": [
+      712,
+      357,
+      743,
+      748
+     ],
+     "objective": [
+      695,
+      357,
+      712,
+      748
+     ],
+     "party-frames": [
+      674,
+      12,
+      741,
+      250
+     ],
+     "top-right": [
+      690,
+      785,
+      741,
+      1093
+     ],
+     "exp-bar": [
+      140,
+      246,
+      158,
+      858
+     ]
+    }
+   },
+   "errors": []
+  },
+  "768x1024": {
+   "title": {
+    "shot": "qa/screenshots/v307_tablet_768x1024_title.png",
+    "m": {
+     "vw": 768,
+     "vh": 1024,
+     "docW": 768,
+     "docH": 1024,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      96,
+      -0.0,
+      576,
+      1024
+     ],
+     "cover": {
+      "w": 576,
+      "h": 1024,
+      "vw": 768,
+      "vh": 1024,
+      "fillX": 0.75,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "texts": {
+     "start": "block",
+     "logoW": 143
+    }
+   },
+   "hub": {
+    "shot": "qa/screenshots/v307_tablet_768x1024_hub.png",
+    "m": {
+     "vw": 768,
+     "vh": 1024,
+     "docW": 768,
+     "docH": 1024,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      96,
+      -0.0,
+      576,
+      1024
+     ],
+     "cover": {
+      "w": 576,
+      "h": 1024,
+      "vw": 768,
+      "vh": 1024,
+      "fillX": 0.75,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    }
+   },
+   "shop": {
+    "shot": "qa/screenshots/v307_tablet_768x1024_shop_gacha.png",
+    "m": {
+     "vw": 768,
+     "vh": 1024,
+     "docW": 768,
+     "docH": 1024,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      96,
+      -0.0,
+      576,
+      1024
+     ],
+     "cover": {
+      "w": 576,
+      "h": 1024,
+      "vw": 768,
+      "vh": 1024,
+      "fillX": 0.75,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "rates": {
+     "ratesRect": [
+      435,
+      90,
+      468,
+      576
+     ],
+     "btnRect": [
+      396,
+      90,
+      425,
+      189
+     ],
+     "panel": [
+      133,
+      50,
+      635,
+      974
+     ],
+     "overlapRatesBtn": false
+    }
+   },
+   "forge": {
+    "shot": "qa/screenshots/v307_tablet_768x1024_forge.png",
+    "m": {
+     "vw": 768,
+     "vh": 1024,
+     "docW": 768,
+     "docH": 1024,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      96,
+      -0.0,
+      576,
+      1024
+     ],
+     "cover": {
+      "w": 576,
+      "h": 1024,
+      "vw": 768,
+      "vh": 1024,
+      "fillX": 0.75,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "btn": {
+     "rect": [
+      484,
+      471,
+      513,
+      569
+     ],
+     "panel": [
+      133,
+      50,
+      635,
+      974
+     ],
+     "inside": true
+    }
+   },
+   "combat": {
+    "shot": "qa/screenshots/v307_tablet_768x1024_combat.png",
+    "m": {
+     "vw": 768,
+     "vh": 1024,
+     "docW": 768,
+     "docH": 1024,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      96,
+      -0.0,
+      576,
+      1024
+     ],
+     "cover": {
+      "w": 576,
+      "h": 1024,
+      "vw": 768,
+      "vh": 1024,
+      "fillX": 0.75,
+      "fillY": 1
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "hud": {
+     "stage-title": [
+      635,
+      331,
+      663,
+      693
+     ],
+     "objective": [
+      619,
+      331,
+      635,
+      693
+     ],
+     "party-frames": [
+      599,
+      11,
+      661,
+      231
+     ],
+     "top-right": [
+      614,
+      729,
+      661,
+      1013
+     ],
+     "exp-bar": [
+      103,
+      228,
+      121,
+      796
+     ]
+    }
+   },
+   "errors": []
+  },
+  "1024x768": {
+   "title": {
+    "shot": "qa/screenshots/v307_tablet_1024x768_title.png",
+    "m": {
+     "vw": 1024,
+     "vh": 768,
+     "docW": 1024,
+     "docH": 768,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "cover": {
+      "w": 1024,
+      "h": 576,
+      "vw": 1024,
+      "vh": 768,
+      "fillX": 1,
+      "fillY": 0.75
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "texts": {
+     "start": "block",
+     "logoW": 573
+    }
+   },
+   "hub": {
+    "shot": "qa/screenshots/v307_tablet_1024x768_hub.png",
+    "m": {
+     "vw": 1024,
+     "vh": 768,
+     "docW": 1024,
+     "docH": 768,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "cover": {
+      "w": 1024,
+      "h": 576,
+      "vw": 1024,
+      "vh": 768,
+      "fillX": 1,
+      "fillY": 0.75
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    }
+   },
+   "shop": {
+    "shot": "qa/screenshots/v307_tablet_1024x768_shop_gacha.png",
+    "m": {
+     "vw": 1024,
+     "vh": 768,
+     "docW": 1024,
+     "docH": 768,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "cover": {
+      "w": 1024,
+      "h": 576,
+      "vw": 1024,
+      "vh": 768,
+      "fillX": 1,
+      "fillY": 0.75
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "rates": {
+     "ratesRect": [
+      91,
+      300,
+      576,
+      333
+     ],
+     "btnRect": [
+      91,
+      343,
+      189,
+      372
+     ],
+     "panel": [
+      50,
+      133,
+      974,
+      635
+     ],
+     "overlapRatesBtn": false
+    }
+   },
+   "forge": {
+    "shot": "qa/screenshots/v307_tablet_1024x768_forge.png",
+    "m": {
+     "vw": 1024,
+     "vh": 768,
+     "docW": 1024,
+     "docH": 768,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "cover": {
+      "w": 1024,
+      "h": 576,
+      "vw": 1024,
+      "vh": 768,
+      "fillX": 1,
+      "fillY": 0.75
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "btn": {
+     "rect": [
+      471,
+      255,
+      569,
+      284
+     ],
+     "panel": [
+      50,
+      133,
+      974,
+      635
+     ],
+     "inside": true
+    }
+   },
+   "combat": {
+    "shot": "qa/screenshots/v307_tablet_1024x768_combat.png",
+    "m": {
+     "vw": 1024,
+     "vh": 768,
+     "docW": 1024,
+     "docH": 768,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      96,
+      1024,
+      576
+     ],
+     "cover": {
+      "w": 1024,
+      "h": 576,
+      "vw": 1024,
+      "vh": 768,
+      "fillX": 1,
+      "fillY": 0.75
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "hud": {
+     "stage-title": [
+      331,
+      105,
+      693,
+      133
+     ],
+     "objective": [
+      331,
+      133,
+      693,
+      149
+     ],
+     "party-frames": [
+      11,
+      107,
+      231,
+      169
+     ],
+     "top-right": [
+      729,
+      107,
+      1013,
+      154
+     ],
+     "exp-bar": [
+      228,
+      647,
+      796,
+      665
+     ]
+    }
+   },
+   "errors": []
+  },
+  "1280x800": {
+   "title": {
+    "shot": "qa/screenshots/v307_tablet_1280x800_title.png",
+    "m": {
+     "vw": 1280,
+     "vh": 800,
+     "docW": 1280,
+     "docH": 800,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      40,
+      1280,
+      720
+     ],
+     "cover": {
+      "w": 1280,
+      "h": 720,
+      "vw": 1280,
+      "vh": 800,
+      "fillX": 1,
+      "fillY": 0.9
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "texts": {
+     "start": "block",
+     "logoW": 717
+    }
+   },
+   "hub": {
+    "shot": "qa/screenshots/v307_tablet_1280x800_hub.png",
+    "m": {
+     "vw": 1280,
+     "vh": 800,
+     "docW": 1280,
+     "docH": 800,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      40,
+      1280,
+      720
+     ],
+     "cover": {
+      "w": 1280,
+      "h": 720,
+      "vw": 1280,
+      "vh": 800,
+      "fillX": 1,
+      "fillY": 0.9
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    }
+   },
+   "shop": {
+    "shot": "qa/screenshots/v307_tablet_1280x800_shop_gacha.png",
+    "m": {
+     "vw": 1280,
+     "vh": 800,
+     "docW": 1280,
+     "docH": 800,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      40,
+      1280,
+      720
+     ],
+     "cover": {
+      "w": 1280,
+      "h": 720,
+      "vw": 1280,
+      "vh": 800,
+      "fillX": 1,
+      "fillY": 0.9
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "rates": {
+     "ratesRect": [
+      113,
+      295,
+      720,
+      337
+     ],
+     "btnRect": [
+      113,
+      349,
+      236,
+      385
+     ],
+     "panel": [
+      62,
+      86,
+      1218,
+      714
+     ],
+     "overlapRatesBtn": false
+    }
+   },
+   "forge": {
+    "shot": "qa/screenshots/v307_tablet_1280x800_forge.png",
+    "m": {
+     "vw": 1280,
+     "vh": 800,
+     "docW": 1280,
+     "docH": 800,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      40,
+      1280,
+      720
+     ],
+     "cover": {
+      "w": 1280,
+      "h": 720,
+      "vw": 1280,
+      "vh": 800,
+      "fillX": 1,
+      "fillY": 0.9
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "btn": {
+     "rect": [
+      589,
+      239,
+      712,
+      275
+     ],
+     "panel": [
+      62,
+      86,
+      1218,
+      714
+     ],
+     "inside": true
+    }
+   },
+   "combat": {
+    "shot": "qa/screenshots/v307_tablet_1280x800_combat.png",
+    "m": {
+     "vw": 1280,
+     "vh": 800,
+     "docW": 1280,
+     "docH": 800,
+     "overflowX": false,
+     "overflowY": false,
+     "stage": [
+      0,
+      40,
+      1280,
+      720
+     ],
+     "cover": {
+      "w": 1280,
+      "h": 720,
+      "vw": 1280,
+      "vh": 800,
+      "fillX": 1,
+      "fillY": 0.9
+     },
+     "clipped": [],
+     "outPanels": [],
+     "portraitRot": 0,
+     "scale": 1
+    },
+    "hud": {
+     "stage-title": [
+      413,
+      51,
+      867,
+      87
+     ],
+     "objective": [
+      413,
+      87,
+      867,
+      107
+     ],
+     "party-frames": [
+      13,
+      53,
+      289,
+      131
+     ],
+     "top-right": [
+      911,
+      53,
+      1267,
+      112
+     ],
+     "exp-bar": [
+      285,
+      729,
+      995,
+      751
+     ]
+    }
+   },
+   "errors": []
+  }
+ },
+ "errors": [],
+ "fails": [],
+ "pass": true
+}
